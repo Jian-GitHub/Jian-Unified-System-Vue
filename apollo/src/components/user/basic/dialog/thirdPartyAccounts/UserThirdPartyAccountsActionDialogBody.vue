@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ComputedRef, onMounted, Ref, ref, markRaw} from "vue";
 import {useI18n} from "vue-i18n";
-import {useSessionStore} from "@/store";
+import {useLocalStore, useSessionStore} from "@/store";
 
 const {t} = useI18n()
 const store = useSessionStore()
@@ -10,6 +10,7 @@ import {ThirdPartyBind, ThirdPartyContinue, ThirdPartyGetInfo, ThirdPartyRemove}
 import {ThirdPartyProvider, ThirdPartyProviderLabel} from "@/types/thirdParty/ThirdParty";
 
 const thirdPartyProviders: Ref<ThirdPartyProvider[]> = ref([])
+const unlinkSignsOut = ref(false)
 
 onMounted(async () => {
   store.userActionDialogLoading = true
@@ -64,11 +65,12 @@ async function thirdPartyAccountAction(provider: ThirdPartyProvider) {
     store.userActionDialogLoading = true;
     try {
       // console.log("移除", provider.id)
-      const resp = await ThirdPartyRemove(provider.id)
+      const resp = await ThirdPartyRemove(provider.id, unlinkSignsOut.value)
       if (resp.status != 200 || resp.data.code != 200) {
         store.userActionDialogLoading = false;
         return;
       }
+      if (resp.data.data.token) useLocalStore().token = resp.data.data.token
       provider.isBound = false;
       switch (provider.label) {
         case 'github':
@@ -123,6 +125,9 @@ async function thirdPartyAccountAction(provider: ThirdPartyProvider) {
       <!--      </div>-->
       <div class="jus-apollo-user-third-party-dialog-body">
         <div class="jus-apollo-user-third-party-dialog-body-contents">
+          <label v-if="thirdPartyProviders.some(p => p.isBound)" class="third-party-sign-out">
+            <input v-model="unlinkSignsOut" type="checkbox" /><span>{{ t('account_ui.sign_out_devices') }}</span>
+          </label>
 
           <div class="jus-apollo-user-third-party-dialog-body-content" v-for="provider in thirdPartyProviders" :key="provider.label">
             <div class="jus-apollo-user-third-party-dialog-content-header">
@@ -147,6 +152,8 @@ async function thirdPartyAccountAction(provider: ThirdPartyProvider) {
 </template>
 
 <style scoped>
+.third-party-sign-out { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
+.third-party-sign-out input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
 .jus-apollo-user-third-party-dialog-body {
   width: 100%;
   display: flex;

@@ -248,7 +248,8 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
           <div class="left">
             <TokenIcon class="jus-apollo-user-passkeys-dialog-body-content-passkey-icon"/>
             <span class="jus-apollo-user-passkeys-dialog-body-content-passkey-name">{{ token.name }}</span>
-            <span class="jus-apollo-user-passkeys-dialog-body-content-passkey-value"
+            <!-- 令牌只在生成的那一刻可见：服务端不保存令牌本身，列表里的旧令牌没有值。 -->
+            <span v-if="token.value" class="jus-apollo-user-passkeys-dialog-body-content-passkey-value"
                   @click="copy(token.value)"
                   @keydown.enter="copy(token.value)"
                   @keydown.space.prevent="copy(token.value)"

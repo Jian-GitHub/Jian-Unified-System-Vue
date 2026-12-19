@@ -39,5 +39,12 @@
     },
     "privacy": "Privacy",
     "terms": "Terms"
+  },
+  "third_party_error": {
+    "identity_taken": "This account is already linked to another Apollo account.",
+    "last_credential": "This is your only sign-in method and cannot be removed.",
+    "unavailable": "Sign-in is temporarily unavailable. Try again later.",
+    "rejected": "Third-party sign-in did not complete. Try again.",
+    "expired": "This sign-in link has expired. Sign in again."
   }
 }

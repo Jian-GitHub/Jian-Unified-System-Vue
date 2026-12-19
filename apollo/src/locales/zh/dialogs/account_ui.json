@@ -86,7 +86,7 @@
     "contact_removed": "联系方式已移除。",
     "primary_contact": "主要",
     "password_saved": "密码已更新。",
-    "password_saved_signout": "密码已更新，请重新登录。",
+    "password_saved_signout": "密码已更新，其他设备已退出登录。",
     "notification_saved": "通知邮箱已更新。",
     "notification_removed": "通知邮箱已移除。",
     "current_password_optional": "当前密码（密码账户必填）",

@@ -107,18 +107,24 @@ async function savePassword() {
   busy.value = true
   feedback.value = ''
   try {
-    await ChangePassword(password.current, password.next, password.confirm, password.signOut)
+    const response = await ChangePassword(password.current, password.next, password.confirm, password.signOut)
     const now = new Date()
     if (store.user) store.user.security.passwordUpdatedDate = {year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate()}
     password.current = ''
     password.next = ''
     password.confirm = ''
     if (password.signOut) {
-      ElMessage.success(t('account_ui.password_saved_signout'))
-      localStore.clear()
-      store.clear()
-      await router.replace({name: 'Login'})
-      return
+      // 其他设备已退出；当前设备换上服务端新签发的令牌，继续保持登录。
+      const token = response.data.data.token
+      if (token) {
+        localStore.token = token
+        ElMessage.success(t('account_ui.password_saved_signout'))
+      } else {
+        localStore.clear()
+        store.clear()
+        await router.replace({name: 'Login'})
+        return
+      }
     }
     emit('close')
   } catch (error) {

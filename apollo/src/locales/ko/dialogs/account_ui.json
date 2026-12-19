@@ -86,7 +86,7 @@
     "contact_removed": "연락처를 삭제했습니다.",
     "primary_contact": "기본",
     "password_saved": "비밀번호를 변경했습니다.",
-    "password_saved_signout": "비밀번호를 변경했습니다. 다시 로그인해 주세요.",
+    "password_saved_signout": "비밀번호를 변경했습니다. 다른 기기에서는 로그아웃되었습니다.",
     "notification_saved": "알림 이메일을 변경했습니다.",
     "notification_removed": "알림 이메일을 삭제했습니다.",
     "current_password_optional": "현재 비밀번호 (비밀번호 계정은 필수)",

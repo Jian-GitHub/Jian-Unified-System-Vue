@@ -39,5 +39,12 @@
     },
     "privacy": "隐私",
     "terms": "条款"
+  },
+  "third_party_error": {
+    "identity_taken": "这个第三方账户已绑定到另一个 Apollo 账户。",
+    "last_credential": "这是你唯一的登录方式，不能移除。",
+    "unavailable": "登录服务暂时不可用，请稍后重试。",
+    "rejected": "第三方登录未完成，请重试。",
+    "expired": "登录链接已失效，请重新登录。"
   }
 }

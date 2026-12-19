@@ -4,7 +4,7 @@ import AddIcon from "@/assets/icon/plus_20x20.svg";
 import DeleteIcon from "@/assets/icon/remove_20x20.svg";
 import {computed, ComputedRef, nextTick, onMounted, ref, Ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {useSessionStore} from "@/store";
+import {useLocalStore, useSessionStore} from "@/store";
 import InputShort from "@/components/Input/InputShort.vue";
 import {GetTenPasskeys, Passkey, PasskeyBindFinish, PasskeyBindStart, RemovePasskey} from "@/api/AccountActions";
 import {apiErrorKey} from '@/api/errors'
@@ -99,6 +99,7 @@ const innerVisible = ref(false)
 const loadError = ref(false)
 const feedback = ref('')
 const pendingRemoval = ref<Passkey | null>(null)
+const removalSignsOut = ref(false)
 const passkeyName = ref('')
 const titleText = computed(() => t('account_ui.passkey_create'))
 const inputPlaceholderText = computed(() => t('account_ui.passkey_name'))
@@ -165,7 +166,9 @@ async function removeSelectedPasskey() {
   feedback.value = ''
   try {
     const id = pendingRemoval.value.id
-    await RemovePasskey(id)
+    const response = await RemovePasskey(id, removalSignsOut.value)
+    if (response.data.data.token) useLocalStore().token = response.data.data.token
+    removalSignsOut.value = false
     passkeys.value = passkeys.value.filter(item => item.id !== id)
     if (store.user) store.user.security.passkeysNum = passkeys.value.length
     pendingRemoval.value = null
@@ -199,6 +202,7 @@ onMounted(loadPasskeys)
              append-to-body :close-on-click-modal="false" @update:model-value="pendingRemoval = null">
     <p>{{ pendingRemoval?.name }}</p>
     <p class="passkey-state">{{ t('account_ui.passkey_remove_description') }}</p>
+    <label class="passkey-sign-out"><input v-model="removalSignsOut" type="checkbox" /><span>{{ t('account_ui.sign_out_devices') }}</span></label>
     <template #footer><el-button @click="pendingRemoval = null">{{ cancelText }}</el-button><el-button type="danger" @click="removeSelectedPasskey">{{ t('account_ui.confirm_remove') }}</el-button></template>
   </el-dialog>
   <!--  inner dialog-->
@@ -274,6 +278,8 @@ onMounted(loadPasskeys)
 </style>
 
 <style scoped>
+.passkey-sign-out { display: flex; gap: .75rem; align-items: flex-start; margin-top: 1rem; cursor: pointer; }
+.passkey-sign-out input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
 @import "@/assets/css/user/security/userPasskeysDialog.css";
 .passkey-state { font-size: .875rem; line-height: 1.5; color: var(--jus-color-global-neutrals-text-secondary); margin-block: .75rem; }
 .passkey-state.error { color: var(--jus-color-global-functional-error); }

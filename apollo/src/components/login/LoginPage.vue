@@ -5,6 +5,11 @@ import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
 import {onMounted, ref} from "vue";
 import {useLocalStore, useSessionStore} from "@/store";
+import {ThirdPartyHandoff} from "@/api/AccountActions";
+import {useI18n} from "vue-i18n";
+import {ElMessage} from "element-plus";
+
+const {t} = useI18n()
 
 const sessionStore = useSessionStore();
 
@@ -12,15 +17,27 @@ const isLogin = ref(sessionStore.isLogin)
 const isWaitingForServer = ref(false)
 const route = useRoute()
 const router = useRouter()
+// 第三方登录回跳：URL 只带一次性交换码（handoff）或错误类别，令牌从不出现在地址栏与浏览历史里。
 onMounted(async () => {
-  const tempToken = route.query.token as string | undefined
-  if (tempToken) {
-    isWaitingForServer.value = true;
-    useLocalStore().token = tempToken;
-    await router.push({name: 'User'})
+  const handoff = typeof route.query.handoff === 'string' ? route.query.handoff : ''
+  const failure = typeof route.query.error === 'string' ? route.query.error : ''
+  if (failure) {
+    await router.replace({name: 'Login'})
+    const known = ['identity_taken', 'last_credential', 'unavailable', 'rejected']
+    ElMessage.error(t(`third_party_error.${known.includes(failure) ? failure : 'rejected'}`))
     return
-  } else {
-    isWaitingForServer.value = false;
+  }
+  if (!handoff) return
+  isWaitingForServer.value = true
+  try {
+    const response = await ThirdPartyHandoff(handoff)
+    useLocalStore().token = response.data.data.token
+    await router.replace({name: 'User'})
+  } catch {
+    await router.replace({name: 'Login'})
+    ElMessage.error(t('third_party_error.expired'))
+  } finally {
+    isWaitingForServer.value = false
   }
 })
 </script>

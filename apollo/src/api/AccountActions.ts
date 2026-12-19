@@ -115,7 +115,8 @@ export async function GetUserInfo(): Promise<AxiosResponse<UserInfoResponseData>
 export type OkResponseData = {
     code: number;
     message: string;
-    data: { ok: boolean };
+    // 选择“让其他设备退出”时，旧令牌全部失效，服务端为当前设备签发新令牌。
+    data: { ok: boolean; token?: string };
 }
 
 export function UpdateName(givenName: string, middleName: string, familyName: string): Promise<AxiosResponse<OkResponseData>> {
@@ -388,15 +389,24 @@ export function PasskeyBindFinish(sessionId: string, credential: unknown, name: 
     })
 }
 
-export function RemovePasskey(id: string): Promise<AxiosResponse<OkResponseData>> {
-    return axiosInstance.post(Server.service.account.security.passkeys.removePasskey, {id})
+export function RemovePasskey(id: string, signOutEverywhere = false): Promise<AxiosResponse<OkResponseData>> {
+    return axiosInstance.post(Server.service.account.security.passkeys.removePasskey, {
+        id,
+        sign_out_everywhere: signOutEverywhere,
+    })
 }
 
 // Third Party - Remove
-export async function ThirdPartyRemove(thirdPartyId: number): Promise<AxiosResponse<ThirdPartyRemoveResponseData>> {
+export async function ThirdPartyRemove(thirdPartyId: number, signOutEverywhere = false): Promise<AxiosResponse<OkResponseData>> {
     return axiosInstance.post(Server.service.account.thirdParty.remove, {
         thirdPartyId: thirdPartyId,
+        sign_out_everywhere: signOutEverywhere,
     });
+}
+
+// Third Party - Handoff：第三方登录回跳时 URL 只带一次性交换码，用它换令牌与资料（令牌从不出现在 URL 里）。
+export async function ThirdPartyHandoff(code: string): Promise<AxiosResponse<LoginResponseData>> {
+    return axiosInstance.post(Server.service.account.thirdParty.handoff, {code});
 }
 
 export type ThirdPartyAccountInfo = {

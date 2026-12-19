@@ -86,7 +86,7 @@
     "contact_removed": "Contact removed.",
     "primary_contact": "Primary",
     "password_saved": "Password updated.",
-    "password_saved_signout": "Password updated. Sign in again.",
+    "password_saved_signout": "Password updated. Other devices have been signed out.",
     "notification_saved": "Notification email updated.",
     "notification_removed": "Notification email removed.",
     "current_password_optional": "Current password (required for password accounts)",

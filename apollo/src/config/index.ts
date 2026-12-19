@@ -58,6 +58,7 @@ export const Server = {
                 continue: apiThirdPartyPrefix + '/Continue',
                 bind: apiThirdPartyPrefix + '/Bind',
                 remove: apiThirdPartyPrefix + '/Remove',
+                handoff: apiThirdPartyPrefix + '/handoff',
             }
         },
     }

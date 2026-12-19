@@ -86,7 +86,7 @@
     "contact_removed": "連絡先を削除しました。",
     "primary_contact": "メイン",
     "password_saved": "パスワードを更新しました。",
-    "password_saved_signout": "パスワードを更新しました。もう一度ログインしてください。",
+    "password_saved_signout": "パスワードを更新しました。他のデバイスはサインアウトされました。",
     "notification_saved": "通知用メールアドレスを更新しました。",
     "notification_removed": "通知用メールアドレスを削除しました。",
     "current_password_optional": "現在のパスワード（パスワードアカウントは必須）",

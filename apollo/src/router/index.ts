@@ -58,6 +58,9 @@ router.beforeEach(async (to, from, next) => {
     }
     if (!localStore.token && to.name !== 'Login') return next({name: 'Login'});
 
+    // 第三方登录或绑定的回跳要先在登录页处理交换码或错误，即使当前已登录（绑定流程）。
+    if (to.name === 'Login' && (to.query.handoff || to.query.error)) return next();
+
     if (localStore.token && to.name === 'Login') {
         return next(pendingAuthorization() || {name: 'User'});
     }
