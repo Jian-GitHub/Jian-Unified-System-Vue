@@ -278,9 +278,9 @@ onMounted(loadPasskeys)
 </style>
 
 <style scoped>
+@import "@/assets/css/user/security/userPasskeysDialog.css";
 .passkey-sign-out { display: flex; gap: .75rem; align-items: flex-start; margin-top: 1rem; cursor: pointer; }
 .passkey-sign-out input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
-@import "@/assets/css/user/security/userPasskeysDialog.css";
 .passkey-state { font-size: .875rem; line-height: 1.5; color: var(--jus-color-global-neutrals-text-secondary); margin-block: .75rem; }
 .passkey-state.error { color: var(--jus-color-global-functional-error); }
 .passkey-icon-button { border: 0; padding: 0; background: transparent; display: inline-flex; align-items: center; cursor: pointer; }
