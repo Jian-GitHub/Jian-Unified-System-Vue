@@ -59,6 +59,7 @@ export const Server = {
                 bind: apiThirdPartyPrefix + '/Bind',
                 remove: apiThirdPartyPrefix + '/Remove',
                 handoff: apiThirdPartyPrefix + '/handoff',
+                callback: apiThirdPartyPrefix + '/Callback',
             }
         },
     }
