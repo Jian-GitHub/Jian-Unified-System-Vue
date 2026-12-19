@@ -106,7 +106,6 @@ const isAccountEditor = computed(() => [100, 101, 102, 103, 200, 201, 203, 206].
       :header-class="dialogData.className.header"
       :body-class="dialogData.className.body"
       :footer-class="dialogData.className.footer"
-      @open="console.log('open')"
   >
     <template #header>
       <component :is="dialogData.component.header"/>

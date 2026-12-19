@@ -17,7 +17,9 @@ const skipRocketLoader = {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // 生产包里去掉我们自己的 console 输出与 debugger，控制台只留浏览器与第三方 iframe 的信息
+  esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : {},
   plugins: [
     skipRocketLoader,
     vue(),
@@ -53,4 +55,4 @@ export default defineConfig({
       },
     },
   }
-})
+}))

@@ -255,20 +255,20 @@ const handleRegister = async () => {
   emit('update:isWaitingForServer', false);
 }
 
+// Turnstile 只在用户开始填写密码表单时才加载。它的 iframe 会往控制台打大量自己的日志，
+// 用通行密钥或 Google/GitHub 登录的人因此完全不加载它。
 const showLoginTurnstile = ref(false)
 const showRegisterTurnstile = ref(false)
+function startTurnstile(forLogin: boolean): void {
+  if (forLogin) showLoginTurnstile.value = true
+  else showRegisterTurnstile.value = true
+}
 watch(
     () => sessionStore.isLogin,
     (isLogin) => {
-      if (isLogin) {
-        showRegisterTurnstile.value = false
-        // showLoginTurnstile.value = true
-        setTimeout(() => (showLoginTurnstile.value = true), 2000)
-      } else {
-        showLoginTurnstile.value = false
-        // showRegisterTurnstile.value = true
-        setTimeout(() => (showRegisterTurnstile.value = true), 2000)
-      }
+      // 切换表单时卸载另一边的小组件，各自在下次互动时再加载
+      if (isLogin) showRegisterTurnstile.value = false
+      else showLoginTurnstile.value = false
     },
     {immediate: true}
 )
@@ -278,7 +278,6 @@ import {AxiosResponse} from "axios";
 
 const handleLogin = async () => {
   if (!loginData.value.email || !loginData.value.password || !cf_token.value) {
-    console.log('nothing')
     return
   }
   authFeedback.value = ''
@@ -342,7 +341,8 @@ const emit = defineEmits<{
   <div class="jus-apollo-container">
     <AccountEditorDialog v-if="recoveryVisible" v-model="recoveryVisible" :action-id="207" />
     <!-- Register -->
-    <div class="jus-apollo-container-top-section" v-show="!sessionStore.isLogin">
+    <div class="jus-apollo-container-top-section" v-show="!sessionStore.isLogin"
+         @focusin="startTurnstile(false)" @pointerdown="startTurnstile(false)">
       <!-- 标题 -->
       <div :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</div>
       <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
@@ -362,7 +362,8 @@ const emit = defineEmits<{
     </div>
 
     <!-- Login   -->
-    <div class="jus-apollo-container-top-section" v-show="sessionStore.isLogin">
+    <div class="jus-apollo-container-top-section" v-show="sessionStore.isLogin"
+         @focusin="startTurnstile(true)" @pointerdown="startTurnstile(true)">
       <!-- 标题 -->
       <div :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</div>
       <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
