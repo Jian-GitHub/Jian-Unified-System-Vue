@@ -247,7 +247,8 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
             class="jus-apollo-user-passkeys-dialog-body-content-row">
           <div class="left">
             <TokenIcon class="jus-apollo-user-passkeys-dialog-body-content-passkey-icon"/>
-            <span class="jus-apollo-user-passkeys-dialog-body-content-passkey-name">{{ token.name }}</span>
+            <span class="jus-apollo-user-passkeys-dialog-body-content-passkey-name"
+                  :class="{ wide: !token.value }" :title="token.name">{{ token.name }}</span>
             <!-- 令牌只在生成的那一刻可见：服务端不保存令牌本身，列表里的旧令牌没有值。 -->
             <span v-if="token.value" class="jus-apollo-user-passkeys-dialog-body-content-passkey-value"
                   @click="copy(token.value)"
@@ -383,6 +384,11 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
   font-style: normal;
   font-weight: 400;
   line-height: 1.25rem; /* 125% */
+}
+
+/* 旧令牌没有值可显示，名称占用令牌值那一列的宽度 */
+.jus-apollo-user-passkeys-dialog-body-content-passkey-name.wide {
+  width: 17.5rem;
 }
 
 .jus-apollo-user-passkeys-dialog-body-content-passkey-value:hover {
