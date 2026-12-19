@@ -32,7 +32,7 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 <template>
     <div class="cloudflare-checker-box">
       <div class="cloudflare-checker-loading" role="status">
-        <span class="cloudflare-checker-spinner" aria-hidden="true"></span>
+        <span v-if="show" class="cloudflare-checker-spinner" aria-hidden="true"></span>
         <span class="cloudflare-checker-loading-text">{{ loadingText }}</span>
       </div>
       <vue-turnstile class="cf"
