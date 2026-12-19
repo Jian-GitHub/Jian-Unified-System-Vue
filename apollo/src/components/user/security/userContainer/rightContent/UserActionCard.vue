@@ -242,22 +242,10 @@ function openActionDialog(id: number) {
   text-align: left;
 }
 
-/* 手机：卡片收敛成 iOS 设置里那种紧凑的分组行，标题 17pt、内容 15pt 次要色，不再撑满屏 */
+/* 窄屏（<980）：卡片仍是设计稿的卡片（130 高、标题 20 半粗、内容 14、右上角 20 图标、同样的内边距与光影），
+   不改成列表行；只有宽度跟着网格列走（RightContent.vue：每列至少 15rem，放得下就两列） */
 @media (max-width: 979px) {
-  .user-action-card {
-    width: 100%;
-    height: auto;
-    aspect-ratio: auto;
-    box-sizing: border-box;
-    padding: .875rem calc(1rem - 1px);
-    gap: .25rem;
-    border-radius: .875rem;
-  }
-  .card-header { height: auto; }
-  .card-title { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.01rem; }
-  .card-icon { width: 1.5rem; height: 1.5rem; }
-  .card-icon svg, .card-icon img { width: 1.125rem; height: 1.125rem; }
-  .card-content { height: auto; }
-  .card-content p { font-size: .9375rem; line-height: 1.3125rem; }
+  .user-action-card { width: auto; min-width: 0; }
 }
+
 </style>
