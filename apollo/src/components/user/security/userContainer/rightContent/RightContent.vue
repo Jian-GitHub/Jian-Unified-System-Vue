@@ -173,7 +173,7 @@ onMounted(async () => {
 
 
 
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   .right-content { width: 100%; }
   .page-header { padding-left: 1rem; } /* 手机卡片内边距 1rem */
   .main-title { font-size: 1.375rem; line-height: 1.75rem; white-space: normal; }

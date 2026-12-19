@@ -74,15 +74,13 @@ onBeforeUnmount(() => {
 });
 
 import Settings from "@/components/login/setting/Settings.vue";
-import {useRoute} from "vue-router";
-const route = useRoute();
 </script>
 
 <template>
   <main class="jus-apollo-page">
     <router-view/>
     <!-- 账户页的主题/语言在页头导航行里（UserHead），其它页面放右上角 -->
-    <Settings v-if="route.name !== 'User'" class="jus-apollo-page-settings"/>
+    <Settings class="jus-apollo-page-settings"/>
   </main>
 </template>
 
@@ -116,10 +114,10 @@ const route = useRoute();
   bottom: auto;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   .jus-apollo-page { min-width: 0; height: 100dvh; }
-  /* 随页面滚动，不再悬浮遮挡表单 */
-  .jus-apollo-page-settings { position: absolute; padding-top: env(safe-area-inset-top); }
+  /* 胶囊始终固定在右上角（Jian）：页头第一行在它左边留好位置，所以不会盖住页头 */
+  .jus-apollo-page-settings { padding-top: env(safe-area-inset-top); }
 }
 /* 设置胶囊永远在吸顶页头之上 */
 .jus-apollo-page-settings { z-index: 20; }

@@ -243,7 +243,7 @@ function openActionDialog(id: number) {
 }
 
 /* 手机：卡片收敛成 iOS 设置里那种紧凑的分组行，标题 17pt、内容 15pt 次要色，不再撑满屏 */
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   .user-action-card {
     width: 100%;
     height: auto;

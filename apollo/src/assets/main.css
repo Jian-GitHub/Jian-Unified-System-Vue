@@ -98,7 +98,13 @@ body {
     outline-offset: 2px;
 }
 
-/* 手机布局（<768px）：根字号固定 16px，正文不随视口缩小（Apple HIG：正文约 17pt，可点区域 ≥44pt） */
+/* 紧凑布局（<980px，DESIGN.md：低于 980 单独设计）：根字号固定 16px，正文不随视口缩小（Apple HIG：正文约 17pt，可点区域 ≥44pt）。
+   980 以上 1000px 网格两侧留出的边距足够放下右上角的设置胶囊，所以胶囊永远不会盖住页头。 */
+@media (max-width: 979px) {
+    /* 账户页在 768–979 也用紧凑布局；登录页在这个区间仍是桌面布局（12px 根字号），所以只对账户页生效 */
+    html:has(.jus-apollo-user-head-bar) { font-size: 16px; }
+    body:has(.jus-apollo-user-head-bar) { min-width: 0; height: auto; min-height: 100dvh; }
+}
 @media (max-width: 767px) {
     html { font-size: 16px; }
     body { min-width: 0; height: auto; min-height: 100dvh; }

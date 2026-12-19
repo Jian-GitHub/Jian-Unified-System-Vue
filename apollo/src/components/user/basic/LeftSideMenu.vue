@@ -81,7 +81,7 @@ const menuItems = [
 }
 
 /* 手机：iOS 分段控件（segmented control），两段等宽，选中段是浮起的胶囊 */
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   .side-menu {
     display: flex;
     flex-direction: row;
@@ -111,7 +111,7 @@ const menuItems = [
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
   }
 }
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 979px) and (prefers-reduced-motion: reduce) {
   .menu-item { transition: none; }
 }
 </style>

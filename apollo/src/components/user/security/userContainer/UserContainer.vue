@@ -67,7 +67,7 @@ provide('setMenuItemIndex', setMenuItemIndex)
   margin-top: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 979px) {
   .jus-apollo-user-container-leftSide { position: static; }
   .jus-apollo-user-container {
     width: 100%;
@@ -76,6 +76,10 @@ provide('setMenuItemIndex', setMenuItemIndex)
     gap: 1.5rem;
     /* 两侧 20pt 留白，与页头对齐 */
     padding: 1rem max(1.25rem, env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-right));
+    /* 平板竖屏（768–979）不把一列卡片拉满整屏：限制在 42rem 的阅读宽度里居中，页头同宽（UserHead.vue） */
+    max-width: 42rem;
+    margin: 0 auto;
+    box-sizing: border-box;
   }
 }
 </style>
