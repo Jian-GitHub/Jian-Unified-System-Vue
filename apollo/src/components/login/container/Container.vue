@@ -564,4 +564,24 @@ const emit = defineEmits<{
 .recovery-link { background: none; border: 0; padding: 0; font-family: inherit; }
 .recovery-link:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 4px; border-radius: 2px; }
 .auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: var(--el-color-danger); font-size: 0.8125rem; line-height: 1.25rem; text-align: center; }
+
+@media (max-width: 767px) {
+  .jus-apollo-container {
+    width: 100%;
+    height: auto;
+    padding: 2rem 1rem 1.5rem;
+    gap: 1.25rem;
+  }
+  .jus-apollo-container-top-section { height: auto; width: 100%; }
+  .jus-apollo-container-input,
+  .cloudflare-turnstile-container,
+  .auth-feedback { width: 100%; max-width: 21.875rem; }
+  .jus-apollo-container-input { height: 2.75rem; }
+  .jus-apollo-container-input :deep(.el-input__wrapper) { width: 100%; height: 2.75rem; box-sizing: border-box; }
+  /* iOS 在输入框字号 <16px 时会在聚焦时自动放大页面 */
+  .jus-apollo-container-input :deep(.el-input__inner) { font-size: 16px; }
+  .jus-apollo-container-bottom-section { height: auto; width: 100%; }
+  .jus-apollo-container-bottom-section-divider { width: 100%; }
+  .jus-apollo-container-bottom-section-third-party-buttons { width: 100%; max-width: 21rem; height: auto; }
+}
 </style>

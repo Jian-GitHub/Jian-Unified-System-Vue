@@ -92,4 +92,8 @@ defineProps<{
 .third-party-button-content-zh {
   margin-left: 5.2rem;
 }
+
+@media (max-width: 767px) {
+  .third-party-button { width: 100%; height: 2.75rem; }
+}
 </style>

@@ -11,7 +11,7 @@ html {
 body {
     height: 100vh;
     width: 100vw;
-    min-width: 980px;
+    min-width: 768px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -96,4 +96,19 @@ body {
 :focus-visible {
     outline: 2px solid var(--jus-color-global-icon-blue);
     outline-offset: 2px;
+}
+
+/* 手机布局（<768px）：根字号固定 16px，正文不随视口缩小（Apple HIG：正文约 17pt，可点区域 ≥44pt） */
+@media (max-width: 767px) {
+    html { font-size: 16px; }
+    body { min-width: 0; height: auto; min-height: 100dvh; }
+
+    /* 所有弹窗在手机上占满宽度，像 iOS 的 sheet */
+    .el-dialog {
+        width: calc(100% - 1rem) !important;
+        max-width: none !important;
+        margin: 0.5rem auto !important;
+        padding: 1.5rem 1rem !important;
+    }
+    .el-overlay-dialog { padding-bottom: env(safe-area-inset-bottom); }
 }

@@ -87,7 +87,7 @@ import Settings from "@/components/login/setting/Settings.vue";
 @import "assets/main.css";
 
 .jus-apollo-page {
-  min-width: 980px;
+  min-width: 768px;
   width: 100vw;
   height: 100vh;
   overflow: auto;
@@ -111,5 +111,11 @@ import Settings from "@/components/login/setting/Settings.vue";
   left: auto;
   top: 0;
   bottom: auto;
+}
+
+@media (max-width: 767px) {
+  .jus-apollo-page { min-width: 0; height: 100dvh; }
+  /* 随页面滚动，不再悬浮遮挡表单 */
+  .jus-apollo-page-settings { position: absolute; padding-top: env(safe-area-inset-top); }
 }
 </style>

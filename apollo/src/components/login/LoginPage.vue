@@ -78,7 +78,7 @@ onMounted(async () => {
   height: 100vh;
   justify-content: center;
   align-items: center;
-  min-width: 980px;
+  min-width: 768px;
   min-height: 625px;
   overflow: auto;
 
@@ -142,5 +142,31 @@ onMounted(async () => {
 
 .jus-apollo-login > .move-left {
   transform: translateX(-25rem); /* UserContainer 向左移动 LeftSide 宽度 */
+}
+
+/* 手机：单栏。表单在上，品牌区与“前往注册/登录”切换在下；不做左右平移动画 */
+@media (max-width: 767px) {
+  .jus-apollo-login-page {
+    min-width: 0;
+    min-height: 100dvh;
+    height: auto;
+    align-items: flex-start;
+    padding: calc(4rem + env(safe-area-inset-top)) 0.75rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .jus-apollo-login-panel { width: 100%; }
+  .jus-apollo-login {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+  .jus-apollo-login > *,
+  .jus-apollo-login > .move-left,
+  .jus-apollo-login > .move-right {
+    transform: none;
+    transition: none;
+  }
+  .jus-apollo-login-container { order: 0; }
+  .jus-apollo-login-side { order: 1; }
 }
 </style>
