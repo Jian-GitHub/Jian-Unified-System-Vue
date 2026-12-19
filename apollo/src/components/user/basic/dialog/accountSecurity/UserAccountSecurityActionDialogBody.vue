@@ -236,8 +236,7 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
     <div v-show="!store.userActionDialogLoading" class="jus-apollo-user-passkeys-dialog-body">
       <div class="jus-apollo-user-passkeys-dialog-body-content-header">
         <span class="jus-apollo-user-passkeys-dialog-body-content-header-text">{{ contentHeaderText }}</span>
-        <AddIcon class="jus-apollo-user-passkeys-dialog-body-content-header-icon icon" tabindex="0"
-                 @click="innerVisible = true"/>
+        <button type="button" class="passkey-icon-button" :aria-label="t('security_page.actions.security.generate.title')" @click="innerVisible = true"><AddIcon class="jus-apollo-user-passkeys-dialog-body-content-header-icon" aria-hidden="true"/></button>
       </div>
       <div class="jus-apollo-user-passkeys-dialog-body-content-rows">
         <div
@@ -316,8 +315,6 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
   aspect-ratio: 1/1;
 
   color: var(--jus-color-global-neutrals-text-primary);
-  margin-right: 12px;
-
   cursor: pointer;
 }
 
@@ -327,7 +324,9 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
   gap: 1rem;
   height: 15rem;
   overflow: auto;
+  /* 右侧 12px 留给删除键 44px 点按区域的外扩，再用等量负外边距抵消，图标右缘仍落在文字线上 */
   padding-right: 12px;
+  margin-right: -12px;
 }
 
 .jus-apollo-user-passkeys-dialog-body-content-row {

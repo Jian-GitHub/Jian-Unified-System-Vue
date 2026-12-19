@@ -325,7 +325,6 @@ onMounted(loadPasskeys)
   aspect-ratio: 1/1;
 
   color: var(--jus-color-global-neutrals-text-primary);
-  margin-right: 12px;
 
   cursor: pointer;
 }
@@ -336,7 +335,9 @@ onMounted(loadPasskeys)
   gap: 1rem;
   height: 15rem;
   overflow: auto;
+  /* 右侧 12px 留给删除键 44px 点按区域的外扩，再用等量负外边距抵消，图标右缘仍落在文字线上 */
   padding-right: 12px;
+  margin-right: -12px;
 }
 
 .jus-apollo-user-passkeys-dialog-body-content-row {

@@ -313,7 +313,7 @@ async function deleteAccount() {
 /* 整行都是可点区域（label），上下内边距把它撑到至少 44px（Apple HIG） */
 .account-checkbox { display: flex; gap: .75rem; align-items: flex-start; box-sizing: border-box; min-height: 44px; padding-block: .8125rem; margin-block: .6875rem; cursor: pointer; }
 .account-checkbox input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
-.notification-content { max-width: 28.125rem; margin: 2.5rem auto 0; }
+.notification-content { margin-top: 2.5rem; } /* 与页脚说明、按钮同一条文字线 */
 .notification-content .section-title { margin-bottom: .25rem; }
 .notification-value { margin-bottom: 2rem; overflow-wrap: anywhere; }
 .notification-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; }

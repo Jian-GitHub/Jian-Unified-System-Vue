@@ -101,7 +101,7 @@ async function save() {
 </template>
 
 <style scoped>
-.profile-fields { max-width: 28.125rem; margin-inline: auto; }
+.profile-fields { width: 100%; } /* 与安全类弹窗同一条左右文字线（弹窗内边距），不再另缩一栏 */
 .birthday-fields { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: .625rem; margin-top: 2.5rem; }
 .language-field { margin-top: 2.5rem; }
 .account-region { font-size: 1.0625rem; font-weight: 600; text-align: center; margin-bottom: 1.5rem; }

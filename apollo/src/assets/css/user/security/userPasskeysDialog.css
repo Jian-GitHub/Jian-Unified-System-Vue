@@ -138,6 +138,9 @@
         min-height: 0;
         overflow: hidden !important;
     }
+    /* 正文区的 6px 内衬要被等量负外边距抵消，列表文字才会落在与标题区、其他弹窗相同的左右文字线上 */
+    .jus-apollo-user-passkeys-dialog .el-dialog__body,
+    .jus-apollo-user-third-party-dialog .el-dialog__body { align-self: stretch; width: calc(100% + 12px) !important; margin: -6px !important; }
     .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body > * { flex: none; }
     .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-rows {
         flex: 1 1 auto;
@@ -145,7 +148,6 @@
         min-height: 3rem;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding-right: 0;
         scrollbar-width: thin;
     }
     .jus-apollo-user-third-party-dialog .jus-apollo-user-third-party-dialog-body { height: auto; }
@@ -161,7 +163,8 @@
 .jus-apollo-user-passkeys-dialog .passkey-icon-button {
     border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 44px; min-height: 44px; margin: -12px 0; border-radius: .5rem;
+    /* 44×44 点按区域，图标 20 居中；右外边距 -12px 让图标右缘（而不是按钮框）落在右侧文字线上 */
+    min-width: 44px; min-height: 44px; margin: -12px -12px -12px 0; border-radius: .5rem;
 }
 .jus-apollo-user-passkeys-dialog .passkey-icon-button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -4px; }
 
@@ -203,3 +206,7 @@
     .el-dialog__body,
     .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-rows { overflow-x: hidden; }
 }
+
+/* 关闭按钮 × 与编辑类弹窗同一位置（设计稿：距左上角 .75rem），所有弹窗一致 */
+.jus-apollo-user-passkeys-dialog .el-dialog__headerbtn,
+.jus-apollo-user-third-party-dialog .el-dialog__headerbtn { left: .75rem; top: .75rem; right: auto; }

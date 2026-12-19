@@ -85,7 +85,7 @@ const close = () => emit('update:modelValue', false)
 .account-button:hover { filter: brightness(.9); }
 .account-button:disabled { opacity: .45; cursor: not-allowed; }
 .account-button:focus-visible, .account-icon-button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 3px; }
-.account-icon-button { border: 0; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: .5rem; border-radius: .5rem; }
+.account-icon-button { border: 0; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: .5rem; margin-right: -.5rem; border-radius: .5rem; } /* 图标右缘落在文字线上，不是按钮框 */
 .account-icon-button svg { width: 1.25rem; height: 1.25rem; }
 .account-icon-button:hover { background: var(--jus-color-doraemon-primary-200); }
 @media (max-width: 700px) { .el-dialog.account-editor-dialog { padding: 3.5rem 1.5rem 1.5rem; } }

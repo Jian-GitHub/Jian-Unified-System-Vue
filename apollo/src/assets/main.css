@@ -138,6 +138,8 @@ body {
     }
     /* 标题和底部按钮固定，只有正文在弹窗里滚动（横屏手机高度只有 ~390） */
     .el-dialog__header, .el-dialog__footer { flex: none; }
+    /* 窄屏：关闭按钮 × 的图标落在左侧文字线上（48px 按钮里 16px 图标居中，左/上各 4px → 图标在 1.25rem 处） */
+    .el-dialog .el-dialog__headerbtn { left: 4px !important; top: 6px !important; right: auto !important; }
     /* 只有正文区可滚（且只在真放不下时）：左右上下各留 6px 内衬再用负外边距抵消，
        输入框聚焦的描边/外发光（outline-offset 2px + 2px）不会被滚动容器裁掉，也不会因为这几像素凭空出现滚动条 */
     .el-dialog__body {
