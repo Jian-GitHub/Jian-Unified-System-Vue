@@ -28,6 +28,13 @@ const loadingText: ComputedRef<string> = computed(() => t('cloudflare.turnstile.
 // Cloudflare test keys, for debugging only: 1x00000000000000000000AA always passes,
 // 2x00000000000000000000AB always blocks, 3x00000000000000000000FF forces an interactive challenge.
 const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
+
+// Turnstile 把裸的 "zh" 当成繁体；按界面语言给出明确的语言代码，换语言时重新渲染。
+const turnstileLanguage = computed(() => ({zh: 'zh-cn', en: 'en', ja: 'ja', ko: 'ko'} as Record<string, string>)[locale.value] ?? 'auto')
+// flexible 最窄 300px，放不进 320pt 宽手机上的卡片；那时改用 compact（150×140）。
+const narrowQuery = window.matchMedia('(max-width: 360px)')
+const isNarrow = ref(narrowQuery.matches)
+narrowQuery.addEventListener('change', e => { isNarrow.value = e.matches })
 </script>
 
 <template>
@@ -38,12 +45,13 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
       </div>
       <vue-turnstile class="cf"
                      v-if="show"
+                     :key="turnstileLanguage + (isNarrow ? '-c' : '-f')"
                      :site-key="TURNSTILE_SITE_KEY"
                      v-model="cf_token"
                      ref="turnstile"
-                     size="flexible"
+                     :size="isNarrow ? 'compact' : 'flexible'"
                      :action="action"
-                     :language="locale"
+                     :language="turnstileLanguage"
                      :theme="turnstileTheme"/>
     </div>
 </template>
@@ -121,5 +129,8 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 
    */
   box-shadow: 0 1px inset var(--jus-color-icarus-surface);
+}
+@media (max-width: 360px) {
+  .cloudflare-checker-box:has(.cf) { height: auto; min-height: 3.5rem; }
 }
 </style>

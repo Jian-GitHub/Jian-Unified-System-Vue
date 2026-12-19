@@ -345,8 +345,8 @@ export const useSessionStore = defineStore('session', () => {
         })
 
         const tokenInfo = computed(() => {
-            if (isUserNull.value) return t('security_page.actions.security.text_line2', {num: 0});
-            return t('security_page.actions.security.text_line2', {num: user.value.security.accountSecurityTokenNum});
+            if (isUserNull.value) return t('security_page.actions.security.text_line2', {num: 0}, 0);
+            return t('security_page.actions.security.text_line2', {num: user.value.security.accountSecurityTokenNum}, user.value.security.accountSecurityTokenNum);
         })
 
         const notificationEmail = computed(() => {
@@ -355,8 +355,8 @@ export const useSessionStore = defineStore('session', () => {
         })
 
         const passkeysInfo = computed(() => {
-            if (isUserNull.value) return t('security_page.actions.passkeys.text_line1', {num: 0});
-            return t('security_page.actions.passkeys.text_line1', {num: user.value.security.passkeysNum});
+            if (isUserNull.value) return t('security_page.actions.passkeys.text_line1', {num: 0}, 0);
+            return t('security_page.actions.passkeys.text_line1', {num: user.value.security.passkeysNum}, user.value.security.passkeysNum);
         })
 
         const thirdPartyAccountsInfo = computed(() => {

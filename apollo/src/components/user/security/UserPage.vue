@@ -69,10 +69,11 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
 }
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
-  /* 比卡片更厚的磨砂：滚过的文字只剩色块，不会和页头文字打架 */
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 84%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
+  /* 真正的磨砂：底色很薄，靠大半径模糊把滚过的内容化成柔和的色块与光影透上来，
+     文字糊到读不出、不和页头打架，但能看见下面有东西在流动 */
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 38%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   border-color: var(--glass-border);
 }

@@ -8,7 +8,7 @@ const store = useSessionStore()
 const {t} = useI18n()
 
 const titleText = computed(() => t('user_action_dialog.passkeys.title'))
-const line1Text = computed(() => t('user_action_dialog.passkeys.line1', {num: store.user.security.passkeysNum}))
+const line1Text = computed(() => t('user_action_dialog.passkeys.line1', {num: store.user.security.passkeysNum}, store.user.security.passkeysNum))
 const line2Text = computed(() => t('user_action_dialog.passkeys.line2'))
 </script>
 

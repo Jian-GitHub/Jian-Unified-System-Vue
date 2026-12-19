@@ -4,7 +4,7 @@
     "description": "Manage settings related to account login, account security, and data recovery when you cannot sign in.",
     "actions": {
       "email_mobile": {
-        "title": "Email & Phone numbers",
+        "title": "Email & Phone Numbers",
         "text_line3": "and {num} other contact methods",
         "empty": "Not set"
       },
@@ -16,7 +16,7 @@
       "security": {
         "title": "Account Security",
         "text_line1": "Token",
-        "text_line2": "{num} trusted tokens",
+        "text_line2": "{num} trusted tokens | {num} trusted token | {num} trusted tokens",
         "generate": {
           "title": "Set Token Name (optional) and Scope",
           "inputPlaceholder": "Name (optional)",
@@ -31,10 +31,10 @@
       },
       "passkeys": {
         "title": "Passkeys",
-        "text_line1": "{num} passkeys"
+        "text_line1": "{num} passkeys | {num} passkey | {num} passkeys"
       },
       "third_party_account": {
-        "title": "Third-party accounts",
+        "title": "Third-Party Accounts",
         "bound": "Bound",
         "not_bound": "Not bound"
       },

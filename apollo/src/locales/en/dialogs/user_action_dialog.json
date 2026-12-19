@@ -2,7 +2,7 @@
   "user_action_dialog": {
     "passkeys": {
       "title": "Passkeys",
-      "line1": "{num} Passkeys",
+      "line1": "{num} passkeys | {num} passkey | {num} passkeys",
       "line2": "Passkeys can be used as passwordless credentials for signing in to Jian Unified System.",
       "content": {
         "header": "{num} Passkeys",
