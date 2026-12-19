@@ -69,11 +69,11 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
 }
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
-  /* 真正的磨砂：底色很薄，靠大半径模糊把滚过的内容化成柔和的色块与光影透上来，
-     文字糊到读不出、不和页头打架，但能看见下面有东西在流动 */
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 38%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  backdrop-filter: blur(28px) saturate(1.8);
+  /* 设计稿的 Glass Blur 10：半径小、底色极薄，滚过的卡片轮廓、图标、文字都还认得出形状，只是柔化了；
+     半径一大（20px 以上）浅色卡片会被磨成一片白，看起来和盖住没有区别 */
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 22%, transparent);
+  -webkit-backdrop-filter: blur(var(--head-blur, 10px)) saturate(1.8); /* Figma: Glass Blur 10 */
+  backdrop-filter: blur(var(--head-blur, 10px)) saturate(1.8);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   border-color: var(--glass-border);
 }
