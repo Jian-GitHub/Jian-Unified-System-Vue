@@ -62,10 +62,11 @@ const logout = async () => {
     <!-- Title -->
     <div class="jus-apollo-head-title-section">
       <div class="jus-apollo-head-page-title">{{ titleText }}</div>
-      <div :class="['jus-apollo-head-logout-button', {'jus-apollo-head-logout-button-ja': locale === 'ja'}]"
-           @click="logout()">
+      <button type="button"
+              :class="['jus-apollo-head-logout-button', {'jus-apollo-head-logout-button-ja': locale === 'ja'}]"
+              @click="logout()">
         {{ logoutText }}
-      </div>
+      </button>
     </div>
     <!-- Divider -->
     <div class="jus-apollo-head-divider">
@@ -171,6 +172,7 @@ const logout = async () => {
 }
 
 .jus-apollo-head-logout-button {
+  border: 0;
   background: var(--jus-color-global-icon-blue);
   border-radius: 0.6875rem;
   padding: 0.25rem 0.6875rem;
@@ -180,17 +182,22 @@ const logout = async () => {
   justify-content: center;
   gap: 0.625rem;
   box-shadow: 0 0.125rem 0.5rem 0 rgba(0, 0, 0, 0.25);
-  width: 4.475rem;
+  min-width: 4.475rem;
   cursor: pointer;
   font-family: 'Inter', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: white;
   white-space: nowrap;
 }
 
+.jus-apollo-head-logout-button:focus-visible {
+  outline: 2px solid var(--jus-color-global-icon-blue);
+  outline-offset: 3px;
+}
+
 .jus-apollo-head-logout-button-ja {
-  width: 5rem;
+  min-width: 5rem;
 }
 
 .jus-apollo-head-divider {

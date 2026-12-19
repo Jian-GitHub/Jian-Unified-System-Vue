@@ -146,7 +146,7 @@ onMounted(async () => {
 
 .page-description {
   font-weight: 400;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   white-space: wrap;
 
   color: var(--jus-color-global-neutrals-text-primary);

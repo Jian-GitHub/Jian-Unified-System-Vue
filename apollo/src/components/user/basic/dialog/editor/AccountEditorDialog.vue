@@ -65,22 +65,22 @@ const close = () => emit('update:modelValue', false)
 .account-editor-danger .account-editor-icon { color: var(--jus-color-global-functional-error); }
 .account-editor-content { font-size: 1rem; line-height: 1.5; }
 .account-field-stack { display: grid; gap: .875rem; }
-.account-description { text-align: center; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.account-description { text-align: center; font-size: max(11px, .875rem); line-height: 1.5; overflow-wrap: anywhere; }
 .account-select { display: flex; flex-direction: column; padding: .4rem 1rem; border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; background: var(--jus-color-icarus-surface); }
-.account-select span { font-size: .75rem; color: var(--jus-color-global-neutrals-text-secondary); }
+.account-select span { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
 .account-select select { border: 0; background: var(--jus-color-icarus-surface); color: var(--jus-color-global-neutrals-text-primary); font: inherit; width: 100%; min-height: 1.875rem; }
 .account-select:focus-within { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 .account-select select:focus { outline: 0; }
 .account-note { border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; padding: 1rem 1.25rem; background: var(--jus-color-doraemon-surface); }
 .account-note h3 { font-size: 1.0625rem; font-weight: 600; margin-bottom: .5rem; }
-.account-note p { font-size: .875rem; color: var(--jus-color-global-neutrals-text-secondary); }
-.account-availability { color: var(--jus-color-global-neutrals-text-secondary); font-size: .8125rem; margin-top: 1.5rem; }
-.account-feedback { margin-top: 1rem; color: var(--jus-color-global-icon-blue); font-size: .875rem; }
-.account-feedback.error { color: var(--jus-color-global-functional-error); }
+.account-note p { font-size: max(11px, .875rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.account-availability { color: var(--jus-color-global-neutrals-text-secondary); font-size: max(11px, .8125rem); margin-top: 1.5rem; }
+.account-feedback { margin-top: 1rem; color: var(--jus-color-global-text-blue); font-size: max(11px, .875rem); }
+.account-feedback.error { color: var(--jus-color-global-functional-error-text); }
 .account-editor-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-.account-button { cursor: pointer; border: 1px solid var(--jus-color-global-icon-blue); color: var(--jus-color-global-icon-blue); background: transparent; border-radius: .5rem; padding: .45rem 1rem; font: inherit; font-size: .875rem; min-height: 2.25rem; }
+.account-button { cursor: pointer; border: 1px solid var(--jus-color-global-icon-blue); color: var(--jus-color-global-text-blue); background: transparent; border-radius: .5rem; padding: .45rem 1rem; font: inherit; font-size: max(11px, .875rem); min-height: 2.25rem; }
 .account-button.primary { background: var(--jus-color-global-icon-blue); color: white; }
-.account-button.danger { border-color: var(--jus-color-global-functional-error); color: var(--jus-color-global-functional-error); }
+.account-button.danger { border-color: var(--jus-color-global-functional-error); color: var(--jus-color-global-functional-error-text); }
 .account-button:hover { filter: brightness(.9); }
 .account-button:disabled { opacity: .45; cursor: not-allowed; }
 .account-button:focus-visible, .account-icon-button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 3px; }

@@ -6,16 +6,18 @@
     --jus-color-global-kr-red: #CD2E3A;
     --jus-color-global-us-red: #B31942;
 
-    --jus-color-global-icon-blue: #4070D4;
+    --jus-color-global-icon-blue: #3B68C8; /* #4070D4 in Figma; darkened for 4.5:1 text contrast on light surfaces */
+    --jus-color-global-text-blue: #3B68C8; /* blue used for text (links, active items, secondary buttons) */
 
     --jus-color-global-functional-success: #4CAF50;
     --jus-color-global-functional-warning: #FFC107;
     --jus-color-global-functional-error: #F44336;
+    --jus-color-global-functional-error-text: #D32F2F; /* error colour for text: #F44336 is only 3.5:1 */
     --jus-color-global-functional-info: #2196F3;
     --jus-color-global-neutrals-pure-white: #FFFFFF;
     --jus-color-global-neutrals-pure-black: #000000;
     --jus-color-global-neutrals-text-primary: #212121;
-    --jus-color-global-neutrals-text-secondary: #757575;
+    --jus-color-global-neutrals-text-secondary: #707070; /* #757575 in Figma; 4.4:1 on #FAFAFA is below 4.5:1 */
     --jus-color-global-neutrals-text-disabled: #BDBDBD;
     --jus-color-global-neutrals-text-placeholder: #A9A9A9;
     --jus-color-global-neutrals-text-dividers: #E0E0E0;

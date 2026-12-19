@@ -45,7 +45,7 @@ const line2Text = computed(() => t('user_action_dialog.passkeys.line2'))
   margin-top: 1.31rem;
 
   text-align: center;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   font-style: normal;
   font-weight: 400;
   line-height: 1.25rem; /* 142.857% */

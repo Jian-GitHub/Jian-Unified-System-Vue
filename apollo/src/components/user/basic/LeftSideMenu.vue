@@ -24,7 +24,10 @@ const menuItems = [
          role="button"
          tabindex="0"
          :class="['menu-item', {'active': index === menuItemIndex}]"
-         @click="setMenuItemIndex(index)">
+         :aria-current="index === menuItemIndex ? 'page' : undefined"
+         @click="setMenuItemIndex(index)"
+         @keydown.enter="setMenuItemIndex(index)"
+         @keydown.space.prevent="setMenuItemIndex(index)">
       {{ item }}
     </div>
   </div>
@@ -37,10 +40,14 @@ const menuItems = [
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: 0.625rem;
+  /* each row is a 44px-high hit area (HIG), so no extra gap */
+  gap: 0;
 }
 
 .menu-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
   font-family: 'PingFang SC', sans-serif;
   font-weight: 600;
   font-size: 1.125rem;
@@ -53,8 +60,14 @@ const menuItems = [
   letter-spacing: -0.0675rem;
 }
 
+.menu-item:focus-visible {
+  outline: 2px solid var(--jus-color-global-icon-blue);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 .menu-item.active {
-  color: var(--jus-color-global-icon-blue);
+  color: var(--jus-color-global-text-blue);
   font-size: 1.125rem;
   font-style: normal;
   font-weight: 600;
