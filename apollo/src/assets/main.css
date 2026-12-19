@@ -120,7 +120,7 @@ body {
  * 玻璃要有东西可透：body::before 是几团缓慢漂移的品牌色光斑（Icarus 粉、Doraemon 蓝）。
  */
 :root {
-    --glass-blur: 18px;
+    --glass-blur: 12px; /* 卡片滑到页头玻璃下会被再模糊一次，两层都不能太重 */
     --glass-bg: color-mix(in srgb, var(--jus-color-icarus-surface) 58%, transparent);
     --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 82%, transparent);
     --glass-border: rgb(255 255 255 / 60%);
@@ -134,7 +134,7 @@ body {
 [data-theme="dark"] {
     --glass-bg: color-mix(in srgb, var(--jus-color-icarus-surface) 62%, transparent);
     --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 93%, transparent);
-    --glass-border: rgb(255 255 255 / 12%);
+    --glass-border: rgb(255 255 255 / 10%);
     --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 30%);
     --glass-shadow: 0 8px 32px rgb(0 0 0 / 35%), 0 1px 2px rgb(0 0 0 / 30%);
     --glass-glow-a: color-mix(in srgb, var(--jus-color-icarus-primary-400) 22%, transparent);

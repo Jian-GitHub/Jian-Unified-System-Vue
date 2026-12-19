@@ -74,12 +74,15 @@ onBeforeUnmount(() => {
 });
 
 import Settings from "@/components/login/setting/Settings.vue";
+import {useRoute} from "vue-router";
+const route = useRoute();
 </script>
 
 <template>
   <main class="jus-apollo-page">
     <router-view/>
-    <Settings class="jus-apollo-page-settings"/>
+    <!-- 账户页的主题/语言在页头导航行里（UserHead），其它页面放右上角 -->
+    <Settings v-if="route.name !== 'User'" class="jus-apollo-page-settings"/>
   </main>
 </template>
 

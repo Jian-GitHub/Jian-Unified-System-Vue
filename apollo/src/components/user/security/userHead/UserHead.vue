@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Settings from "@/components/login/setting/Settings.vue";
 import SearchIcon from "@/assets/icon/search_20x20.svg"
 import HeadDivider from "@/assets/svg/head_divider.svg"
 import {computed, ComputedRef} from "vue";
@@ -57,6 +58,7 @@ const logout = async () => {
         <div class="jus-apollo-header-nav-item">
           <SearchIcon class="search-icon"/>
         </div>
+        <Settings inline class="jus-apollo-header-settings"/>
       </div>
     </div>
     <!-- Title -->
@@ -94,8 +96,7 @@ const logout = async () => {
   /* Figma 的 Glass Blur 10 现在由外层通栏 .jus-apollo-user-head-bar 提供（UserPage.vue） */
 
   color: var(--jus-color-global-neutrals-text-primary);
-
-  border: 1px solid transparent;
+  /* 不用 border：1px 透明边会把页头文字整体推右 1px，偏离文字网格；滚动后玻璃的亮边由 UserPage 的 inset box-shadow 画 */
 }
 
 .jus-apollo-header {
@@ -218,25 +219,16 @@ const logout = async () => {
   background: var(--jus-color-global-neutrals-text-dividers);
 }
 
-/* 中等宽度（窗口不够宽时，右上角固定的语言/主题胶囊会压到页头右端）：
-   页头右侧让出胶囊需要的空间，窗口足够宽时这个值算出来 ≤0，自动不让。 */
-@media (min-width: 768px) {
-  .jus-apollo-header,
-  .jus-apollo-head-title-section {
-    padding-right: max(0px, calc(12rem - (100vw - 62.5rem) / 2));
-  }
-}
-
 /* 手机：页头占满宽度；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏；
    右上角给语言与主题设置留位 */
 @media (max-width: 767px) {
   .jus-apollo-head {
     width: 100%;
     height: auto;
-    padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+    /* 手机文字线 = 卡片外边距 1.25rem + 卡片内边距 1rem：页头文字与卡片里的文字落在同一条竖线上 */
+    padding: env(safe-area-inset-top) calc(max(1.25rem, env(safe-area-inset-right)) + 1rem) 0 calc(max(1.25rem, env(safe-area-inset-left)) + 1rem);
     border-radius: 0;
   }
-  .jus-apollo-header { padding-right: 10.5rem; }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
   .jus-apollo-head-title-section { min-height: 2.75rem; }
   .jus-apollo-head-page-title { font-size: 1.25rem; text-shadow: none; }

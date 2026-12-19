@@ -21,12 +21,17 @@ const queryLanguageText = (langCode: string): string => {
 };
 const nowLanguage = computed(()=> locale.value);
 
+// inline：放进账户页页头导航那一行，开关高 20（= Figma 搜索图标 20×20），跟随页头的颜色与透明度；
+// 默认：登录等页面右上角的液体玻璃胶囊（独立浮在页面上，需要底板才读得出是一组控件）
+const props = defineProps<{ inline?: boolean }>()
+const toggleScale = computed(() => props.inline ? '0.0176rem' : '0.025rem')
+
 </script>
 
 <template>
-  <div class="jus-apollo-login-settings">
-    <GlassSurface/>
-    <DayNightToggleButton style="font-size: 0.025rem;"/>
+  <div :class="['jus-apollo-login-settings', { 'is-inline': inline }]">
+    <GlassSurface v-if="!inline"/>
+    <DayNightToggleButton :style="{ fontSize: toggleScale }"/>
     <div class="jus-apollo-login-setting-language-switch">
       <el-dropdown  trigger="click" @command="switchLanguage">
           <button type="button" class="el-dropdown-link" :aria-label="t('info_page.actions.language.title')">
@@ -51,31 +56,32 @@ const nowLanguage = computed(()=> locale.value);
 
 <style scoped>
 
+/* 登录等页面：右上角液体玻璃胶囊（GlassSurface） */
 .jus-apollo-login-settings {
-  top: 0;
-  right: 0;
-  position: sticky;
-  z-index: 1;
   color: var(--jus-color-global-neutrals-text-primary);
   display: flex;
   gap: 0.75rem;
   align-items: center;
   justify-content: center;
-  /* 和页头第一行（导航那排字）同一条中线：导航字中线在 1.5rem 处，胶囊高 2.25rem → 上边距 0.375rem */
   height: 2.25rem;
-  margin: 0.375rem 1rem 0 0;
+  margin: 1rem 1.25rem 0 0;
   padding: 0 0.5rem 0 0.75rem;
-
-  /* 液体玻璃胶囊（GlassSurface），浮在页面右上角 */
   border-radius: 999px;
   box-shadow: 0 4px 14px rgb(33 33 33 / 8%);
 }
-[data-theme="dark"] .jus-apollo-login-settings { box-shadow: 0 4px 14px rgb(0 0 0 / 35%); }
-
+[data-theme="dark"] .jus-apollo-login-settings:not(.is-inline) { box-shadow: 0 4px 14px rgb(0 0 0 / 35%); }
 /* 内容压在玻璃层之上 */
-.jus-apollo-login-settings > :not(.glass-surface) {
-  position: relative;
-  z-index: 1;
+.jus-apollo-login-settings > :not(.glass-surface) { position: relative; z-index: 1; }
+
+/* 页头里：与 Alfheim / Argus / Hermes / 搜索 同一行、同一中线、同一颜色透明度（继承页头行的 0.7） */
+.jus-apollo-login-settings.is-inline {
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  color: inherit;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .jus-apollo-login-setting-language-switch {
@@ -116,7 +122,7 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .jus-apollo-login-setting-language-switch-icon {
   width: 1.25rem;
   height: 1.25rem;
-  color: var(--jus-color-global-neutrals-text-primary);
+  color: inherit;
 }
 
 .jus-apollo-login-setting-language-switch-icon.arrow-down {
@@ -126,11 +132,10 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   height: 1rem;
 }
 
-/* 手机：胶囊收小，正好落在页头第一行（2.875rem）里，不压住“退出登录” */
 @media (max-width: 767px) {
-  .jus-apollo-login-settings {
+  .jus-apollo-login-settings:not(.is-inline) {
     height: 2rem;
-    margin: 0.4375rem max(1rem, env(safe-area-inset-right)) 0 0;
+    margin: 0.75rem max(1rem, env(safe-area-inset-right)) 0 0;
     padding: 0 0.375rem 0 0.625rem;
     gap: 0.5rem;
   }

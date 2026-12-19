@@ -84,7 +84,8 @@ function openActionDialog(id: number) {
   width: calc((43.75rem - 1.25rem) / 2);
   height: 8.125rem;
   box-sizing: border-box;
-  padding: 0.625rem 1.25rem;
+  /* 文字网格：减去 1px 边框，让卡片文字/图标正好落在页标题与页头的文字线上 */
+  padding: 0.625rem calc(1.25rem - 1px);
   flex-direction: column;
   align-items: flex-start;
   flex-shrink: 0;
@@ -115,7 +116,7 @@ function openActionDialog(id: number) {
 }
 
 /* 亮色：设计稿原值 rgba(255,255,255,.45) → #F5F5F5；暗色：同方向的一道微光 */
-.user-action-card { --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, 0.45) 1.55%, rgba(245, 245, 245, 0.9) 97.74%); }
+.user-action-card { --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, 0.45) 1.55%, rgba(245, 245, 245, 0.82) 97.74%); }
 [data-theme="dark"] .user-action-card { --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, 0.11) 1.55%, rgba(255, 255, 255, 0.02) 97.74%); }
 
 [data-theme="light"] .user-action-card.danger {
@@ -248,7 +249,7 @@ function openActionDialog(id: number) {
     height: auto;
     aspect-ratio: auto;
     box-sizing: border-box;
-    padding: .875rem 1rem;
+    padding: .875rem calc(1rem - 1px);
     gap: .25rem;
     border-radius: .875rem;
   }
@@ -257,6 +258,6 @@ function openActionDialog(id: number) {
   .card-icon { width: 1.5rem; height: 1.5rem; }
   .card-icon svg, .card-icon img { width: 1.125rem; height: 1.125rem; }
   .card-content { height: auto; }
-  .card-content p { font-size: .9375rem; line-height: 1.3125rem; color: var(--jus-color-global-neutrals-text-secondary); }
+  .card-content p { font-size: .9375rem; line-height: 1.3125rem; }
 }
 </style>

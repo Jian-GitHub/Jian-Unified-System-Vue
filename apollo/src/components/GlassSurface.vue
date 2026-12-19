@@ -175,16 +175,17 @@ onBeforeUnmount(() => {
       color-mix(in srgb, var(--jus-color-icarus-surface) 58%, transparent),
       color-mix(in srgb, var(--jus-color-icarus-surface) 44%, transparent) 48%,
       color-mix(in srgb, var(--jus-color-icarus-surface) 52%, transparent));
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 40%), inset 1px 0 1px rgb(255 255 255 / 20%), inset 0 -1px 1px rgb(0 0 0 / 40%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 12%), inset 1px 0 1px rgb(255 255 255 / 6%), inset 0 -1px 1px rgb(0 0 0 / 40%);
 }
 
 [data-theme="dark"] .glass-surface::after {
-  box-shadow: inset 0 2px 3px rgb(255 255 255 / 10%), inset 0 -2px 3px rgb(255 255 255 / 5%);
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / 4%), inset 0 -2px 3px rgb(255 255 255 / 2%);
 }
 
 [data-theme="dark"] .glass-rim {
-  background: linear-gradient(135deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 4%) 26%, rgb(0 0 0 / 25%) 46%,
-      rgb(255 255 255 / 16%) 74%, rgb(255 255 255 / 6%));
+  /* 暗色边缘统一用很暗的亮边（最亮 12%），在近黑背景上不会变成一圈白边 */
+  background: linear-gradient(135deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 2%) 26%, rgb(0 0 0 / 20%) 46%,
+      rgb(255 255 255 / 8%) 74%, rgb(255 255 255 / 3%));
 }
 
 @media (prefers-reduced-transparency: reduce) {

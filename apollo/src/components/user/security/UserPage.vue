@@ -68,17 +68,30 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 .jus-apollo-user-head-bar :deep(.jus-apollo-head) {
   transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
 }
-[data-theme="dark"] .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 20%, transparent);
-}
+/* 滚动后页头变成一块薄玻璃（参照 cliproxy keeper 的 GlassSurface 做法）：
+   - 135° 渐变薄色（38% → 22% → 32%），和页面背景有一点亮度差，才读得出“一层玻璃”；
+   - 6px 模糊：滑到下面的卡片轮廓、图标、文字仍认得出形状，只是柔化了，不是被盖住；
+   - 玻璃感来自 1px 亮边与上沿内高光，不靠投影（导航栏不该浮成一张卡片）；
+   - 滚动时去掉页头文字的投影，叠在玻璃上更干净。 */
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
-  /* 半径小、底色极薄：滚过的卡片轮廓、图标、文字都还认得出形状，只是柔化了（像 iOS 导航栏）。
-     这页在桌面上只能滚一小段，滑到页头下的多是浅灰小字；半径一大（≥10px）就被抹成一片底色，看起来像盖住 */
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 12%, transparent);
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--jus-color-icarus-surface) 38%, transparent),
+      color-mix(in srgb, var(--jus-color-icarus-surface) 22%, transparent) 48%,
+      color-mix(in srgb, var(--jus-color-icarus-surface) 32%, transparent));
   -webkit-backdrop-filter: blur(6px) saturate(1.8);
   backdrop-filter: blur(6px) saturate(1.8);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  border-color: var(--glass-border);
+  box-shadow: inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgb(255 255 255 / 70%), inset 0 -1px 0 rgb(0 0 0 / 4%);
+}
+[data-theme="dark"] .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--jus-color-icarus-surface) 34%, transparent),
+      color-mix(in srgb, var(--jus-color-icarus-surface) 20%, transparent) 48%,
+      color-mix(in srgb, var(--jus-color-icarus-surface) 28%, transparent));
+  box-shadow: inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 25%);
+}
+.jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-header-nav-item),
+.jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head-page-title) {
+  text-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce) {
   .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) { background: var(--jus-color-icarus-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
