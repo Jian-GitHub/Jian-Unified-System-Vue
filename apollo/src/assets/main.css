@@ -138,7 +138,15 @@ body {
     }
     /* 标题和底部按钮固定，只有正文在弹窗里滚动（横屏手机高度只有 ~390） */
     .el-dialog__header, .el-dialog__footer { flex: none; }
-    .el-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    /* 只有正文区可滚（且只在真放不下时）：左右上下各留 6px 内衬再用负外边距抵消，
+       输入框聚焦的描边/外发光（outline-offset 2px + 2px）不会被滚动容器裁掉，也不会因为这几像素凭空出现滚动条 */
+    .el-dialog__body {
+        flex: 1 1 auto; min-height: 0;
+        overflow-y: auto; overscroll-behavior: contain;
+        padding: 6px !important; margin: -6px;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 45%, transparent) transparent;
+    }
 }
 
 /*

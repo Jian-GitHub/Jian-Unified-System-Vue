@@ -117,3 +117,41 @@
 
     color: var(--jus-color-global-neutrals-text-primary);
 }
+/* 窄屏（<980）：令牌 / 通行密钥 / 第三方账号三个列表弹窗
+   - 不再用桌面的固定高度 39.375rem，高度随内容，放得下就整面板一次显示完；
+   - 标题区（图标、标题、说明）和列表上方的“添加”行固定不动，只有列表本身在放不下时滚动，不做整面板滚动；
+   - 第三方账号只有两行，永远不需要滚动。 */
+@media (max-width: 979px) {
+    .el-dialog.jus-apollo-user-passkeys-dialog,
+    .el-dialog.jus-apollo-user-third-party-dialog {
+        height: auto;
+        gap: 1.25rem;
+        padding: 3rem 1.25rem 1.5rem !important;
+    }
+    .jus-apollo-user-passkeys-dialog-header,
+    .jus-apollo-user-third-party-dialog-header { margin-top: 0; }
+    .jus-apollo-user-passkeys-dialog-header .icon,
+    .jus-apollo-user-third-party-dialog-header .icon { width: 2.5rem; height: 2.5rem; }
+
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body {
+        height: auto;
+        min-height: 0;
+        overflow: hidden !important;
+    }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body > * { flex: none; }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-rows {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 3rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 0;
+        scrollbar-width: thin;
+    }
+    .jus-apollo-user-third-party-dialog .jus-apollo-user-third-party-dialog-body { height: auto; }
+}
+/* 横屏手机这种很矮的窗口：说明文字收起，把高度留给列表 */
+@media (max-width: 979px) and (max-height: 480px) {
+    .jus-apollo-user-passkeys-dialog-header .line2,
+    .jus-apollo-user-third-party-dialog-header .line2 { display: none; }
+}

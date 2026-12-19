@@ -89,4 +89,13 @@ const close = () => emit('update:modelValue', false)
 .account-icon-button svg { width: 1.25rem; height: 1.25rem; }
 .account-icon-button:hover { background: var(--jus-color-doraemon-primary-200); }
 @media (max-width: 700px) { .el-dialog.account-editor-dialog { padding: 3.5rem 1.5rem 1.5rem; } }
+/* 窄屏：标题区收紧（图标 40、标题 22、与正文间距 24），让姓名/生日/地区/语言/密码这类表单一屏放完、无需滚动 */
+@media (max-width: 979px) {
+  .account-editor-dialog .el-dialog__header { margin-bottom: 1.5rem; }
+  .account-editor-heading { gap: .5rem; }
+  .account-editor-icon { width: 2.5rem; height: 2.5rem; }
+  .account-editor-heading h2 { font-size: 1.375rem; line-height: 1.75rem; }
+  .el-dialog.account-editor-dialog { padding-top: 3rem !important; }
+  .account-editor-actions { margin-top: 1.25rem; }
+}
 </style>
