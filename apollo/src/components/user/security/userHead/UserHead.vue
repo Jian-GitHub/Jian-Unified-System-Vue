@@ -90,9 +90,7 @@ const logout = async () => {
 
   border-radius: 0.75rem;
 
-  /* Glass Blur */
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px); /* Figma: Glass Blur 10 */
+  /* Figma 的 Glass Blur 10 现在由外层通栏 .jus-apollo-user-head-bar 提供（UserPage.vue） */
 
   color: var(--jus-color-global-neutrals-text-primary);
 
@@ -219,17 +217,29 @@ const logout = async () => {
   background: var(--jus-color-global-neutrals-text-dividers);
 }
 
+/* 中等宽度（窗口不够宽时，右上角固定的语言/主题胶囊会压到页头右端）：
+   页头右侧让出胶囊需要的空间，窗口足够宽时这个值算出来 ≤0，自动不让。 */
+@media (min-width: 768px) {
+  .jus-apollo-header,
+  .jus-apollo-head-title-section {
+    padding-right: max(0px, calc(12rem - (100vw - 62.5rem) / 2));
+  }
+}
+
 /* 手机：页头占满宽度；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏；
    右上角给语言与主题设置留位 */
 @media (max-width: 767px) {
   .jus-apollo-head {
     width: 100%;
     height: auto;
-    padding: env(safe-area-inset-top) 1rem 0;
+    padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
     border-radius: 0;
   }
   .jus-apollo-header { padding-right: 10.5rem; }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
-  .jus-apollo-head-title-section { min-height: 2.9375rem; }
+  .jus-apollo-head-title-section { min-height: 2.75rem; }
+  .jus-apollo-head-page-title { font-size: 1.25rem; text-shadow: none; }
+  .jus-apollo-header-nav-item { text-shadow: none; }
+  .jus-apollo-head-logout-button { height: 1.75rem; font-size: .8125rem; box-shadow: none; }
 }
 </style>

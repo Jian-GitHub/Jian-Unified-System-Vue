@@ -87,25 +87,25 @@ const menuItems = [
     flex-direction: row;
     align-items: stretch;
     width: 100%;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     padding: 0.125rem;
     position: relative;
-    border-radius: 0.875rem;
+    border-radius: 0.5625rem; /* iOS 分段控件：外 9pt，内 7pt，高 32pt */
   }
   .side-menu-glass { display: block; }
   .menu-item { position: relative; z-index: 1; }
   .menu-item {
     flex: 1;
     justify-content: center;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.625rem;
-    font-size: 0.9375rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.4375rem;
+    font-size: 0.8125rem;
     letter-spacing: 0;
     transition: background-color .2s ease, box-shadow .2s ease;
   }
   .menu-item.active {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
     letter-spacing: 0;
     background: var(--jus-color-icarus-surface);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);

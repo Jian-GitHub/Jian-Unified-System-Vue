@@ -98,6 +98,8 @@
     "passkey_cancelled": "通行密钥操作已取消。",
     "invalid_request": "提交内容无效，请检查后重试。",
     "invalid_credentials": "当前密码错误或登录状态已失效。",
+    "login_failed": "邮箱或密码不正确。",
+    "challenge_failed": "人机验证未通过，请稍候再试。",
     "access_denied": "没有执行此操作的权限。",
     "not_found": "要操作的内容不存在或已被移除。",
     "conflict": "当前状态不允许此操作，请刷新后重试。",

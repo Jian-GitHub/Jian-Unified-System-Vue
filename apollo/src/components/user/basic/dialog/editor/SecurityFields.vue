@@ -310,7 +310,8 @@ async function deleteAccount() {
 .password-checker ul { padding: 0; list-style: none; margin-top: .5rem; }
 .password-checker li { display: flex; gap: .5rem; color: var(--jus-color-global-neutrals-text-secondary); line-height: 1.75; }
 .password-checker li.met { color: var(--jus-color-global-text-blue); }
-.account-checkbox { display: flex; gap: .75rem; align-items: flex-start; margin-block: 1.5rem; cursor: pointer; }
+/* 整行都是可点区域（label），上下内边距把它撑到至少 44px（Apple HIG） */
+.account-checkbox { display: flex; gap: .75rem; align-items: flex-start; box-sizing: border-box; min-height: 44px; padding-block: .8125rem; margin-block: .6875rem; cursor: pointer; }
 .account-checkbox input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
 .notification-content { max-width: 28.125rem; margin: 2.5rem auto 0; }
 .notification-content .section-title { margin-bottom: .25rem; }

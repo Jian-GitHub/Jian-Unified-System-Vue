@@ -91,8 +91,9 @@ function openActionDialog(id: number) {
 
   border-radius: 0.75rem;
 
-  /* 磨砂玻璃（main.css 的 --glass-*）：透出背后的光斑，按压时轻微下沉 */
-  background: var(--glass-bg);
+  /* 设计稿的 99° 斜向渐变（左上偏透、右下实）就是卡片的光影，保留它；
+     底下垫磨砂玻璃（main.css 的 --glass-*），透出背后的光斑，按压时轻微下沉 */
+  background: var(--card-sheen), var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
   backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
   border: 1px solid var(--glass-border);
@@ -113,10 +114,14 @@ function openActionDialog(id: number) {
   .user-action-card:active { transform: none; }
 }
 
+/* 亮色：设计稿原值 rgba(255,255,255,.45) → #F5F5F5；暗色：同方向的一道微光 */
+.user-action-card { --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, 0.45) 1.55%, rgba(245, 245, 245, 0.9) 97.74%); }
+[data-theme="dark"] .user-action-card { --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, 0.11) 1.55%, rgba(255, 255, 255, 0.02) 97.74%); }
+
 [data-theme="light"] .user-action-card.danger {
 
-  /* 危险操作：同一块磨砂玻璃，染一层红 */
-  background: linear-gradient(99deg, rgba(216, 30, 6, 0.16) 1.55%, rgba(216, 30, 6, 0.04) 97.74%), var(--glass-bg);
+  /* 危险操作：同一道斜向光影，再染一层红 */
+  background: linear-gradient(99deg, rgba(216, 30, 6, 0.16) 1.55%, rgba(216, 30, 6, 0.04) 97.74%), var(--card-sheen), var(--glass-bg);
   box-shadow: var(--glass-highlight), 0 6px 24px rgba(250, 74, 51, 0.22);
 }
 
@@ -162,7 +167,7 @@ function openActionDialog(id: number) {
 
 [data-theme="dark"] .user-action-card.danger {
   border: 0.1rem solid #D81E06;
-  background: linear-gradient(99deg, rgba(216, 30, 6, 0.22) 1.55%, rgba(216, 30, 6, 0.06) 97.74%), var(--glass-bg);
+  background: linear-gradient(99deg, rgba(216, 30, 6, 0.22) 1.55%, rgba(216, 30, 6, 0.06) 97.74%), var(--card-sheen), var(--glass-bg);
   box-shadow: var(--glass-highlight), 0 6px 24px rgba(250, 74, 51, 0.18);
 }
 
@@ -236,14 +241,22 @@ function openActionDialog(id: number) {
   text-align: left;
 }
 
+/* 手机：卡片收敛成 iOS 设置里那种紧凑的分组行，标题 17pt、内容 15pt 次要色，不再撑满屏 */
 @media (max-width: 767px) {
   .user-action-card {
     width: 100%;
     height: auto;
-    min-height: 6.5rem;
     aspect-ratio: auto;
     box-sizing: border-box;
-    padding-bottom: 0.875rem;
+    padding: .875rem 1rem;
+    gap: .25rem;
+    border-radius: .875rem;
   }
+  .card-header { height: auto; }
+  .card-title { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.01rem; }
+  .card-icon { width: 1.5rem; height: 1.5rem; }
+  .card-icon svg, .card-icon img { width: 1.125rem; height: 1.125rem; }
+  .card-content { height: auto; }
+  .card-content p { font-size: .9375rem; line-height: 1.3125rem; color: var(--jus-color-global-neutrals-text-secondary); }
 }
 </style>

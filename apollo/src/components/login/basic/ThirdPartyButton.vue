@@ -94,6 +94,10 @@ defineProps<{
 }
 
 @media (max-width: 767px) {
-  .third-party-button { width: 100%; height: 2.75rem; }
+  .third-party-button { width: 100%; height: 2.75rem; justify-content: center; }
+  /* 固定的左缩进在窄屏上会把文字挤成两行：改为图标+文字整体居中、不换行 */
+  .third-party-button-content { margin-left: 0; gap: .5rem; }
+  .third-party-button-content-icon { width: 1.5rem; height: 1.5rem; }
+  .third-party-button-content-text { font-size: .9375rem; white-space: nowrap; }
 }
 </style>

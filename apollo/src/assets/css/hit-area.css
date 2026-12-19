@@ -14,7 +14,10 @@
 .account-button,
 .account-icon-button,
 .passkey-icon-button,
-.passkey-state .el-button {
+.passkey-state .el-button,
+.day-night-toggle-components,
+.jus-apollo-user-third-party-dialog-content-action-button,
+.menu-item {
     position: relative;
 }
 
@@ -28,7 +31,10 @@
 .account-button::after,
 .account-icon-button::after,
 .passkey-icon-button::after,
-.passkey-state .el-button::after {
+.passkey-state .el-button::after,
+.day-night-toggle-components::after,
+.jus-apollo-user-third-party-dialog-content-action-button::after,
+.menu-item::after {
     content: "";
     position: absolute;
     left: 50%;

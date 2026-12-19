@@ -133,7 +133,7 @@ body {
 
 [data-theme="dark"] {
     --glass-bg: color-mix(in srgb, var(--jus-color-icarus-surface) 62%, transparent);
-    --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 88%, transparent);
+    --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 93%, transparent);
     --glass-border: rgb(255 255 255 / 12%);
     --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 30%);
     --glass-shadow: 0 8px 32px rgb(0 0 0 / 35%), 0 1px 2px rgb(0 0 0 / 30%);
@@ -170,6 +170,9 @@ body::before {
     box-shadow: var(--glass-highlight), var(--glass-shadow);
 }
 
+/* 弹窗背后的遮罩：深色模式下压暗更多，让弹窗从页面里浮出来 */
+[data-theme="dark"] .el-overlay { background-color: rgb(0 0 0 / 55%); }
+
 /* 弹窗：更不透明的磨砂，保证表单可读 */
 .el-dialog {
     --el-dialog-bg-color: var(--glass-bg-strong);
@@ -202,3 +205,11 @@ body::before {
    我们放大了图标，这个偏移就不对了。改为按自身高度居中，任何尺寸都在遮罩正中。 */
 .el-loading-mask .el-loading-spinner { margin-top: 0; transform: translateY(-50%); }
 .el-loading-mask .el-loading-spinner .circular { display: block; margin: 0 auto; }
+
+/* 手机上弹窗占满宽度，背后的文字离表单太近，磨砂挡不住：改用近乎不透明的厚材质（HIG 的 thick material）。
+   放在玻璃变量定义之后，才能覆盖 :root 与 [data-theme="dark"] 里的值。 */
+@media (max-width: 767px) {
+    :root, [data-theme="dark"] {
+        --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 97%, transparent);
+    }
+}

@@ -76,6 +76,11 @@ onMounted(async () => {
   height: 10rem;
   filter: drop-shadow(0 0px 6px var(--jus-color-global-neutrals-text-primary));
 }
+/* 手机上卡片比屏幕高，按卡片居中会落在按钮上；改为钉在可视区域正中。 */
+@media (max-width: 767px) {
+  .jus-apollo-login .el-loading-spinner { position: fixed; top: 50%; left: 0; right: 0; }
+  .jus-apollo-login .el-loading-spinner:not(.cloudflare-checker-loading) svg { width: 6rem; height: 6rem; }
+}
 
 </style>
 <style scoped>
@@ -158,7 +163,7 @@ onMounted(async () => {
     min-height: 100dvh;
     height: auto;
     align-items: flex-start;
-    padding: calc(4rem + env(safe-area-inset-top)) 0.75rem calc(1.5rem + env(safe-area-inset-bottom));
+    padding: calc(4rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
   }
   .jus-apollo-login-panel { width: 100%; }
   .jus-apollo-login {

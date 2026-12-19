@@ -66,9 +66,10 @@ const close = () => emit('update:modelValue', false)
 .account-editor-content { font-size: 1rem; line-height: 1.5; }
 .account-field-stack { display: grid; gap: .875rem; }
 .account-description { text-align: center; font-size: max(11px, .875rem); line-height: 1.5; overflow-wrap: anywhere; }
-.account-select { display: flex; flex-direction: column; padding: .4rem 1rem; border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; background: var(--jus-color-icarus-surface); }
-.account-select span { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
-.account-select select { border: 0; background: var(--jus-color-icarus-surface); color: var(--jus-color-global-neutrals-text-primary); font: inherit; width: 100%; min-height: 1.875rem; }
+/* 下拉框铺满整个框：点框内任意位置都能打开，可点区域 ≥44px（label 本身点了不会展开原生 select） */
+.account-select { position: relative; display: flex; flex-direction: column; padding: 0; border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; background: var(--jus-color-icarus-surface); }
+.account-select span { position: absolute; left: 1rem; top: .4rem; pointer-events: none; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.account-select select { border: 0; background: var(--jus-color-icarus-surface); color: var(--jus-color-global-neutrals-text-primary); font: inherit; width: 100%; box-sizing: border-box; min-height: max(44px, 3.2rem); padding: 1.45rem .75rem .4rem 1rem; border-radius: .75rem; cursor: pointer; }
 .account-select:focus-within { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 .account-select select:focus { outline: 0; }
 .account-note { border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; padding: 1rem 1.25rem; background: var(--jus-color-doraemon-surface); }

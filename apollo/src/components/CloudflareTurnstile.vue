@@ -6,15 +6,16 @@ import {useSessionStore} from "@/store";
 
 const globalStore = useSessionStore();
 
-import { cf_token } from "@/assets/logic/cloudflareTurnstile";
-import {computed, ComputedRef, ref} from "vue";
+import { cf_token, cf_reset } from "@/assets/logic/cloudflareTurnstile";
+import {computed, ComputedRef, ref, watch} from "vue";
 
 defineProps<{
   show: boolean;
   action: string;
 }>()
 
-const turnstile = ref(null)
+const turnstile = ref<{ reset(): void } | null>(null)
+watch(cf_reset, () => turnstile.value?.reset())
 // The store is empty before theme initialization and after clearing a session.
 // Type assertions do not validate the value passed to the Turnstile SDK.
 const turnstileTheme = computed<'dark' | 'light' | 'auto'>(() => {
@@ -61,6 +62,8 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  padding: 0 .75rem;
+  text-align: center;
   pointer-events: none;
 }
 
@@ -99,7 +102,8 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 
 .cloudflare-checker-box {
   position: relative;
-  width: 21.875rem;
+  width: 100%;
+  max-width: 21.875rem; /* 与输入框同宽；窄屏时随卡片收窄，不再被裁掉两端 */
   height: 3.5rem;
   align-items: center;
   justify-content: center;

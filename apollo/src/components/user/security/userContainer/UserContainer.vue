@@ -3,7 +3,7 @@ import LeftSide from "@/components/user/security/userContainer/leftSide/LeftSide
 import RightContent from "@/components/user/security/userContainer/rightContent/RightContent.vue";
 
 import {useSessionStore} from "@/store"
-import {computed, ComputedRef, onBeforeUnmount, onMounted, ref, Ref} from "vue";
+import {computed, ComputedRef, ref, Ref} from "vue";
 import {UserPageContent} from "@/types/UserPage";
 import { provide } from "vue";
 
@@ -28,24 +28,14 @@ const pageContent: ComputedRef<UserPageContent> = computed(() => {
 provide('menuItemIndex', menuItemIndex)
 provide('setMenuItemIndex', setMenuItemIndex)
 
-const offsetTop = 9.75 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-
-// 与 CSS 断点一致（max-width: 767px）
-const compactQuery = window.matchMedia('(max-width: 767px)');
-const isCompact = ref(compactQuery.matches);
-const onCompactChange = (e: MediaQueryListEvent) => { isCompact.value = e.matches };
-onMounted(() => compactQuery.addEventListener('change', onCompactChange));
-onBeforeUnmount(() => compactQuery.removeEventListener('change', onCompactChange));
 </script>
 
 <template>
   <div class="jus-apollo-user-container">
     <!-- 左侧边栏 -->
-    <!-- 手机上侧边栏在内容上方，不再吸顶 -->
-    <LeftSide v-if="isCompact" class="jus-apollo-user-container-leftSide"/>
-    <el-affix v-else :offset="offsetTop" :z-index="0" target=".jus-apollo-user-container">
-      <LeftSide class="jus-apollo-user-container-leftSide"/>
-    </el-affix>
+    <!-- 桌面吸顶用 CSS sticky，不用 el-affix：后者在加载时用 JS 算一次偏移，改窗口大小后会错位、
+         甚至在 Safari 里把手机分段控件钉在页头上。手机上侧边栏在内容上方，不吸顶。 -->
+    <LeftSide class="jus-apollo-user-container-leftSide"/>
 
     <!-- 右侧内容区域 -->
 <!--    <div class="jus-apollo-user-container-content" v-if="globalStore.userPageItemIndex === 0" style="color: var(&#45;&#45;jus-color-global-neutrals-text-primary)">Hello, World!</div>-->
@@ -67,19 +57,23 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', onCompactChange
 }
 
 .jus-apollo-user-container-leftSide {
+  position: sticky;
   top: calc(6.125rem + 3.625rem);
+  flex-shrink: 0;
 }
 .jus-apollo-user-container-content {
   margin-top: 0;
 }
 
 @media (max-width: 767px) {
+  .jus-apollo-user-container-leftSide { position: static; }
   .jus-apollo-user-container {
     width: 100%;
     flex-direction: column;
     align-items: stretch;
     gap: 1.5rem;
-    padding: 1.25rem 1rem calc(2rem + env(safe-area-inset-bottom));
+    /* 两侧 20pt 留白，与页头对齐 */
+    padding: 1rem max(1.25rem, env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-right));
   }
 }
 </style>

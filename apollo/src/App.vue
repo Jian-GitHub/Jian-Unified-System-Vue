@@ -118,4 +118,6 @@ import Settings from "@/components/login/setting/Settings.vue";
   /* 随页面滚动，不再悬浮遮挡表单 */
   .jus-apollo-page-settings { position: absolute; padding-top: env(safe-area-inset-top); }
 }
+/* 设置胶囊永远在吸顶页头之上 */
+.jus-apollo-page-settings { z-index: 20; }
 </style>

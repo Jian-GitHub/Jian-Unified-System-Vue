@@ -9,7 +9,8 @@ import gitHub from "@/assets/logo/github_20x20.svg"
 import Divider from "../basic/Divider.vue";
 import {ElButton} from "element-plus";
 import ThirdPartyButton from "@/components/login/basic/ThirdPartyButton.vue";
-import {cf_token} from '@/assets/logic/cloudflareTurnstile';
+import {cf_token, resetTurnstile} from '@/assets/logic/cloudflareTurnstile';
+import axios from 'axios'
 import CloudflareTurnstile from "@/components/CloudflareTurnstile.vue";
 import {
   LoginFormData,
@@ -25,6 +26,16 @@ import {
   serializeRegistrationCredential,
 } from '@/utils/webauthn'
 import {apiErrorKey} from '@/api/errors'
+
+// 登录/注册的失败提示：401 既可能是人机验证未通过，也可能是邮箱或密码不对，两者要分开说。
+// 无论哪种，Turnstile 令牌都已被服务器用掉，必须换一个新的才能再试。
+function authErrorKey(error: unknown): string {
+  resetTurnstile()
+  if (axios.isAxiosError(error) && error.response?.status === 401) {
+    return error.response.data?.message === 'challenge rejected' ? 'challenge_failed' : 'login_failed'
+  }
+  return apiErrorKey(error)
+}
 import {ThirdPartyProvider, ThirdPartyProviderLabel} from "@/types/thirdParty/ThirdParty";
 import {Login} from "@/api/AccountActions"
 import {useRouter} from 'vue-router';
@@ -251,7 +262,7 @@ const handleRegister = async () => {
     localStore.token = response.data.data.token;
     await router.push({name: 'User'});
   } catch (error) {
-    authFeedback.value = apiErrorKey(error)
+    authFeedback.value = authErrorKey(error)
   }
   emit('update:isWaitingForServer', false);
 }
@@ -323,7 +334,7 @@ const handleLogin = async () => {
       }
     }
   } catch (error) {
-    authFeedback.value = apiErrorKey(error)
+    authFeedback.value = authErrorKey(error)
   }
 
   emit('update:isWaitingForServer', false);
@@ -572,15 +583,20 @@ const emit = defineEmits<{
 }
 .recovery-link { background: none; border: 0; padding: 0; font-family: inherit; }
 .recovery-link:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 4px; border-radius: 2px; }
-.auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: var(--el-color-danger); font-size: max(11px, 0.8125rem); line-height: 1.25rem; text-align: center; }
+/* 登录卡片是粉色底，通用的错误红在上面只有约 3.7:1；这里用更深的红，深色模式用浅红，均 ≥4.5:1 */
+.auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: #A61B1B; font-weight: 500; font-size: max(11px, 0.8125rem); line-height: 1.25rem; text-align: center; }
+[data-theme="dark"] .auth-feedback { color: #FF8A80; }
 
 @media (max-width: 767px) {
   .jus-apollo-container {
     width: 100%;
     height: auto;
-    padding: 2rem 1rem 1.5rem;
+    padding: 1.75rem 1.25rem 1.5rem;
     gap: 1.25rem;
   }
+  .jus-apollo-container-title { font-size: 1.625rem; line-height: 2rem; }
+  .jus-apollo-container-title-spacing { letter-spacing: .25rem; }
+  .jus-apollo-container-text { text-align: center; }
   .jus-apollo-container-top-section { height: auto; width: 100%; }
   .jus-apollo-container-input,
   .cloudflare-turnstile-container,

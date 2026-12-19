@@ -98,6 +98,8 @@
     "passkey_cancelled": "Passkey operation cancelled.",
     "invalid_request": "The submitted information is invalid. Check it and try again.",
     "invalid_credentials": "The current password is incorrect or your session has expired.",
+    "login_failed": "Incorrect email or password.",
+    "challenge_failed": "The human check didn't pass. Please try again.",
     "access_denied": "You do not have permission to perform this action.",
     "not_found": "The item no longer exists.",
     "conflict": "This action is not allowed in the current state. Refresh and try again.",

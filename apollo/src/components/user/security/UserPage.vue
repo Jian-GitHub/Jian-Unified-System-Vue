@@ -2,9 +2,11 @@
 <!--  <div class="jus-apollo-user-security-page">-->
 <!--  </div>-->
   <!-- 头部区域 -->
-  <el-affix :offset="0" :z-index="1">
+  <!-- 页头吸顶用 CSS sticky + 整条通栏的磨砂材质（像 iOS/macOS 的导航栏）：内容从下面滚过时被柔化遮住，
+       不会和页头文字叠在一起；也不再依赖 el-affix 在加载时算好的固定位置。 -->
+  <header class="jus-apollo-user-head-bar">
     <UserHead/>
-  </el-affix>
+  </header>
 
   <!-- 内容区域 -->
 <!--  <div class="content-wrapper">-->
@@ -43,6 +45,18 @@ import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
  */
 .as{
   padding-top: calc(6.125rem /* Head Height */ + 3.625rem /* Padding Space */);
+}
+
+.jus-apollo-user-head-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .jus-apollo-user-head-bar { background: var(--jus-color-icarus-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @media (max-width: 767px) {
