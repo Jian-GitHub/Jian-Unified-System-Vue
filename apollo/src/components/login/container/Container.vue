@@ -483,7 +483,7 @@ const emit = defineEmits<{
 
   color: var(--jus-color-global-neutrals-text-primary);
   text-align: center;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   font-style: normal;
   font-weight: 400;
   line-height: 1.5rem; /* 171.429% */
@@ -563,7 +563,7 @@ const emit = defineEmits<{
 }
 .recovery-link { background: none; border: 0; padding: 0; font-family: inherit; }
 .recovery-link:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 4px; border-radius: 2px; }
-.auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: var(--el-color-danger); font-size: 0.8125rem; line-height: 1.25rem; text-align: center; }
+.auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: var(--el-color-danger); font-size: max(11px, 0.8125rem); line-height: 1.25rem; text-align: center; }
 
 @media (max-width: 767px) {
   .jus-apollo-container {

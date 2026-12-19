@@ -6,10 +6,12 @@
     --jus-color-global-us-red: #B31942;
 
     --jus-color-global-icon-blue: #4070D4;
+    --jus-color-global-text-blue: #8AB4F8; /* #4070D4 is only 3.4:1 on the dark surface */
 
     --jus-color-global-functional-success: #81C784;
     --jus-color-global-functional-warning: #FFD54F;
     --jus-color-global-functional-error: #E57373;
+    --jus-color-global-functional-error-text: #E57373;
     --jus-color-global-functional-info: #64B5F6;
     --jus-color-global-neutrals-pure-white: #FFFFFF;
     --jus-color-global-neutrals-pure-black: #000000;

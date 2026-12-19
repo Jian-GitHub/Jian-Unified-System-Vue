@@ -217,7 +217,7 @@ async function thirdPartyAccountAction(provider: ThirdPartyProvider) {
 .jus-apollo-user-third-party-dialog-content-action-button-text {
   color: #4070D4;
   font-family: "PingFang SC",serif;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   font-style: normal;
   font-weight: 400;
   line-height: normal;

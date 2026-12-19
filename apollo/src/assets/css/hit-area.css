@@ -1,0 +1,39 @@
+/*
+ * Minimum hit area (Apple HIG: 44 × 44 pt).
+ * These controls keep their Figma size; an invisible ::after centred on each one
+ * grows the clickable / tappable area to at least 44 × 44 px without moving the layout.
+ * Add a selector here instead of enlarging a control's visual box.
+ */
+.sideToButton,
+.container-action-button,
+.third-party-button,
+.recovery-link,
+.jus-apollo-login-setting-language-switch .el-dropdown-link,
+.jus-apollo-header-nav-item,
+.jus-apollo-head-logout-button,
+.account-button,
+.account-icon-button,
+.passkey-icon-button,
+.passkey-state .el-button {
+    position: relative;
+}
+
+.sideToButton::after,
+.container-action-button::after,
+.third-party-button::after,
+.recovery-link::after,
+.jus-apollo-login-setting-language-switch .el-dropdown-link::after,
+.jus-apollo-header-nav-item::after,
+.jus-apollo-head-logout-button::after,
+.account-button::after,
+.account-icon-button::after,
+.passkey-icon-button::after,
+.passkey-state .el-button::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+}

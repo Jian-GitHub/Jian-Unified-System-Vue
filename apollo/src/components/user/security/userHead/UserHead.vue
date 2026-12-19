@@ -182,17 +182,22 @@ const logout = async () => {
   justify-content: center;
   gap: 0.625rem;
   box-shadow: 0 0.125rem 0.5rem 0 rgba(0, 0, 0, 0.25);
-  width: 4.475rem;
+  min-width: 4.475rem;
   cursor: pointer;
   font-family: 'Inter', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: white;
   white-space: nowrap;
 }
 
+.jus-apollo-head-logout-button:focus-visible {
+  outline: 2px solid var(--jus-color-global-icon-blue);
+  outline-offset: 3px;
+}
+
 .jus-apollo-head-logout-button-ja {
-  width: 5rem;
+  min-width: 5rem;
 }
 
 .jus-apollo-head-divider {

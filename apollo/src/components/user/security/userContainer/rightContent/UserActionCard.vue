@@ -223,7 +223,7 @@ function openActionDialog(id: number) {
   align-self: stretch;
 
   color: #212121;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   font-style: normal;
   font-weight: 400;
   line-height: normal;

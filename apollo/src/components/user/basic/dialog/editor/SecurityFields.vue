@@ -294,22 +294,22 @@ async function deleteAccount() {
 .contact-group { margin-top: 1.5rem; }
 .contact-group-heading { display: flex; align-items: center; justify-content: space-between; }
 .contact-group-heading h3 { font-size: 1.125rem; font-weight: 600; }
-.contact-list { list-style: none; padding: 0; max-height: 12rem; overflow-y: auto; }
+.contact-list { list-style: none; max-height: 12rem; overflow-y: auto; /* the 0.5rem padding/margin pair leaves room for the 44px hit area of the row buttons without moving them */ padding: .5rem; margin: -.5rem; }
 .contact-list li { display: flex; gap: .875rem; align-items: center; min-height: 2.5rem; }
 .contact-icon { width: 1.25rem; height: 1.25rem; color: var(--jus-color-global-icon-blue); flex-shrink: 0; }
 .contact-value { flex: 1; overflow-wrap: anywhere; min-width: 0; }
-.primary-contact { color: var(--jus-color-global-neutrals-text-secondary); font-size: .75rem; }
-.empty-state { font-size: .875rem; color: var(--jus-color-global-neutrals-text-secondary); padding-block: .5rem; }
+.primary-contact { color: var(--jus-color-global-neutrals-text-secondary); font-size: max(11px, .75rem); }
+.empty-state { font-size: max(11px, .875rem); color: var(--jus-color-global-neutrals-text-secondary); padding-block: .5rem; }
 .contact-editor { margin-top: 1rem; overflow-wrap: anywhere; }
 .updated-date { margin: -2rem 0 3rem; }
 .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.25rem; }
 .password-layout { display: grid; grid-template-columns: 17.5rem 17rem; gap: 1rem; align-items: start; }
 .password-fields { max-width: 17.5rem; }
-.password-checker { margin-top: 4.4rem; padding: 1rem; border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; background: var(--jus-color-doraemon-surface); box-shadow: 0 4px 16px #0002; font-size: .875rem; }
+.password-checker { margin-top: 4.4rem; padding: 1rem; border: 1px solid var(--jus-color-global-neutrals-text-placeholder); border-radius: .75rem; background: var(--jus-color-doraemon-surface); box-shadow: 0 4px 16px #0002; font-size: max(11px, .875rem); }
 .password-checker progress { display: block; width: 100%; height: .375rem; margin-block: .75rem; accent-color: var(--jus-color-global-icon-blue); }
 .password-checker ul { padding: 0; list-style: none; margin-top: .5rem; }
 .password-checker li { display: flex; gap: .5rem; color: var(--jus-color-global-neutrals-text-secondary); line-height: 1.75; }
-.password-checker li.met { color: var(--jus-color-global-icon-blue); }
+.password-checker li.met { color: var(--jus-color-global-text-blue); }
 .account-checkbox { display: flex; gap: .75rem; align-items: flex-start; margin-block: 1.5rem; cursor: pointer; }
 .account-checkbox input { width: 1rem; height: 1rem; margin-top: .25rem; flex-shrink: 0; accent-color: var(--jus-color-global-icon-blue); }
 .notification-content { max-width: 28.125rem; margin: 2.5rem auto 0; }

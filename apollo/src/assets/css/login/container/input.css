@@ -19,6 +19,6 @@
 }
 
 :deep(.el-input__inner) {
-    font-size: 0.9rem;
+    font-size: max(11px, 0.9rem);
     color: var(--jus-color-global-neutrals-text-primary);
 }
