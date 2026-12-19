@@ -31,7 +31,8 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 
 <template>
     <div class="cloudflare-checker-box">
-      <div v-loading="true" element-loading-background="transparent" class="cloudflare-checker-loading">
+      <div class="cloudflare-checker-loading" role="status">
+        <span class="cloudflare-checker-spinner" aria-hidden="true"></span>
         <span class="cloudflare-checker-loading-text">{{ loadingText }}</span>
       </div>
       <vue-turnstile class="cf"
@@ -45,36 +46,40 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
                      :theme="turnstileTheme"/>
     </div>
 </template>
-<style>
-.cloudflare-checker-loading .el-loading-mask {
-  opacity: 1;
-}
-.cloudflare-checker-loading .el-loading-spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.cloudflare-checker-loading .el-loading-spinner .path {
-  stroke: var(--jus-color-icarus-primary-300) !important;
-  stroke-width: 3 !important;
-}
-.cloudflare-checker-loading .el-loading-spinner svg {
-  width: 3rem !important;
-  height: 3rem !important;
-}
-</style>
 <style scoped>
 
 .cloudflare-checker-loading-text {
   color: var(--jus-color-global-neutrals-text-primary);
 }
 
+/* 加载层铺满整个框，图标与文字并排，横竖都居中；Turnstile 加载完会盖在它上面。 */
 .cloudflare-checker-loading {
   z-index: 0;
   position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.cloudflare-checker-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--jus-color-icarus-primary-300);
+  border-right-color: transparent;
+  animation: cloudflare-checker-spin 0.8s linear infinite;
+}
+
+@keyframes cloudflare-checker-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloudflare-checker-spinner { animation-duration: 2.4s; }
 }
 
 
@@ -93,6 +98,7 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 }
 
 .cloudflare-checker-box {
+  position: relative;
   width: 21.875rem;
   height: 3.5rem;
   align-items: center;
