@@ -27,10 +27,10 @@ const nowLanguage = computed(()=> locale.value);
     <DayNightToggleButton style="font-size: 0.025rem;"/>
     <div class="jus-apollo-login-setting-language-switch">
       <el-dropdown  trigger="click" @command="switchLanguage">
-          <span class="el-dropdown-link">
-            <Translate class="jus-apollo-login-setting-language-switch-icon"/>
-            <ArrowDown class="jus-apollo-login-setting-language-switch-icon arrow-down"/>
-          </span>
+          <button type="button" class="el-dropdown-link" :aria-label="t('info_page.actions.language.title')">
+            <Translate class="jus-apollo-login-setting-language-switch-icon" aria-hidden="true"/>
+            <ArrowDown class="jus-apollo-login-setting-language-switch-icon arrow-down" aria-hidden="true"/>
+          </button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item
@@ -88,9 +88,19 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 }
 
 .el-dropdown-link {
+  display: flex;
+  align-items: center;
+  padding: 0;
   border: none;
-  outline: none;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
+
+/* 键盘焦点必须可见（Apple HIG / WCAG 2.4.7），鼠标点击不显示 */
+.el-dropdown-link:focus { outline: none; }
+.el-dropdown-link:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 
 .jus-apollo-login-setting-language-switch-icon {
   width: 1.6rem;

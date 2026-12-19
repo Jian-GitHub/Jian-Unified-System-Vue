@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, onMounted, onBeforeUnmount} from 'vue';
+import {ref, watch, onMounted, onBeforeUnmount} from 'vue';
 import {useSessionStore} from "@/store";
 import type {Theme} from "@/store"
 
@@ -8,6 +8,10 @@ const globalStore = useSessionStore()
 import {useI18n} from "vue-i18n";
 
 const {locale} = useI18n()
+
+// 屏幕阅读器和浏览器的断字、字体选择都依赖 <html lang>
+const htmlLang: Record<string, string> = {zh: 'zh-CN', en: 'en', ja: 'ja', ko: 'ko'}
+watch(locale, (lang) => { document.documentElement.lang = htmlLang[lang] ?? lang }, {immediate: true})
 
 
 // listener

@@ -23,8 +23,11 @@ const menuItems = [
          :key="menuItems.indexOf(item)"
          role="button"
          tabindex="0"
+         :aria-current="index === menuItemIndex ? 'page' : undefined"
          :class="['menu-item', {'active': index === menuItemIndex}]"
-         @click="setMenuItemIndex(index)">
+         @click="setMenuItemIndex(index)"
+         @keydown.enter="setMenuItemIndex(index)"
+         @keydown.space.prevent="setMenuItemIndex(index)">
       {{ item }}
     </div>
   </div>

@@ -1,12 +1,23 @@
 <script setup lang="ts">
 import {logic} from "@/assets/logic/day-night-toggle-button";
+import {useSessionStore} from "@/store";
+import {useI18n} from "vue-i18n";
 
 const {toggle, clouds, stars} = logic();
+const globalStore = useSessionStore();
+const {t} = useI18n();
 </script>
 
 <template>
   <div class="day-night-toggle-container">
-    <div class="day-night-toggle-components" @click="toggle">
+    <div class="day-night-toggle-components"
+         role="switch"
+         tabindex="0"
+         :aria-checked="globalStore.theme === 'dark'"
+         :aria-label="t('appearance.dark_mode')"
+         @click="toggle"
+         @keydown.enter.prevent="toggle"
+         @keydown.space.prevent="toggle">
       <!-- moon -->
       <div class="day-night-toggle-main-button">
         <div v-for="n in 3" :key="'moon'+n" class="day-night-toggle-moon"></div>

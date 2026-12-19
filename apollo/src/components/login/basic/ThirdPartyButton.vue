@@ -19,11 +19,11 @@ defineProps<{
 </script>
 
 <template>
-  <button class="third-party-button">
-    <template :class="['third-party-button-content', setThirdPartyContinueButtonClass(true)]">
-      <component :is="icon" class="third-party-button-content-icon"/>
+  <button type="button" class="third-party-button">
+    <span :class="['third-party-button-content', setThirdPartyContinueButtonClass(true)]">
+      <component :is="icon" class="third-party-button-content-icon" aria-hidden="true"/>
       <span :class="[ 'third-party-button-content-text', setThirdPartyContinueButtonClass(false)]">{{ text }}</span>
-    </template>
+    </span>
   </button>
 </template>
 

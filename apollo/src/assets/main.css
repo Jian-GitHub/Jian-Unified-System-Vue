@@ -91,3 +91,9 @@ body {
 /*    !*padding: 0 2rem;*!*/
 /*  }*/
 /*}*/
+
+/* 键盘焦点统一用系统强调色的焦点环（Apple HIG：focus ring 清晰可见），鼠标点击不显示 */
+:focus-visible {
+    outline: 2px solid var(--jus-color-global-icon-blue);
+    outline-offset: 2px;
+}

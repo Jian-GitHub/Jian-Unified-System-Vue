@@ -62,10 +62,11 @@ const logout = async () => {
     <!-- Title -->
     <div class="jus-apollo-head-title-section">
       <div class="jus-apollo-head-page-title">{{ titleText }}</div>
-      <div :class="['jus-apollo-head-logout-button', {'jus-apollo-head-logout-button-ja': locale === 'ja'}]"
-           @click="logout()">
+      <button type="button"
+              :class="['jus-apollo-head-logout-button', {'jus-apollo-head-logout-button-ja': locale === 'ja'}]"
+              @click="logout()">
         {{ logoutText }}
-      </div>
+      </button>
     </div>
     <!-- Divider -->
     <div class="jus-apollo-head-divider">
@@ -171,6 +172,7 @@ const logout = async () => {
 }
 
 .jus-apollo-head-logout-button {
+  border: none;
   background: var(--jus-color-global-icon-blue);
   border-radius: 0.6875rem;
   padding: 0.25rem 0.6875rem;

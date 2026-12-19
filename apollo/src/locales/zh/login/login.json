@@ -46,5 +46,8 @@
     "unavailable": "登录服务暂时不可用，请稍后重试。",
     "rejected": "第三方登录未完成，请重试。",
     "expired": "登录链接已失效，请重新登录。"
+  },
+  "appearance": {
+    "dark_mode": "深色模式"
   }
 }

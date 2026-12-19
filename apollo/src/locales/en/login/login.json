@@ -46,5 +46,8 @@
     "unavailable": "Sign-in is temporarily unavailable. Try again later.",
     "rejected": "Third-party sign-in did not complete. Try again.",
     "expired": "This sign-in link has expired. Sign in again."
+  },
+  "appearance": {
+    "dark_mode": "Dark mode"
   }
 }
