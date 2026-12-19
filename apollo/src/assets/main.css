@@ -114,6 +114,9 @@ body {
    宽度不超过 32rem；内容太高时弹窗自身滚动，而不是贴边或被裁掉 */
 @media (max-width: 979px) {
     .el-overlay-dialog {
+        /* 按可见视口居中：iPhone Safari 的地址栏与工具栏让可见区域比 100vh 短，用 100dvh 才不会整体偏下、碰到底栏 */
+        bottom: auto !important;
+        height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -124,14 +127,18 @@ body {
     .el-dialog {
         width: 100% !important;
         max-width: 32rem !important;
-        max-height: 100%;
-        margin: auto !important;
-        overflow-y: auto;
+        max-height: calc(100dvh - max(1.25rem, env(safe-area-inset-top)) - max(1.25rem, env(safe-area-inset-bottom)));
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 1.5rem 1.25rem !important;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
         box-sizing: border-box;
     }
-}
-@media (max-width: 767px) {
-    .el-dialog { padding: 1.5rem 1.25rem !important; }
+    /* 标题和底部按钮固定，只有正文在弹窗里滚动（横屏手机高度只有 ~390） */
+    .el-dialog__header, .el-dialog__footer { flex: none; }
+    .el-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 }
 
 /*
