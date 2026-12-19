@@ -154,7 +154,7 @@ const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoSh
 /* 手机：头像与名字横排，菜单在下方变成分段控件 */
 @media (max-width: 979px) {
   .left-side { width: 100%; margin-bottom: 0; }
-  .profile { display: flex; align-items: center; gap: .875rem; padding: 0 1rem; } /* 头像落在手机文字线上 */
+  .profile { display: flex; align-items: center; gap: .875rem; } /* 头像左缘 = 分界线左端 */
   .avatar-section, .avatar, .avatar img { width: 3rem; height: 3rem; }
   .user-name { font-size: 1.0625rem; line-height: 1.375rem; }
   .user-email { font-size: .8125rem; }

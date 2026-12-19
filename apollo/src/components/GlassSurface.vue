@@ -34,12 +34,15 @@ function draw() {
   const width = Math.round(el.clientWidth)
   const height = Math.round(el.clientHeight)
   if (!width || !height) return
-  const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, width / 2, height / 2)
+  const parsed = parseFloat(getComputedStyle(el).borderTopLeftRadius)
+  const radius = Math.min(Number.isNaN(parsed) ? 24 : parsed, width / 2, height / 2)
   const signature = `${width}:${height}:${radius}`
   if (signature === drawn) return
   drawn = signature
 
-  const edge = Math.min(13, radius * 0.5)
+  // 直角（如通栏页头）也要有一圈折射：内芯从四边各缩进 edge
+  const edge = radius > 0 ? Math.min(13, radius * 0.5) : 13
+  const core = Math.max(radius, edge)
   const ratio = Math.min(2, window.devicePixelRatio || 1)
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(width * ratio)
@@ -52,10 +55,10 @@ function draw() {
       // 到圆角矩形“内芯”的距离：内芯外的一圈才折射
       const px = (x + 0.5) / ratio
       const py = (y + 0.5) / ratio
-      const dx = px - Math.max(radius, Math.min(width - radius, px))
-      const dy = py - Math.max(radius, Math.min(height - radius, py))
+      const dx = px - Math.max(core, Math.min(width - core, px))
+      const dy = py - Math.max(core, Math.min(height - core, py))
       const distance = Math.hypot(dx, dy)
-      const depth = radius - distance
+      const depth = core - distance
       const strength = depth > 0 && depth < edge ? Math.sin(Math.PI * depth / edge) ** 0.72 : 0
       const i = (y * canvas.width + x) * 4
       map.data[i] = 127.5 - (distance ? dx / distance : 0) * strength * 127.5

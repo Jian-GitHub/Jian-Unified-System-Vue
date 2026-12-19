@@ -228,13 +228,13 @@ const logout = async () => {
     margin: 0 auto;
     box-sizing: border-box;
     height: auto;
-    /* 手机文字线 = 卡片外边距 1.25rem + 卡片内边距 1rem：页头文字与卡片里的文字落在同一条竖线上 */
-    padding: env(safe-area-inset-top) calc(max(1.25rem, env(safe-area-inset-right)) + 1rem) 0 calc(max(1.25rem, env(safe-area-inset-left)) + 1rem);
+    /* 窄屏以分界线为准（Jian）：分界线两端 = 页面左右留白 1.25rem = 卡片外框的两侧，卡片不越出分界线 */
+    padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
     border-radius: 0;
   }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
-  /* 让位 = 胶囊占的宽度 − 页头右侧到视口右缘的距离（页头外边距 + 文字线内边距 2.25rem），不足 0 则不让 */
-  .jus-apollo-header { padding-right: max(0px, calc(var(--pill-reserve) - (100vw - min(100vw, 42rem)) / 2 - 2.25rem)); }
+  /* 让位 = 胶囊占的宽度 − 页头右侧到视口右缘的距离（页头外边距 + 内边距 1.25rem），不足 0 则不让 */
+  .jus-apollo-header { padding-right: max(0px, calc(var(--pill-reserve) - (100vw - min(100vw, 42rem)) / 2 - 1.25rem)); }
   .jus-apollo-head-title-section { min-height: 2.75rem; }
   .jus-apollo-head-page-title { font-size: 1.25rem; text-shadow: none; }
   .jus-apollo-header-nav-item { text-shadow: none; }

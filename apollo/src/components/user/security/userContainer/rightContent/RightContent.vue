@@ -175,7 +175,7 @@ onMounted(async () => {
 
 @media (max-width: 979px) {
   .right-content { width: 100%; }
-  .page-header { padding-left: 1rem; } /* 手机卡片内边距 1rem */
+  .page-header { padding-left: 0; } /* 窄屏：页标题左缘 = 分界线左端 = 卡片外框左缘 */
   .main-title { font-size: 1.375rem; line-height: 1.75rem; white-space: normal; }
   .page-description { font-size: .875rem; line-height: 1.25rem; color: var(--jus-color-global-neutrals-text-secondary); }
   .cards-container {

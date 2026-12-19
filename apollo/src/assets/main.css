@@ -109,14 +109,29 @@ body {
     html { font-size: 16px; }
     body { min-width: 0; height: auto; min-height: 100dvh; }
 
-    /* 所有弹窗在手机上占满宽度，像 iOS 的 sheet */
-    .el-dialog {
-        width: calc(100% - 1rem) !important;
-        max-width: none !important;
-        margin: 0.5rem auto !important;
-        padding: 1.5rem 1rem !important;
+}
+/* 窄屏弹窗（<980）：上下左右都居中，四边至少留出与页面相同的 1.25rem 边距（含刘海/Home 条安全区），
+   宽度不超过 32rem；内容太高时弹窗自身滚动，而不是贴边或被裁掉 */
+@media (max-width: 979px) {
+    .el-overlay-dialog {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+                 max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
     }
-    .el-overlay-dialog { padding-bottom: env(safe-area-inset-bottom); }
+    .el-dialog {
+        width: 100% !important;
+        max-width: 32rem !important;
+        max-height: 100%;
+        margin: auto !important;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+}
+@media (max-width: 767px) {
+    .el-dialog { padding: 1.5rem 1.25rem !important; }
 }
 
 /*

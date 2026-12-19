@@ -3,8 +3,9 @@
 <!--  </div>-->
   <!-- 头部区域 -->
   <!-- 页头吸顶用 CSS sticky（不再依赖 el-affix 在加载时算死的位置）。
-       页头始终透明、无边框无底色；内容滚到它下面时，背后浮起一层下沿渐隐的模糊（Figma 的 Glass Blur 10），与页面融为一体。 -->
+       静止时页头透明、无边框无底色；内容滚到它下面时，背后浮起下沿渐隐的模糊，其上再叠一层通栏直角的液态玻璃（GlassSurface）。 -->
   <header :class="['jus-apollo-user-head-bar', { scrolled }]">
+    <GlassSurface class="jus-apollo-head-glass"/>
     <UserHead/>
   </header>
 
@@ -17,6 +18,7 @@
 
 <script setup lang="ts">
 import UserHead from "@/components/user/security/userHead/UserHead.vue";
+import GlassSurface from "@/components/GlassSurface.vue";
 import UserContainer from "@/components/user/security/userContainer/UserContainer.vue";
 import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
 import {onBeforeUnmount, onMounted, ref} from "vue";
@@ -80,7 +82,16 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 .jus-apollo-user-head-bar.scrolled::before { opacity: 1; }
-.jus-apollo-user-head-bar > * { position: relative; }
+/* 在这层渐隐模糊之上，再叠 keeper 的液态玻璃（GlassSurface：边缘折射、薄色、高光、渐变描边），通栏、直角、无圆角 */
+.jus-apollo-user-head-bar > :deep(.jus-apollo-head-glass) {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.jus-apollo-user-head-bar.scrolled > :deep(.jus-apollo-head-glass) { opacity: 1; }
+.jus-apollo-user-head-bar > :not(.jus-apollo-head-glass) { position: relative; }
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-header-nav-item),
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head-page-title) {
   text-shadow: none;
@@ -92,7 +103,8 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jus-apollo-user-head-bar::before { transition: none; }
+  .jus-apollo-user-head-bar::before,
+  .jus-apollo-user-head-bar > :deep(.jus-apollo-head-glass) { transition: none; }
 }
 
 
