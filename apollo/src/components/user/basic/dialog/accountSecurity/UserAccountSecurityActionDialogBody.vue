@@ -260,7 +260,7 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
                 createdDateText(token)
               }}</span>
           </div>
-          <DeleteIcon class="jus-apollo-user-passkeys-dialog-body-content-passkey-delete-icon right icon" tabindex="0" @click="removeSubsystemToken(token.id)"/>
+          <button type="button" class="passkey-icon-button right" :aria-label="t('account_ui.remove_contact', { value: token.name })" @click="removeSubsystemToken(token.id)"><DeleteIcon class="jus-apollo-user-passkeys-dialog-body-content-passkey-delete-icon" aria-hidden="true"/></button>
         </div>
       </div>
     </div>

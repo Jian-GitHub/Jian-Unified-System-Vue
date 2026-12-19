@@ -155,3 +155,51 @@
     .jus-apollo-user-passkeys-dialog-header .line2,
     .jus-apollo-user-third-party-dialog-header .line2 { display: none; }
 }
+
+/* 令牌 / 通行密钥列表行（两个弹窗共用的结构）：
+   删除键是真正的 <button>，点按区域 44×44（Apple HIG），键盘可聚焦 */
+.jus-apollo-user-passkeys-dialog .passkey-icon-button {
+    border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; margin: -12px 0; border-radius: .5rem;
+}
+.jus-apollo-user-passkeys-dialog .passkey-icon-button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -4px; }
+
+/* 窄屏：桌面那种“名称 | 令牌值 | 日期”三栏横排放不下（会横向滚动、日期折行、名称被截掉开头），
+   改成 iOS 列表行：图标 + 两行文字（名称在上、日期为次要信息在下）+ 右侧删除键，行与行之间细分隔线 */
+@media (max-width: 979px) {
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-rows { gap: 0; }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-row {
+        display: flex; align-items: center; gap: .75rem;
+        padding: .75rem 0;
+        border-bottom: 1px solid var(--jus-color-global-neutrals-text-dividers);
+    }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-row:last-child { border-bottom: 0; }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-row .left {
+        flex: 1 1 auto; min-width: 0;
+        display: grid;
+        grid-template-columns: 1.25rem minmax(0, 1fr);
+        column-gap: .75rem; row-gap: .125rem;
+        align-items: center;
+    }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-row .left > svg { grid-row: 1 / span 3; align-self: center; }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-passkey-name,
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-passkey-name.wide,
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-passkey-value {
+        grid-column: 2; width: auto; min-width: 0;
+        overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-passkey-value {
+        font-size: .875rem; color: var(--jus-color-global-text-blue);
+    }
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-passkey-date {
+        grid-column: 2;
+        font-size: .8125rem; line-height: 1.125rem; letter-spacing: 0;
+        color: var(--jus-color-global-neutrals-text-secondary);
+        white-space: nowrap;
+    }
+    .jus-apollo-user-passkeys-dialog .passkey-icon-button { flex: none; }
+    /* 正文区只纵向滚动：点按区域的扩展伪元素等不会再把弹窗撑出横向滑动 */
+    .el-dialog__body,
+    .jus-apollo-user-passkeys-dialog .jus-apollo-user-passkeys-dialog-body-content-rows { overflow-x: hidden; }
+}
