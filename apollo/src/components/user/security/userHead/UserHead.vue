@@ -91,7 +91,8 @@ const logout = async () => {
   border-radius: 0.75rem;
 
   /* Glass Blur */
-  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px); /* Figma: Glass Blur 10 */
 
   color: var(--jus-color-global-neutrals-text-primary);
 
@@ -227,7 +228,7 @@ const logout = async () => {
     padding: env(safe-area-inset-top) 1rem 0;
     border-radius: 0;
   }
-  .jus-apollo-header { padding-right: 9rem; }
+  .jus-apollo-header { padding-right: 10.5rem; }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
   .jus-apollo-head-title-section { min-height: 2.9375rem; }
 }

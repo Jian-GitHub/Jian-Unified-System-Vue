@@ -77,10 +77,10 @@ import Settings from "@/components/login/setting/Settings.vue";
 </script>
 
 <template>
-  <div class="jus-apollo-page">
+  <main class="jus-apollo-page">
     <router-view/>
     <Settings class="jus-apollo-page-settings"/>
-  </div>
+  </main>
 </template>
 
 <style scoped>

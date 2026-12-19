@@ -112,3 +112,93 @@ body {
     }
     .el-overlay-dialog { padding-bottom: env(safe-area-inset-bottom); }
 }
+
+/*
+ * 玻璃（Apple HIG 的 materials）：
+ * - 液体玻璃（components/GlassSurface.vue）只给浮在内容上的导航：页头、右上角设置、手机分段控件。
+ * - 磨砂玻璃（下面的 --glass-*）给卡片、弹窗、登录面板。正文与输入框不用玻璃，保证 4.5:1 对比度。
+ * 玻璃要有东西可透：body::before 是几团缓慢漂移的品牌色光斑（Icarus 粉、Doraemon 蓝）。
+ */
+:root {
+    --glass-blur: 18px;
+    --glass-bg: color-mix(in srgb, var(--jus-color-icarus-surface) 58%, transparent);
+    --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 82%, transparent);
+    --glass-border: rgb(255 255 255 / 60%);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -1px 0 rgb(0 0 0 / 4%);
+    --glass-shadow: 0 8px 32px rgb(33 33 33 / 8%), 0 1px 2px rgb(33 33 33 / 6%);
+    --glass-glow-a: color-mix(in srgb, var(--jus-color-icarus-primary-300) 55%, transparent);
+    --glass-glow-b: color-mix(in srgb, var(--jus-color-doraemon-primary-300) 45%, transparent);
+    --glass-glow-c: color-mix(in srgb, var(--jus-color-doraemon-accent-500) 30%, transparent);
+}
+
+[data-theme="dark"] {
+    --glass-bg: color-mix(in srgb, var(--jus-color-icarus-surface) 62%, transparent);
+    --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 88%, transparent);
+    --glass-border: rgb(255 255 255 / 12%);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 30%);
+    --glass-shadow: 0 8px 32px rgb(0 0 0 / 35%), 0 1px 2px rgb(0 0 0 / 30%);
+    --glass-glow-a: color-mix(in srgb, var(--jus-color-icarus-primary-400) 22%, transparent);
+    --glass-glow-b: color-mix(in srgb, var(--jus-color-doraemon-primary-500) 22%, transparent);
+    --glass-glow-c: color-mix(in srgb, var(--jus-color-doraemon-accent-400) 14%, transparent);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -10%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+            radial-gradient(38% 42% at 18% 22%, var(--glass-glow-a), transparent 70%),
+            radial-gradient(34% 40% at 82% 18%, var(--glass-glow-b), transparent 70%),
+            radial-gradient(40% 44% at 72% 84%, var(--glass-glow-a), transparent 70%),
+            radial-gradient(30% 34% at 28% 78%, var(--glass-glow-c), transparent 70%);
+    animation: glass-glow-drift 24s ease-in-out infinite alternate;
+}
+
+@keyframes glass-glow-drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(2%, 1.5%, 0) scale(1.05); }
+}
+
+/* 可复用的磨砂玻璃面 */
+.glass-panel {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* 弹窗：更不透明的磨砂，保证表单可读 */
+.el-dialog {
+    --el-dialog-bg-color: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), 0 24px 64px rgb(0 0 0 / 18%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
+}
+
+/* 系统“减少透明度”或不支持模糊：退回不透明底色（Apple HIG） */
+@media (prefers-reduced-transparency: reduce) {
+    :root, [data-theme="dark"] {
+        --glass-bg: var(--jus-color-icarus-surface);
+        --glass-bg-strong: var(--jus-color-icarus-surface);
+    }
+    .glass-panel, .el-dialog { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root, [data-theme="dark"] {
+        --glass-bg: var(--jus-color-icarus-surface);
+        --glass-bg-strong: var(--jus-color-icarus-surface);
+    }
+}
+
+/* Element Plus 用固定的 margin-top（按 42px 图标算）把加载圈往上拉半个身位；
+   我们放大了图标，这个偏移就不对了。改为按自身高度居中，任何尺寸都在遮罩正中。 */
+.el-loading-mask .el-loading-spinner { margin-top: 0; transform: translateY(-50%); }
+.el-loading-mask .el-loading-spinner .circular { display: block; margin: 0 auto; }

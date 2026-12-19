@@ -40,7 +40,7 @@ const close = () => emit('update:modelValue', false)
   <el-config-provider :locale="elementLocale">
   <el-dialog v-if="view" :model-value="modelValue" :title="t(view.title)"
              class="account-editor-dialog" :class="{ 'account-editor-danger': actionId === 206 }"
-             :close-icon="CloseIcon" :close-on-click-modal="false" append-to-body destroy-on-close
+             :close-icon="CloseIcon" append-to-body destroy-on-close
              top="8.75vh" @update:model-value="emit('update:modelValue', $event)">
     <template #header="{ titleId, titleClass }">
       <div class="account-editor-heading">
@@ -55,7 +55,7 @@ const close = () => emit('update:modelValue', false)
 </template>
 
 <style>
-.el-dialog.account-editor-dialog { --el-dialog-bg-color: var(--jus-color-icarus-surface); --el-text-color-primary: var(--jus-color-global-neutrals-text-primary); width: 43.125rem; max-width: calc(100vw - 2rem); min-height: 31.375rem; padding: 4.25rem 5rem 2rem; border-radius: .75rem; box-shadow: 0 4px 8px 4px #00000040; color: var(--jus-color-global-neutrals-text-primary); }
+.el-dialog.account-editor-dialog { --el-dialog-bg-color: var(--glass-bg-strong); --el-text-color-primary: var(--jus-color-global-neutrals-text-primary); width: 43.125rem; max-width: calc(100vw - 2rem); min-height: 31.375rem; padding: 4.25rem 5rem 2rem; border-radius: .75rem; color: var(--jus-color-global-neutrals-text-primary); }
 .account-editor-dialog .el-dialog__header { padding: 0; margin: 0 0 2.75rem; }
 .account-editor-dialog .el-dialog__body { padding: 0; color: inherit; }
 .account-editor-dialog .el-dialog__headerbtn { left: .75rem; right: auto; top: .75rem; color: var(--jus-color-global-neutrals-text-secondary); }

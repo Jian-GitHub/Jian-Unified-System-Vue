@@ -50,7 +50,7 @@ function openActionDialog(id: number) {
          @keydown.enter="openActionDialog(card.id)"
          @keydown.space.prevent="openActionDialog(card.id)">
       <div class="card-header">
-        <h3 class="card-title">{{ card.title }}</h3>
+        <h2 class="card-title">{{ card.title }}</h2>
         <div class="card-icon">
           <Component :is="card.icon"/>
         </div>
@@ -90,20 +90,34 @@ function openActionDialog(id: number) {
   aspect-ratio: 63/26;
 
   border-radius: 0.75rem;
-  border: 0.05rem solid var(--jus-color-global-neutrals-text-secondary);
 
-  /* Default Shadow */
-  box-shadow: 0 2px 6px 0 var(--jus-color-global-neutrals-text-primary);
+  /* 磨砂玻璃（main.css 的 --glass-*）：透出背后的光斑，按压时轻微下沉 */
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  transition: transform .2s cubic-bezier(.2, .75, .25, 1), box-shadow .2s ease, background-color .2s ease;
+}
+
+.user-action-card:hover {
+  box-shadow: var(--glass-highlight), 0 12px 36px rgb(33 33 33 / 12%), 0 1px 2px rgb(33 33 33 / 6%);
+}
+
+.user-action-card:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-action-card { transition: none; }
+  .user-action-card:active { transform: none; }
 }
 
 [data-theme="light"] .user-action-card.danger {
 
-  background: linear-gradient(
-      99deg,
-      rgba(216, 30, 6, 0.18) 1.55%, rgba(216, 30, 6, 0.05) 97.74%
-  ),
-  linear-gradient(99deg, rgba(255, 255, 255, 0.45) 1.55%, #F5F5F5 97.74%);
-  box-shadow: 0 2px 6px 0 #FA4A33;
+  /* 危险操作：同一块磨砂玻璃，染一层红 */
+  background: linear-gradient(99deg, rgba(216, 30, 6, 0.16) 1.55%, rgba(216, 30, 6, 0.04) 97.74%), var(--glass-bg);
+  box-shadow: var(--glass-highlight), 0 6px 24px rgba(250, 74, 51, 0.22);
 }
 
 .user-action-card.danger {
@@ -148,21 +162,11 @@ function openActionDialog(id: number) {
 
 [data-theme="dark"] .user-action-card.danger {
   border: 0.1rem solid #D81E06;
-  background: linear-gradient(
-      99deg,
-      rgba(216, 30, 6, 0.18) 1.55%, rgba(216, 30, 6, 0.05) 97.74%
-  ),
-  linear-gradient(99deg, #F5F5F5 1.55%, rgba(255, 255, 255, 0.45) 97.74%);
-  box-shadow: 0 2px 6px 0 #FA4A33;
+  background: linear-gradient(99deg, rgba(216, 30, 6, 0.22) 1.55%, rgba(216, 30, 6, 0.06) 97.74%), var(--glass-bg);
+  box-shadow: var(--glass-highlight), 0 6px 24px rgba(250, 74, 51, 0.18);
 }
 
-[data-theme="light"] .user-action-card {
-  background: linear-gradient(99deg, rgba(255, 255, 255, 0.45) 1.55%, #F5F5F5 97.74%);
-}
 
-[data-theme="dark"] .user-action-card {
-  background: linear-gradient(99deg, #F5F5F5 1.55%, rgba(255, 255, 255, 0.45) 97.74%);
-}
 
 .card-header {
   display: flex;
@@ -175,7 +179,7 @@ function openActionDialog(id: number) {
 
 .card-title {
   font-family: 'PingFang SC', sans-serif;
-  color: #212121;;
+  color: var(--jus-color-global-neutrals-text-primary);
   font-size: 1.25rem;
   font-style: normal;
   font-weight: 600;
@@ -222,7 +226,7 @@ function openActionDialog(id: number) {
   flex: 1 0 0;
   align-self: stretch;
 
-  color: #212121;
+  color: var(--jus-color-global-neutrals-text-primary);
   font-size: max(11px, 0.875rem);
   font-style: normal;
   font-weight: 400;

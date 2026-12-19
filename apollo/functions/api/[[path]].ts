@@ -44,7 +44,9 @@ export const onRequest = async (
         method: request.method,
         headers: headersInit,
         body,
-        redirect: 'follow',
+        // 后端的 302（如第三方登录回调跳回前端并带 handoff、Set-Cookie）必须原样交给浏览器；
+        // 若在这里跟随跳转，浏览器会停在 /api/... 地址上拿到一页 HTML，handoff 也随之丢失。
+        redirect: 'manual',
     };
 
     try {

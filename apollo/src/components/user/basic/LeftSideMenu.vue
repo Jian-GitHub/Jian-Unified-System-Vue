@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, ComputedRef, inject, Ref} from "vue";
 import {useI18n} from "vue-i18n";
+import GlassSurface from "@/components/GlassSurface.vue";
 import {useSessionStore} from "@/store"
 
 const globalStore = useSessionStore()
@@ -19,6 +20,8 @@ const menuItems = [
 
 <template>
   <div class="side-menu">
+    <!-- 手机上整条菜单是一枚液体玻璃分段控件；桌面隐藏 -->
+    <GlassSurface class="side-menu-glass"/>
     <div v-for="(item, index) in menuItems"
          :key="menuItems.indexOf(item)"
          role="button"
@@ -34,6 +37,8 @@ const menuItems = [
 </template>
 
 <style scoped>
+.side-menu-glass { display: none; }
+
 .side-menu {
   margin-top: 2.44rem;
   display: inline-flex;
@@ -84,9 +89,11 @@ const menuItems = [
     width: 100%;
     margin-top: 1.25rem;
     padding: 0.125rem;
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 8%, transparent);
+    position: relative;
+    border-radius: 0.875rem;
   }
+  .side-menu-glass { display: block; }
+  .menu-item { position: relative; z-index: 1; }
   .menu-item {
     flex: 1;
     justify-content: center;

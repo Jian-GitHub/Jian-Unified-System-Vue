@@ -183,8 +183,8 @@ onBeforeUnmount(() => {
 }
 
 :global([data-theme="dark"]) .glass-rim {
-  background: linear-gradient(135deg, rgb(255 255 255 / 52%), rgb(255 255 255 / 5%) 26%, rgb(0 0 0 / 25%) 46%,
-      rgb(255 255 255 / 24%) 74%, rgb(255 255 255 / 10%));
+  background: linear-gradient(135deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 4%) 26%, rgb(0 0 0 / 25%) 46%,
+      rgb(255 255 255 / 16%) 74%, rgb(255 255 255 / 6%));
 }
 
 @media (prefers-reduced-transparency: reduce) {

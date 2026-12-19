@@ -5,6 +5,7 @@ import DayNightToggleButton from "@/components/dayNightToggleButton/DayNightTogg
 import Translate from "@/assets/icon/translate_20x20.svg";
 import {useSessionStore} from "@/store";
 import {useI18n} from "vue-i18n";
+import GlassSurface from "@/components/GlassSurface.vue";
 
 const {t, locale} = useI18n()
 const globalStore = useSessionStore()
@@ -23,7 +24,8 @@ const nowLanguage = computed(()=> locale.value);
 </script>
 
 <template>
-  <div class="jus-apollo-login-settings" style="">
+  <div class="jus-apollo-login-settings">
+    <GlassSurface/>
     <DayNightToggleButton style="font-size: 0.025rem;"/>
     <div class="jus-apollo-login-setting-language-switch">
       <el-dropdown  trigger="click" @command="switchLanguage">
@@ -59,12 +61,19 @@ const nowLanguage = computed(()=> locale.value);
   gap: 1rem;
   align-items: center;
   justify-content: center;
-  height: 3.5rem;
-  padding: 0 0 0 1.25rem;
+  height: 3.25rem;
+  margin: 0.625rem 0.75rem 0 0;
+  padding: 0 0.75rem 0 1rem;
 
-  border-radius: 0 0 0 1.5625rem;
-  background: linear-gradient(95deg, rgba(138, 188, 250, 0.05) 16.49%, rgba(82, 111, 148, 0.08) 97.23%);
-  box-shadow: 0 -4px 4px 0 var(--jus-color-global-shadow-top-left) inset, 4px 4px 4px 0 var(--jus-color-global-shadow-bottom-right) inset;
+  /* 液体玻璃胶囊（GlassSurface），浮在页面右上角 */
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgb(33 33 33 / 10%);
+}
+
+/* 内容压在玻璃层之上 */
+.jus-apollo-login-settings > :not(.glass-surface) {
+  position: relative;
+  z-index: 1;
 }
 
 .jus-apollo-login-setting-language-switch {
@@ -111,5 +120,15 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .jus-apollo-login-setting-language-switch-icon.arrow-down {
   position: relative;
   left: -0.5rem;
+}
+
+/* 手机：胶囊收小，正好落在页头第一行（2.875rem）里，不压住“退出登录” */
+@media (max-width: 767px) {
+  .jus-apollo-login-settings {
+    height: 2.5rem;
+    margin: 0.1875rem 0.5rem 0 0;
+    padding: 0 0.5rem 0 0.75rem;
+    gap: 0.5rem;
+  }
 }
 </style>

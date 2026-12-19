@@ -79,7 +79,8 @@ const containerActionButton: ComputedRef<VNode<RendererNode, RendererElement, { 
           color: 'var(--jus-color-global-neutrals-pure-black)'
         },
         disabled: isButtonDisabled.value,
-        onClick: sessionStore.isLogin ? handleLogin : handleRegister,
+        // 提交交给外层 <form>：回车即可提交，钥匙串与密码管理器也能识别这是登录/注册表单。
+        nativeType: 'submit',
       },
       () => containerActionButtonText.value
   );
@@ -196,9 +197,9 @@ const registerData = ref({
 })
 // 配置每个字段的类型和 placeholder
 const registerFields = {
-  email: {type: 'email', placeholder: 'Email'},
-  password: {type: 'password', placeholder: 'Password'},
-  confirmPassword: {type: 'password', placeholder: 'ConfirmPassword'}
+  email: {type: 'email', placeholder: 'Email', autocomplete: 'username'},
+  password: {type: 'password', placeholder: 'Password', autocomplete: 'new-password'},
+  confirmPassword: {type: 'password', placeholder: 'ConfirmPassword', autocomplete: 'new-password'}
 }
 
 const loginData = ref({
@@ -206,8 +207,8 @@ const loginData = ref({
   password: '',
 })
 const loginFields = {
-  email: {type: 'email', placeholder: 'Email'},
-  password: {type: 'password', placeholder: 'Password'},
+  email: {type: 'email', placeholder: 'Email', autocomplete: 'username'},
+  password: {type: 'password', placeholder: 'Password', autocomplete: 'current-password'},
 }
 
 // 表单验证
@@ -341,10 +342,11 @@ const emit = defineEmits<{
   <div class="jus-apollo-container">
     <AccountEditorDialog v-if="recoveryVisible" v-model="recoveryVisible" :action-id="207" />
     <!-- Register -->
-    <div class="jus-apollo-container-top-section" v-show="!sessionStore.isLogin"
-         @focusin="startTurnstile(false)" @pointerdown="startTurnstile(false)">
+    <form class="jus-apollo-container-top-section" v-show="!sessionStore.isLogin" novalidate
+          @submit.prevent="handleRegister"
+          @focusin="startTurnstile(false)" @pointerdown="startTurnstile(false)">
       <!-- 标题 -->
-      <div :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</div>
+      <h1 :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</h1>
       <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
       <CustomInputLong
           v-for="(field, key) in registerFields"
@@ -353,19 +355,22 @@ const emit = defineEmits<{
           v-model="registerData[key]"
           :placeholder="field.placeholder"
           :type="field.type"
+          :name="key"
+          :autocomplete="field.autocomplete"
       />
       <CloudflareTurnstile :show="showRegisterTurnstile" action="register"/>
       <p v-if="authFeedback" class="auth-feedback" role="status">{{ t(`account_ui.${authFeedback}`) }}</p>
       <div class="jus-apollo-container-action-section register">
         <component :is="containerActionButton" :class="['container-action-button', sideToButtonClass(2)]"/>
       </div>
-    </div>
+    </form>
 
     <!-- Login   -->
-    <div class="jus-apollo-container-top-section" v-show="sessionStore.isLogin"
-         @focusin="startTurnstile(true)" @pointerdown="startTurnstile(true)">
+    <form class="jus-apollo-container-top-section" v-show="sessionStore.isLogin" novalidate
+          @submit.prevent="handleLogin"
+          @focusin="startTurnstile(true)" @pointerdown="startTurnstile(true)">
       <!-- 标题 -->
-      <div :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</div>
+      <h1 :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</h1>
       <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
       <CustomInputLong
           v-for="(field, key) in loginFields"
@@ -374,6 +379,8 @@ const emit = defineEmits<{
           v-model="loginData[key]"
           :placeholder="field.placeholder"
           :type="field.type"
+          :name="key"
+          :autocomplete="field.autocomplete"
       />
       <CloudflareTurnstile :show="showLoginTurnstile" action="login"/>
       <p v-if="authFeedback" class="auth-feedback" role="status">{{ t(`account_ui.${authFeedback}`) }}</p>
@@ -381,7 +388,7 @@ const emit = defineEmits<{
         <button type="button" class="jus-apollo-container-action-section-text recovery-link" @click="recoveryVisible = true">{{ forgetPassword }}</button>
         <component :is="containerActionButton" :class="['container-action-button', sideToButtonClass(2)]"/>
       </div>
-    </div>
+    </form>
 
 
     <!-- 底部第三方登录区域 -->

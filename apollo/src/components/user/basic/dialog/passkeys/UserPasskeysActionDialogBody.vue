@@ -199,7 +199,7 @@ onMounted(loadPasskeys)
 
 <template>
   <el-dialog :model-value="!!pendingRemoval" :title="t('account_ui.remove_title')" width="30rem"
-             append-to-body :close-on-click-modal="false" @update:model-value="pendingRemoval = null">
+             append-to-body @update:model-value="pendingRemoval = null">
     <p>{{ pendingRemoval?.name }}</p>
     <p class="passkey-state">{{ t('account_ui.passkey_remove_description') }}</p>
     <label class="passkey-sign-out"><input v-model="removalSignsOut" type="checkbox" /><span>{{ t('account_ui.sign_out_devices') }}</span></label>
@@ -212,7 +212,7 @@ onMounted(loadPasskeys)
       :title="titleText"
       append-to-body
       :show-close="false"
-      :close-on-click-modal="false"
+     
       destroy-on-close
       @opened="passkeyDialogOpened"
       @close="closePasskeyAliasDialog"
@@ -266,7 +266,7 @@ onMounted(loadPasskeys)
 <style>
 /* This dialog is teleported to body, outside the parent passkey dialog. */
 .el-dialog.jus-apollo-user-passkeys-dialog-token-alias {
-  --el-dialog-bg-color: var(--jus-color-icarus-surface);
+  --el-dialog-bg-color: var(--glass-bg-strong);
   --el-text-color-primary: var(--jus-color-global-neutrals-text-primary);
   --el-text-color-regular: var(--jus-color-global-neutrals-text-primary);
   --el-text-color-secondary: var(--jus-color-global-neutrals-text-secondary);

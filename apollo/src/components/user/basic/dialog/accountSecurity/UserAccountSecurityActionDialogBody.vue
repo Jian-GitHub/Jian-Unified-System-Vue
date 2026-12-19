@@ -206,7 +206,6 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
       :title="titleText"
       append-to-body
       :show-close="false"
-      :close-on-click-modal="false"
       destroy-on-close
       @opened="tokenDialogOpened"
       @open="beforeTokenDialogOpened"
