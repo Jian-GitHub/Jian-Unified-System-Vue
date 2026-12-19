@@ -51,7 +51,9 @@ provide('setMenuItemIndex', setMenuItemIndex)
   flex-direction: row;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 3.625rem 1.25rem 2.25rem 1.25rem;
+  /* 左 1.25rem：头像与用户名的文字边，和页头标题对齐；右 0：卡片框伸到容器边，
+     卡片内 1.25rem 内边距让卡片里的文字/图标右缘正好落在页头“退出登录”的右缘上 */
+  padding: 3.625rem 0 2.25rem 1.25rem;
   width: 62.5rem;
   margin: 0 auto;
 }

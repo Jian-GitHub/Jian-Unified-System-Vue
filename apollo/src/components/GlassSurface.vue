@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
   height: 0;
 }
 
-:global([data-theme="dark"]) .glass-surface::before {
+[data-theme="dark"] .glass-surface::before {
   background: linear-gradient(135deg,
       color-mix(in srgb, var(--jus-color-icarus-surface) 58%, transparent),
       color-mix(in srgb, var(--jus-color-icarus-surface) 44%, transparent) 48%,
@@ -178,11 +178,11 @@ onBeforeUnmount(() => {
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 40%), inset 1px 0 1px rgb(255 255 255 / 20%), inset 0 -1px 1px rgb(0 0 0 / 40%);
 }
 
-:global([data-theme="dark"]) .glass-surface::after {
+[data-theme="dark"] .glass-surface::after {
   box-shadow: inset 0 2px 3px rgb(255 255 255 / 10%), inset 0 -2px 3px rgb(255 255 255 / 5%);
 }
 
-:global([data-theme="dark"]) .glass-rim {
+[data-theme="dark"] .glass-rim {
   background: linear-gradient(135deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 4%) 26%, rgb(0 0 0 / 25%) 46%,
       rgb(255 255 255 / 16%) 74%, rgb(255 255 255 / 6%));
 }

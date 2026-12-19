@@ -131,6 +131,9 @@ narrowQuery.addEventListener('change', e => { isNarrow.value = e.matches })
   box-shadow: 0 1px inset var(--jus-color-icarus-surface);
 }
 @media (max-width: 360px) {
-  .cloudflare-checker-box:has(.cf) { height: auto; min-height: 3.5rem; }
+  /* compact 组件 150×140 自带“正在验证”，我们的占位文字收起，组件在行内居中 */
+  .cloudflare-checker-box:has(.cf) { height: auto; min-height: 3.5rem; justify-content: center; padding-top: 0; }
+  .cloudflare-checker-box:has(.cf) .cloudflare-checker-loading { display: none; }
+  .cf { width: auto; height: auto; margin: 0; }
 }
 </style>

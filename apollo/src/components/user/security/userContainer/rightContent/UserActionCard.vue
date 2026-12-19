@@ -81,13 +81,13 @@ function openActionDialog(id: number) {
 .user-action-card {
   cursor: pointer;
   display: flex;
-  width: 19.6875rem;
+  width: calc((43.75rem - 1.25rem) / 2);
   height: 8.125rem;
+  box-sizing: border-box;
   padding: 0.625rem 1.25rem;
   flex-direction: column;
   align-items: flex-start;
   flex-shrink: 0;
-  aspect-ratio: 63/26;
 
   border-radius: 0.75rem;
 
@@ -205,13 +205,13 @@ function openActionDialog(id: number) {
 }
 
 .card-icon svg {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.25rem; /* Figma: 20x20 */
+  height: 1.25rem;
 }
 
 .card-icon img {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.25rem; /* Figma: 20x20 */
+  height: 1.25rem;
 }
 
 .card-content {

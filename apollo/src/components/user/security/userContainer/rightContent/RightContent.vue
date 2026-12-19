@@ -127,7 +127,7 @@ onMounted(async () => {
 <style scoped>
 /* Right Content */
 .right-content {
-  width: 41.875rem;
+  width: 43.75rem;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -155,10 +155,15 @@ onMounted(async () => {
   margin-top: 0.94rem;
 }
 
+.page-header {
+  /* 标题与说明的文字边对齐卡片里的文字（卡片内边距 1.25rem），而不是对齐卡片的框 */
+  padding-left: 1.25rem;
+}
+
 .cards-container {
   display: flex;
   flex-wrap: wrap;
-  width: 41.875rem;
+  width: 100%;
   gap: 1.25rem;
 
   margin-top: 2.69rem;
@@ -170,6 +175,7 @@ onMounted(async () => {
 
 @media (max-width: 767px) {
   .right-content { width: 100%; }
+  .page-header { padding-left: 1rem; } /* 手机卡片内边距 1rem */
   .main-title { font-size: 1.375rem; line-height: 1.75rem; white-space: normal; }
   .page-description { font-size: .875rem; line-height: 1.25rem; color: var(--jus-color-global-neutrals-text-secondary); }
   .cards-container {

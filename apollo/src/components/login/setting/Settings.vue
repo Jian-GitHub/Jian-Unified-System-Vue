@@ -58,17 +58,19 @@ const nowLanguage = computed(()=> locale.value);
   z-index: 1;
   color: var(--jus-color-global-neutrals-text-primary);
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem;
   align-items: center;
   justify-content: center;
-  height: 3.25rem;
-  margin: 0.625rem 0.75rem 0 0;
-  padding: 0 0.75rem 0 1rem;
+  /* 和页头第一行（导航那排字）同一条中线：导航字中线在 1.5rem 处，胶囊高 2.25rem → 上边距 0.375rem */
+  height: 2.25rem;
+  margin: 0.375rem 1rem 0 0;
+  padding: 0 0.5rem 0 0.75rem;
 
   /* 液体玻璃胶囊（GlassSurface），浮在页面右上角 */
   border-radius: 999px;
-  box-shadow: 0 8px 24px rgb(33 33 33 / 10%);
+  box-shadow: 0 4px 14px rgb(33 33 33 / 8%);
 }
+[data-theme="dark"] .jus-apollo-login-settings { box-shadow: 0 4px 14px rgb(0 0 0 / 35%); }
 
 /* 内容压在玻璃层之上 */
 .jus-apollo-login-settings > :not(.glass-surface) {
@@ -112,22 +114,24 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .el-dropdown-link:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 
 .jus-apollo-login-setting-language-switch-icon {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.25rem;
+  height: 1.25rem;
   color: var(--jus-color-global-neutrals-text-primary);
 }
 
 .jus-apollo-login-setting-language-switch-icon.arrow-down {
   position: relative;
-  left: -0.5rem;
+  left: -0.375rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 /* 手机：胶囊收小，正好落在页头第一行（2.875rem）里，不压住“退出登录” */
 @media (max-width: 767px) {
   .jus-apollo-login-settings {
-    height: 2.5rem;
-    margin: 0.1875rem 0.5rem 0 0;
-    padding: 0 0.5rem 0 0.75rem;
+    height: 2rem;
+    margin: 0.4375rem max(1rem, env(safe-area-inset-right)) 0 0;
+    padding: 0 0.375rem 0 0.625rem;
     gap: 0.5rem;
   }
 }

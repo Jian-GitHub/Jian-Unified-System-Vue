@@ -84,7 +84,8 @@ const logout = async () => {
   display: flex;
   width: 62.5rem;
   height: 6.125rem;
-  padding: 0 0.625rem;
+  /* 文字网格：页头左右文字边与下方内容的文字边对齐（左 1.25rem = 头像/用户名，右 1.25rem = 卡片内图标右缘） */
+  padding: 0 1.25rem;
   flex-direction: column;
   align-items: center;
 
@@ -108,15 +109,15 @@ const logout = async () => {
 }
 
 .apple-icon svg {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1rem; /* Figma: 16 */
+  height: 1rem;
   aspect-ratio: 1/1;
   margin-top: 0.15rem;
 }
 
 .apple-icon img {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1rem;
+  height: 1rem;
   aspect-ratio: 1/1;
   margin-top: 0.15rem;
 }
@@ -131,7 +132,7 @@ const logout = async () => {
 .jus-apollo-header-nav-item {
   font-family: 'PingFang SC', sans-serif;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: max(11px, 0.75rem); /* Figma: PingFang SC Semibold 12 / 16；窄窗口不小于 11pt（HIG） */
   line-height: 1rem;
   white-space: nowrap;
 
@@ -145,8 +146,8 @@ const logout = async () => {
 .app-link:hover,.app-link:focus-visible { color:var(--jus-color-global-icon-blue); opacity:1; }
 
 .search-icon {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.25rem; /* Figma: Search 20x20 */
+  height: 1.25rem;
   overflow: hidden;
   aspect-ratio: 1/1;
   margin-top: 0.15rem;
@@ -163,7 +164,7 @@ const logout = async () => {
 
 .jus-apollo-head-page-title {
   font-weight: 500;
-  font-size: 1.45rem;
+  font-size: 1.25rem; /* Figma: Medium 20 / 28 */
   line-height: 1.75rem;
   text-shadow: rgba(0, 0, 0, 0.25) 0 4px 8px;
   white-space: nowrap;
@@ -174,18 +175,18 @@ const logout = async () => {
   border: none;
   background: var(--jus-color-global-icon-blue);
   border-radius: 0.6875rem;
-  padding: 0.25rem 0.6875rem;
-  height: 1.6rem;
+  padding: 0 0.6875rem;
+  height: 1.5rem; /* Figma: 70 × 24 */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.625rem;
-  box-shadow: 0 0.125rem 0.5rem 0 rgba(0, 0, 0, 0.25);
-  min-width: 4.475rem;
+  box-shadow: 0 0.125rem 0.25rem 0 rgba(0, 0, 0, 0.25);
+  min-width: 4.375rem;
   cursor: pointer;
   font-family: 'Inter', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
   font-weight: 400;
-  font-size: max(11px, 0.85rem);
+  font-size: max(11px, 0.75rem); /* Figma: Inter 12 */
   color: white;
   white-space: nowrap;
 }

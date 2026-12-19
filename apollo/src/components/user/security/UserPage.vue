@@ -68,12 +68,15 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 .jus-apollo-user-head-bar :deep(.jus-apollo-head) {
   transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
 }
+[data-theme="dark"] .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 20%, transparent);
+}
 .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
-  /* 设计稿的 Glass Blur 10：半径小、底色极薄，滚过的卡片轮廓、图标、文字都还认得出形状，只是柔化了；
-     半径一大（20px 以上）浅色卡片会被磨成一片白，看起来和盖住没有区别 */
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 22%, transparent);
-  -webkit-backdrop-filter: blur(var(--head-blur, 10px)) saturate(1.8); /* Figma: Glass Blur 10 */
-  backdrop-filter: blur(var(--head-blur, 10px)) saturate(1.8);
+  /* 半径小、底色极薄：滚过的卡片轮廓、图标、文字都还认得出形状，只是柔化了（像 iOS 导航栏）。
+     这页在桌面上只能滚一小段，滑到页头下的多是浅灰小字；半径一大（≥10px）就被抹成一片底色，看起来像盖住 */
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 12%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.8);
+  backdrop-filter: blur(6px) saturate(1.8);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   border-color: var(--glass-border);
 }
