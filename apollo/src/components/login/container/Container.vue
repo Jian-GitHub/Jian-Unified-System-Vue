@@ -237,6 +237,7 @@ const handleRegister = async () => {
     password: registerData.value.password,
     confirmedPassword: registerData.value.confirmPassword,
     language: language,
+    cloudflareToken: cf_token.value,
   }
   try {
     const response: AxiosResponse<RegisterResponseData> = await Register(data)

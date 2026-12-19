@@ -44,4 +44,8 @@ import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
 .as{
   padding-top: calc(6.125rem /* Head Height */ + 3.625rem /* Padding Space */);
 }
+
+@media (max-width: 767px) {
+  .jus-apollo-user-page-container-component { padding-top: 1.25rem; }
+}
 </style>

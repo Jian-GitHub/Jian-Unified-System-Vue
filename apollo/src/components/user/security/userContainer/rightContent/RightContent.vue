@@ -167,4 +167,16 @@ onMounted(async () => {
 }
 
 
+
+@media (max-width: 767px) {
+  .right-content { width: 100%; }
+  .main-title { font-size: 1.625rem; white-space: normal; }
+  .cards-container {
+    width: 100%;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+}
 </style>

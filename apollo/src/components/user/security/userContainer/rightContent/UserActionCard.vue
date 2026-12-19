@@ -231,4 +231,15 @@ function openActionDialog(id: number) {
   /* 控制文本靠左 */
   text-align: left;
 }
+
+@media (max-width: 767px) {
+  .user-action-card {
+    width: 100%;
+    height: auto;
+    min-height: 6.5rem;
+    aspect-ratio: auto;
+    box-sizing: border-box;
+    padding-bottom: 0.875rem;
+  }
+}
 </style>

@@ -217,4 +217,18 @@ const logout = async () => {
   color: var(--jus-color-global-neutrals-text-dividers);
   background: var(--jus-color-global-neutrals-text-dividers);
 }
+
+/* 手机：页头占满宽度；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏；
+   右上角给语言与主题设置留位 */
+@media (max-width: 767px) {
+  .jus-apollo-head {
+    width: 100%;
+    height: auto;
+    padding: env(safe-area-inset-top) 1rem 0;
+    border-radius: 0;
+  }
+  .jus-apollo-header { padding-right: 9rem; }
+  .jus-apollo-header-nav-item:not(.app-link) { display: none; }
+  .jus-apollo-head-title-section { min-height: 2.9375rem; }
+}
 </style>

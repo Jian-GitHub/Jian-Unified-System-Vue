@@ -74,4 +74,37 @@ const menuItems = [
   line-height: normal;
   letter-spacing: -0.045rem;
 }
+
+/* 手机：iOS 分段控件（segmented control），两段等宽，选中段是浮起的胶囊 */
+@media (max-width: 767px) {
+  .side-menu {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.125rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 8%, transparent);
+  }
+  .menu-item {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.625rem;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    transition: background-color .2s ease, box-shadow .2s ease;
+  }
+  .menu-item.active {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    background: var(--jus-color-icarus-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .menu-item { transition: none; }
+}
 </style>

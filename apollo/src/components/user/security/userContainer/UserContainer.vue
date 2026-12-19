@@ -3,7 +3,7 @@ import LeftSide from "@/components/user/security/userContainer/leftSide/LeftSide
 import RightContent from "@/components/user/security/userContainer/rightContent/RightContent.vue";
 
 import {useSessionStore} from "@/store"
-import {computed, ComputedRef, ref, Ref} from "vue";
+import {computed, ComputedRef, onBeforeUnmount, onMounted, ref, Ref} from "vue";
 import {UserPageContent} from "@/types/UserPage";
 import { provide } from "vue";
 
@@ -29,12 +29,21 @@ provide('menuItemIndex', menuItemIndex)
 provide('setMenuItemIndex', setMenuItemIndex)
 
 const offsetTop = 9.75 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+// 与 CSS 断点一致（max-width: 767px）
+const compactQuery = window.matchMedia('(max-width: 767px)');
+const isCompact = ref(compactQuery.matches);
+const onCompactChange = (e: MediaQueryListEvent) => { isCompact.value = e.matches };
+onMounted(() => compactQuery.addEventListener('change', onCompactChange));
+onBeforeUnmount(() => compactQuery.removeEventListener('change', onCompactChange));
 </script>
 
 <template>
   <div class="jus-apollo-user-container">
     <!-- 左侧边栏 -->
-    <el-affix :offset="offsetTop" :z-index="0" target=".jus-apollo-user-container">
+    <!-- 手机上侧边栏在内容上方，不再吸顶 -->
+    <LeftSide v-if="isCompact" class="jus-apollo-user-container-leftSide"/>
+    <el-affix v-else :offset="offsetTop" :z-index="0" target=".jus-apollo-user-container">
       <LeftSide class="jus-apollo-user-container-leftSide"/>
     </el-affix>
 
@@ -62,5 +71,15 @@ const offsetTop = 9.75 * parseFloat(getComputedStyle(document.documentElement).f
 }
 .jus-apollo-user-container-content {
   margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .jus-apollo-user-container {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding: 1.25rem 1rem calc(2rem + env(safe-area-inset-bottom));
+  }
 }
 </style>

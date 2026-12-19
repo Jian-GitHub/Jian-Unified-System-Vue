@@ -44,6 +44,7 @@ export type RegisterFormData = {
     password: string;
     confirmedPassword: string;
     language: string;
+    cloudflareToken: string;
 }
 
 export type RegisterResponseData = {
@@ -60,6 +61,7 @@ export function Register(data: RegisterFormData): Promise<AxiosResponse<Register
         password: data.password,
         confirm_password: data.confirmedPassword,
         language: data.language,
+        cloudflareToken: data.cloudflareToken,
     })
 }
 
@@ -327,8 +329,30 @@ export type ThirdPartyContinueResponseData = {
         url: string;
     }
 }
+// 提供方后台登记的回调地址仍是旧版的前端 /login（Go 时代由前端接 code）。
+// 记下这次跳转的是哪家，回到 /login 时把 code/state 原样转交后端回调，由后端换取身份并发 handoff。
+const OAUTH_PROVIDER_KEY = 'apollo_oauth_provider'
+
+export function rememberOAuthProvider(provider: string): void {
+    sessionStorage.setItem(OAUTH_PROVIDER_KEY, provider)
+}
+
+/** 当前地址是提供方回跳（带 state 且带 code 或 error）时，返回后端回调地址；否则返回 null。 */
+export function providerCallbackUrl(search: string): string | null {
+    const query = new URLSearchParams(search)
+    if (!query.get('state') || !(query.get('code') || query.get('error'))) return null
+    const remembered = sessionStorage.getItem(OAUTH_PROVIDER_KEY)
+    sessionStorage.removeItem(OAUTH_PROVIDER_KEY)
+    // 记录丢失（换了标签页）时：只有 Google 会带 iss
+    const provider = remembered === 'google' || remembered === 'github'
+        ? remembered
+        : (query.get('iss') ?? '').includes('accounts.google.com') ? 'google' : 'github'
+    return `${Server.service.account.thirdParty.callback}/${provider}${search}`
+}
+
 // Third Party - Continue
 export async function ThirdPartyContinue(provider: string): Promise<AxiosResponse<ThirdPartyContinueResponseData>> {
+    rememberOAuthProvider(provider)
     return axiosInstance.post(Server.service.account.thirdParty.continue, {
         provider: provider,
     }, {withCredentials: true});
@@ -342,6 +366,7 @@ export type ThirdPartyBindResponseData = {
 }
 // Third Party - Bind
 export async function ThirdPartyBind(provider: string): Promise<AxiosResponse<ThirdPartyBindResponseData>> {
+    rememberOAuthProvider(provider)
     return axiosInstance.post(Server.service.account.thirdParty.bind, {
         provider: provider,
     }, {withCredentials: true});

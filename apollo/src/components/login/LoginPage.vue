@@ -5,7 +5,7 @@ import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
 import {onMounted, ref} from "vue";
 import {useLocalStore, useSessionStore} from "@/store";
-import {ThirdPartyHandoff} from "@/api/AccountActions";
+import {providerCallbackUrl, ThirdPartyHandoff} from "@/api/AccountActions";
 import {useI18n} from "vue-i18n";
 import {ElMessage} from "element-plus";
 
@@ -19,6 +19,13 @@ const route = useRoute()
 const router = useRouter()
 // 第三方登录回跳：URL 只带一次性交换码（handoff）或错误类别，令牌从不出现在地址栏与浏览历史里。
 onMounted(async () => {
+  // 提供方直接回到了 /login：整页转交后端回调（浏览器会带上发起时种下的 cookie）
+  const callback = providerCallbackUrl(window.location.search)
+  if (callback) {
+    isWaitingForServer.value = true
+    window.location.replace(callback)
+    return
+  }
   const handoff = typeof route.query.handoff === 'string' ? route.query.handoff : ''
   const failure = typeof route.query.error === 'string' ? route.query.error : ''
   if (failure) {

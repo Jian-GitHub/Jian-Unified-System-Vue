@@ -40,27 +40,31 @@ const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoSh
                  animated
                  :throttle="{ leading: 500, trailing: 500, initVal: true }">
       <template #template>
-        <!-- 用户头像 -->
-        <div class="avatar-section">
-          <div class="avatar">
-            <el-skeleton-item variant="image" style="width: 100%; height: 100%"/>
+        <div class="profile">
+          <!-- 用户头像 -->
+          <div class="avatar-section">
+            <div class="avatar">
+              <el-skeleton-item variant="image" style="width: 100%; height: 100%"/>
+            </div>
           </div>
-        </div>
-        <div class="user-info">
-          <el-skeleton-item class="skeleton-user-name" variant="h3"/>
-          <el-skeleton-item class="skeleton-user-email" variant="h3"/>
+          <div class="user-info">
+            <el-skeleton-item class="skeleton-user-name" variant="h3"/>
+            <el-skeleton-item class="skeleton-user-email" variant="h3"/>
+          </div>
         </div>
       </template>
       <template #default>
-        <!-- 用户头像 -->
-        <div class="avatar-section">
-          <div class="avatar">
-            <img :src="avatar" alt="">
+        <div class="profile">
+          <!-- 用户头像 -->
+          <div class="avatar-section">
+            <div class="avatar">
+              <img :src="avatar" alt="">
+            </div>
           </div>
-        </div>
-        <div class="user-info">
-          <div class="user-name">{{ name }}</div>
-          <div class="user-email">{{ email }}</div>
+          <div class="user-info">
+            <div class="user-name">{{ name }}</div>
+            <div class="user-email">{{ email }}</div>
+          </div>
         </div>
       </template>
     </el-skeleton>
@@ -146,4 +150,13 @@ const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoSh
 }
 
 
+
+/* 手机：头像与名字横排，菜单在下方变成分段控件 */
+@media (max-width: 767px) {
+  .left-side { width: 100%; margin-bottom: 0; }
+  .profile { display: flex; align-items: center; gap: 1rem; }
+  .avatar-section, .avatar, .avatar img { width: 3.5rem; height: 3.5rem; }
+  .user-info { margin-top: 0; width: auto; min-width: 0; }
+  .user-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 </style>
