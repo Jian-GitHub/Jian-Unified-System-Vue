@@ -207,6 +207,7 @@ const logout = async () => {
 .jus-apollo-head-divider svg {
   height: 0.0625rem;
   width: 100%;
-  background: var(--jus-color-global-neutrals-text-secondary);
+  color: var(--jus-color-global-neutrals-text-dividers);
+  background: var(--jus-color-global-neutrals-text-dividers);
 }
 </style>

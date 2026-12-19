@@ -27,10 +27,7 @@ const avatar: ComputedRef<string> = computed(() => {
   if (globalStore.user.avatar) return globalStore.user.avatar;
   return DefaultAvatar;
 })
-// const email: ComputedRef<string> = computed(() => {
-//   if (!globalStore.accountInfoShort) return '';
-//   return globalStore.accountInfoShort.email ? globalStore.accountInfoShort.email : '';
-// })
+const email: ComputedRef<string> = computed(() => globalStore.accountInfoShort?.email || id.value)
 
 const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoShort && globalStore.accountInfoShort.id))
 </script>
@@ -58,12 +55,12 @@ const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoSh
         <!-- 用户头像 -->
         <div class="avatar-section">
           <div class="avatar">
-            <img :src="avatar" alt="default avatar">/>
+            <img :src="avatar" alt="">
           </div>
         </div>
         <div class="user-info">
           <div class="user-name">{{ name }}</div>
-          <div class="user-email">{{ id }}</div>
+          <div class="user-email">{{ email }}</div>
         </div>
       </template>
     </el-skeleton>

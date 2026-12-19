@@ -1,7 +1,7 @@
 import {Component, computed, ComputedRef, DefineComponent, ref, Ref} from "vue";
 import {User} from "@/types/User";
 import {defineStore} from 'pinia';
-import ApolloLogoBlue from "@/components/user/basic/ApolloLogoBlue.vue";
+import PhoneIcon from "@/assets/icon/phone_20x20.svg";
 import PasswordIcon from "@/assets/icon/password_input_20x20.svg";
 import SecurityIcon from "@/assets/icon/token_20x20.svg";
 import EmailIcon from "@/assets/icon/email_20x20.svg";
@@ -158,10 +158,18 @@ export const useSessionStore = defineStore('session', () => {
             return {
                 id: user.value.id,
                 name: nameInfo.value ? nameInfo.value : t('user_container.left_side.username'),
-                // email: user.scope.email
+                email: primaryEmail.value
             }
         })
     }
+
+    // The sidebar shows an email under the name (Figma 391:842): the notification
+    // email when set, otherwise the first email contact.
+    const primaryEmail: ComputedRef<string> = computed(() => {
+        const security = user.value?.security;
+        if (!security) return '';
+        return security.notificationEmail || security.contacts?.find(c => c.type === 1)?.value || '';
+    })
 
     const accountInfoShort: ComputedRef<AccountInfoShort> = createAccountInfoShort()
 
@@ -342,7 +350,7 @@ export const useSessionStore = defineStore('session', () => {
         })
 
         const notificationEmail = computed(() => {
-            if (isUserNull.value || !user.value.security.notificationEmail) return '';
+            if (isUserNull.value || !user.value.security.notificationEmail) return t('security_page.actions.notification_email.empty');
             return user.value.security.notificationEmail;
         })
 
@@ -374,7 +382,7 @@ export const useSessionStore = defineStore('session', () => {
                 id: actionsIdsObject.value.securityAction.contacts,
                 isFetching: securityActionCardsStatus.value[actionsIdsObject.value.securityAction.contacts],
                 title: t('security_page.actions.email_mobile.title'),
-                icon: ApolloLogoBlue,
+                icon: PhoneIcon,
                 text_line1: contactsInfo.value.line1,
                 text_line2: contactsInfo.value.line2,
                 text_line3: contactsInfo.value.line3
