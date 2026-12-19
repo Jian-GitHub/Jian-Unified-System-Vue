@@ -8,9 +8,18 @@ import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import svgLoader from 'vite-svg-loader'
 
+// Cloudflare Rocket Loader is on for the zone; it rewrites module scripts and preloads them late,
+// which delays start-up and makes Safari warn about an unused preload. data-cfasync="false" opts out.
+const skipRocketLoader = {
+  name: 'skip-rocket-loader',
+  enforce: 'post',
+  transformIndexHtml: (html) => html.replace(/<script type="module"/g, '<script type="module" data-cfasync="false"'),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    skipRocketLoader,
     vue(),
     vueDevTools(),
     svgLoader({

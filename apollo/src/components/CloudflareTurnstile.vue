@@ -22,14 +22,11 @@ const turnstileTheme = computed<'dark' | 'light' | 'auto'>(() => {
   return theme === 'dark' || theme === 'light' ? theme : 'auto'
 })
 const loadingText: ComputedRef<string> = computed(() => t('cloudflare.turnstile.loadingText'))
-/*
-0x4AAAAAAANVWc7MkXgqcP22
-1x00000000000000000000AA	Always passes                   visible
-2x00000000000000000000AB	Always blocks                   visible
-1x00000000000000000000BB	Always passes                   invisible
-2x00000000000000000000BB	Always blocks                   invisible
-3x00000000000000000000FF	Forces an interactive challenge visible
-*/
+// Production widget "Account - Jian Unified System" (domains include jianunifiedsystem.com and localhost).
+// The matching secret lives only in the server config ([apollo.turnstile] in jus.toml).
+// Cloudflare test keys, for debugging only: 1x00000000000000000000AA always passes,
+// 2x00000000000000000000AB always blocks, 3x00000000000000000000FF forces an interactive challenge.
+const TURNSTILE_SITE_KEY = '0x4AAAAAAANVWc7MkXgqcP22'
 </script>
 
 <template>
@@ -39,7 +36,7 @@ const loadingText: ComputedRef<string> = computed(() => t('cloudflare.turnstile.
       </div>
       <vue-turnstile class="cf"
                      v-if="show"
-                     site-key="1x00000000000000000000AA"
+                     :site-key="TURNSTILE_SITE_KEY"
                      v-model="cf_token"
                      ref="turnstile"
                      size="flexible"

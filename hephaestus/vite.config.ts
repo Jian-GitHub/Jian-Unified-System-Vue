@@ -1,12 +1,20 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 // @ts-ignore
 import vue from '@vitejs/plugin-vue'
 // @ts-ignore
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+
+// Cloudflare Rocket Loader is on for the zone; it rewrites module scripts and preloads them late,
+// which delays start-up and makes Safari warn about an unused preload. data-cfasync="false" opts out.
+const skipRocketLoader: Plugin = {
+  name: 'skip-rocket-loader',
+  enforce: 'post',
+  transformIndexHtml: (html: string) => html.replace(/<script type="module"/g, '<script type="module" data-cfasync="false"'),
+}
 
 // Hephaestus dev server:
 //   port 15173 (matches backend CORS allow-list)
@@ -16,6 +24,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 // Apollo URLs and client credentials are configured only in backend YAML.
 export default defineConfig({
   plugins: [
+    skipRocketLoader,
     vue(),
     AutoImport({
       resolvers: [ElementPlusResolver()],
