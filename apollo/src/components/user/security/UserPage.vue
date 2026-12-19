@@ -2,9 +2,10 @@
 <!--  <div class="jus-apollo-user-security-page">-->
 <!--  </div>-->
   <!-- 头部区域 -->
-  <!-- 页头吸顶用 CSS sticky + 整条通栏的磨砂材质（像 iOS/macOS 的导航栏）：内容从下面滚过时被柔化遮住，
-       不会和页头文字叠在一起；也不再依赖 el-affix 在加载时算好的固定位置。 -->
-  <header class="jus-apollo-user-head-bar">
+  <!-- 页头吸顶用 CSS sticky（不再依赖 el-affix 在加载时算死的位置）。
+       静止时和设计稿一样是透明的 1000px 页头；只有内容滚到它下面时，页头这块（不是整条通栏）才浮起一层
+       Figma 里的 Glass Blur 10 磨砂，把滚过的内容柔化掉。 -->
+  <header :class="['jus-apollo-user-head-bar', { scrolled }]">
     <UserHead/>
   </header>
 
@@ -19,6 +20,18 @@
 import UserHead from "@/components/user/security/userHead/UserHead.vue";
 import UserContainer from "@/components/user/security/userContainer/UserContainer.vue";
 import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
+import {onBeforeUnmount, onMounted, ref} from "vue";
+
+// 页面滚动发生在 App.vue 的 .jus-apollo-page 容器里
+const scrolled = ref(false)
+let scroller: HTMLElement | null = null
+const onScroll = () => { scrolled.value = (scroller?.scrollTop ?? 0) > 4 }
+onMounted(() => {
+  scroller = document.querySelector('.jus-apollo-page')
+  scroller?.addEventListener('scroll', onScroll, {passive: true})
+  onScroll()
+})
+onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 </script>
 
 <style scoped>
@@ -51,12 +64,23 @@ import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in srgb, var(--jus-color-icarus-surface) 72%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
+}
+.jus-apollo-user-head-bar :deep(.jus-apollo-head) {
+  transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
+}
+.jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) {
+  /* 比卡片更厚的磨砂：滚过的文字只剩色块，不会和页头文字打架 */
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  border-color: var(--glass-border);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .jus-apollo-user-head-bar { background: var(--jus-color-icarus-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .jus-apollo-user-head-bar.scrolled :deep(.jus-apollo-head) { background: var(--jus-color-icarus-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jus-apollo-user-head-bar :deep(.jus-apollo-head) { transition: none; }
 }
 
 @media (max-width: 767px) {
