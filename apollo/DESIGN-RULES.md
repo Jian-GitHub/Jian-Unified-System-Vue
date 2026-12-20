@@ -64,6 +64,10 @@ yourself before you ship. Jian should never have to point one of these out.
   edge*(.08 + energy*k) fading to 0 at the screen edges, and the container has opacity .8/.94 plus the hairline.
   Our own big gaussian pools (high alpha, saturated colour over the whole canvas) washed the iPhone page white or
   pink/blue, and big CSS colour fields were rejected. Never invent new full-screen colour layers.
+- The ribbon HUES and strength come from theme tokens (--jus-backdrop-hue-1..6, --jus-backdrop-strength,
+  --jus-backdrop-veil in light.css/dark.css). Text that is not on a card (header, greeting, side menu, page title and
+  description) sits in a "quiet band": ribbons x0.3 plus a veil fading out over 22% of the screen height. Check text
+  contrast over the brightest animation frame (secondary text >= 4.5:1) after any backdrop change.
 - body stays transparent; the Figma gradient lives on html, or it covers the z-index:-1 backdrop.
 - Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
 

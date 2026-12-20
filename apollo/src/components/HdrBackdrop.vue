@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /*
- * 页面背景的流动光带，原样移植自 CPA Usage Keeper 的登录页背景（Jian：要 keeper 那种 HDR 亮度）。
+ * 页面背景的流动光带，移植自 CPA Usage Keeper 的登录页背景（Jian：要 keeper 那种 HDR 亮度）。
+ * 与原版唯一的不同：六种色相和光带亮度换成我们自己的主题色（light.css / dark.css 的 --jus-backdrop-*，Jian 12-20）。
  *   CPA Usage Keeper — MIT License, Copyright (c) 2026 Will, https://github.com/Willxup/cpa-usage-keeper
  *   此为 Vue 重写；着色器、透明度公式、容器透明度与细线纹理与原版一致。
  *
@@ -34,6 +35,10 @@ const FRAGMENT = `
   uniform float aspect;
   uniform float dark;
   uniform vec2 pointer;
+  uniform vec3 hue[6];      // 光带的六种色相，取自主题色（--jus-backdrop-hue-1..6）
+  uniform float strength;   // 光带亮度（--jus-backdrop-strength），keeper 原值 浅 .30 / 深 .52
+  uniform vec3 base;        // 文字带衬底的颜色（--jus-backdrop-veil，接近页面底色）
+  uniform float quiet;      // 文字带的下边界（uv.y，从下往上量）；其上方是页头、问候、标题和说明这些不在卡片上的文字
 
   float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -82,20 +87,28 @@ const FRAGMENT = `
     float yellow = pool(cp, vec2(0.78, 0.75));
     float coral = pool(cp, vec2(0.92, 0.40));
     float rose = pool(cp, vec2(0.60, 0.10));
-    vec3 color = (blue * vec3(37.0, 99.0, 235.0)
-      + cyan * vec3(6.0, 182.0, 212.0)
-      + green * vec3(16.0, 185.0, 129.0)
-      + yellow * vec3(251.0, 191.0, 36.0)
-      + coral * vec3(251.0, 90.0, 90.0)
-      + rose * vec3(219.0, 39.0, 119.0))
-      / (255.0 * (blue + cyan + green + yellow + coral + rose));
+    vec3 color = (blue * hue[0] + cyan * hue[1] + green * hue[2] + yellow * hue[3] + coral * hue[4] + rose * hue[5])
+      / (blue + cyan + green + yellow + coral + rose);
     float edge = 1.0 - smoothstep(0.28, 0.85, length((uv - 0.5) * vec2(0.9, 1.1)));
-    float alpha = edge * (0.08 + energy * mix(0.30, 0.52, dark));
-    gl_FragColor = vec4(color, min(alpha, 0.78));
+    // 文字带（Jian：字被光吞掉了）：光带亮度压到三成，再在上面盖一层底色衬底；下边界外 0.22 屏高内柔和过渡，看不出边
+    float band = smoothstep(quiet - 0.22, quiet, uv.y);
+    float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.3, band)), 0.78);
+    float veil = band;
+    float outA = veil + alpha * (1.0 - veil);
+    vec3 outC = (base * veil + color * alpha * (1.0 - veil)) / max(outA, 1e-4);
+    gl_FragColor = vec4(outC, outA);
   }
 `
 
 let stop: (() => void) | null = null
+
+// CSS 颜色（#rrggbb 或 rgb(r, g, b)）→ 0–1 的 RGB
+function rgb(value: string): number[] {
+  const v = value.trim()
+  const hex = /^#([0-9a-f]{6})$/i.exec(v)
+  const nums = hex ? [0, 2, 4].map(i => parseInt(hex[1].slice(i, i + 2), 16)) : (v.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+  return [0, 1, 2].map(i => (nums[i] ?? 0) / 255)
+}
 
 function start(el: HTMLCanvasElement): (() => void) | null {
   const gl = el.getContext('webgl', {alpha: true, antialias: false, depth: false, premultipliedAlpha: false, powerPreference: 'low-power'})
@@ -126,7 +139,29 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     aspect: gl.getUniformLocation(program, 'aspect'),
     dark: gl.getUniformLocation(program, 'dark'),
     pointer: gl.getUniformLocation(program, 'pointer'),
+    hue: gl.getUniformLocation(program, 'hue'),
+    strength: gl.getUniformLocation(program, 'strength'),
+    base: gl.getUniformLocation(program, 'base'),
+    quiet: gl.getUniformLocation(program, 'quiet'),
   }
+  // 颜色来自主题变量：换主题（data-theme）时重新读取
+  const palette = new Float32Array(18)
+  const base = new Float32Array(3)
+  let strength = 0.3
+  const readTheme = () => {
+    const css = getComputedStyle(document.documentElement)
+    for (let i = 0; i < 6; i++) palette.set(rgb(css.getPropertyValue(`--jus-backdrop-hue-${i + 1}`)), i * 3)
+    strength = parseFloat(css.getPropertyValue('--jus-backdrop-strength')) || 0.3
+    base.set(rgb(css.getPropertyValue('--jus-backdrop-veil')))
+  }
+  // 文字带的下边界：页面说明和左侧菜单（宽屏在侧栏，窄屏是分段控件）里较低的那个底边；
+  // 滚出屏幕或页面没有这些（如登录页，文字都在自己的面板上）时整屏不压暗
+  const quietEdge = () => {
+    let bottom = 0
+    document.querySelectorAll('.page-description, .side-menu').forEach(e => { bottom = Math.max(bottom, e.getBoundingClientRect().bottom) })
+    return bottom <= 0 ? 2 : 1 - bottom / window.innerHeight
+  }
+  readTheme()
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0, last = 0, time = 1.6
@@ -140,6 +175,10 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     gl.uniform1f(u.aspect, w / h)
     gl.uniform1f(u.dark, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
     gl.uniform2f(u.pointer, pointer[0], pointer[1])
+    gl.uniform3fv(u.hue, palette)
+    gl.uniform1f(u.strength, strength)
+    gl.uniform3fv(u.base, base)
+    gl.uniform1f(u.quiet, quietEdge())
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
   const tick = (now: number) => {
@@ -165,12 +204,15 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     target[1] = 1 - e.clientY / window.innerHeight * 2
   }
   const resize = new ResizeObserver(render)
-  const theme = new MutationObserver(render)
+  const theme = new MutationObserver(() => { readTheme(); render() })
   resize.observe(el)
   theme.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']})
   document.addEventListener('visibilitychange', sync)
   reduced.addEventListener('change', sync)
   window.addEventListener('pointermove', onPointer, {passive: true})
+  // 静止模式下没有动画循环：页面滚动时文字带跟着移动，要重画一帧
+  const onScroll = () => { if (reduced.matches) render() }
+  document.addEventListener('scroll', onScroll, {capture: true, passive: true})
   sync()
   return () => {
     cancelAnimationFrame(frame)
@@ -179,6 +221,7 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     document.removeEventListener('visibilitychange', sync)
     reduced.removeEventListener('change', sync)
     window.removeEventListener('pointermove', onPointer)
+    document.removeEventListener('scroll', onScroll, {capture: true})
     gl.deleteBuffer(buffer)
     gl.deleteProgram(program)
     shaders.forEach(s => gl.deleteShader(s))

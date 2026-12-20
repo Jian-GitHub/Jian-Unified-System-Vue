@@ -45,4 +45,14 @@
 
 
     --jus-color-login-container-action-button-background: var(--jus-color-icarus-primary-400);
+
+    /* 背景流动光带（HdrBackdrop）：六种色相取自 Doraemon 蓝、金与 Icarus 玫瑰；strength = 光带亮度 */
+    --jus-backdrop-hue-1: #68A0F7;
+    --jus-backdrop-hue-2: #416AAB;
+    --jus-backdrop-hue-3: #8ABCFA;
+    --jus-backdrop-hue-4: #E6A861;
+    --jus-backdrop-hue-5: #CFA9AC;
+    --jus-backdrop-hue-6: #867E88;
+    --jus-backdrop-veil: #1A1A1A;  /* 页头到页面说明这一段文字后面的衬底 */
+    --jus-backdrop-strength: .52;
 }
