@@ -16,7 +16,12 @@
       "THIRD_PARTY_CONTINUE": "或",
       "PASSKEYS": "使用通行密钥继续",
       "GOOGLE": "使用Google继续",
-      "GITHUB": "使用GitHub继续"
+      "GITHUB": "使用GitHub继续",
+      "SHORT": {
+        "PASSKEYS": "通行密钥",
+        "GOOGLE": "Google",
+        "GITHUB": "GitHub"
+      }
     },
     "FIELDS": {
       "email": "电子邮件",
@@ -35,6 +40,17 @@
       "SIDE_TEXT_1": "已经有账号了吗？",
       "SIDE_TEXT_2": "现在登入，畅通无阻！",
       "TO_LOGIN": "前往登入"
+    },
+    "hero": {
+      "login": {
+        "TITLE": "欢迎回来",
+        "LEDE": "登入你的 Jian Unified System 账号"
+      },
+      "registration": {
+        "TITLE": "创建账号",
+        "LEDE": "一个账号，通行全部服务"
+      },
+      "MODE": "登录方式"
     }
   },
   "cloudflareChecker": {

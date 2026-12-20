@@ -3,7 +3,7 @@ import Side from "@/components/login/side/Side.vue";
 import Container from "@/components/login/container/Container.vue";
 import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
-import {onMounted, ref} from "vue";
+import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useLocalStore, useSessionStore} from "@/store";
 import {providerCallbackUrl, ThirdPartyHandoff} from "@/api/AccountActions";
 import {useI18n} from "vue-i18n";
@@ -14,6 +14,11 @@ const {t} = useI18n()
 const sessionStore = useSessionStore();
 
 const isLogin = ref(sessionStore.isLogin)
+// 窄屏分段控件直接改 store；宽屏的面板位置跟着同步，转成宽窗口时不会错位
+watch(() => sessionStore.isLogin, v => { isLogin.value = v })
+// 窄屏切到注册时背景缎带缓慢漂移一点（原型；HdrBackdrop.vue 里按这个属性做 1.1s 的位移），离开登录页即复原
+watch(() => sessionStore.isLogin, v => { document.documentElement.dataset.authMode = v ? 'login' : 'register' }, {immediate: true})
+onBeforeUnmount(() => { delete document.documentElement.dataset.authMode })
 const isWaitingForServer = ref(false)
 const route = useRoute()
 const router = useRouter()
@@ -156,29 +161,30 @@ onMounted(async () => {
   transform: translateX(-25rem); /* UserContainer 向左移动 LeftSide 宽度 */
 }
 
-/* 手机：单栏一张卡片。顶部品牌标题 + “登录 | 注册”分段控件（Apple 账户登录页 / HIG 分段控件），
-   切换只动滑块与表单里不同的部分，不做面板平移（Jian 12-20：涟漪与竖向扫过都不好看） */
-@media (max-width: 359px) {
-  /* 320 宽：页边与卡片内边距都收一点，内容区不至于只剩 240px */
-  .jus-apollo-login-page { padding-inline: 1rem !important; padding-top: calc(3.25rem + env(safe-area-inset-top)) !important; }
-  .jus-apollo-login :deep(.jus-apollo-container) { padding-inline: 1rem; }
-  .jus-apollo-login :deep(.jus-apollo-side) { padding-inline: 1rem; }
-}
+/* 手机（Jian 12-20 选定的浅色原型）：整页一列——顶部品牌行与大标题（Side.vue），
+   底部一张磨砂玻璃卡片（Container.vue）贴近拇指区；页面比屏幕矮时卡片靠底，比屏幕高时整页滚动。 */
 @media (max-width: 767px) {
   .jus-apollo-login-page {
     min-width: 0;
     min-height: 100dvh;
     height: auto;
-    align-items: flex-start;
-    padding: calc(4rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    align-items: stretch;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
-  .jus-apollo-login-panel { width: 100%; }
+  .jus-apollo-login-panel { width: 100%; align-items: stretch; }
   .jus-apollo-login {
     width: 100%;
     height: auto;
-    border-radius: 1.25rem;
+    min-height: 100dvh;
     flex-direction: column;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
   }
   .jus-apollo-login > *,
   .jus-apollo-login > .move-left,
@@ -186,8 +192,7 @@ onMounted(async () => {
     transform: none;
     transition: none;
   }
-  /* 品牌标题与“登录 | 注册”分段控件在上，表单在下（Side.vue / Container.vue） */
   .jus-apollo-login-side { order: 0; }
-  .jus-apollo-login-container { order: 1; }
+  .jus-apollo-login-container { order: 1; margin-top: auto; }
 }
 </style>

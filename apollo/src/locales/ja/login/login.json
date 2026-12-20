@@ -16,7 +16,12 @@
       "THIRD_PARTY_CONTINUE": "または",
       "PASSKEYS": "パスキーで続行",
       "GOOGLE": "Googleで続行",
-      "GITHUB": "GitHubで続行"
+      "GITHUB": "GitHubで続行",
+      "SHORT": {
+        "PASSKEYS": "パスキー",
+        "GOOGLE": "Google",
+        "GITHUB": "GitHub"
+      }
     },
     "FIELDS": {
       "email": "メールアドレス",
@@ -35,6 +40,17 @@
       "SIDE_TEXT_1": "すでにアカウントをお持ちですか？",
       "SIDE_TEXT_2": "今すぐログインしてスムーズに利用！",
       "TO_LOGIN": "ログインへ進む"
+    },
+    "hero": {
+      "login": {
+        "TITLE": "おかえりなさい",
+        "LEDE": "Jian Unified System アカウントにログイン"
+      },
+      "registration": {
+        "TITLE": "アカウントを作成",
+        "LEDE": "ひとつのアカウントで、すべてのサービスへ"
+      },
+      "MODE": "ログイン方法"
     }
   },
   "cloudflareChecker": {

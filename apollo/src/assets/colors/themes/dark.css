@@ -54,6 +54,8 @@
     --jus-backdrop-hue-4: #F57547;
     --jus-backdrop-hue-5: #F1505E;
     --jus-backdrop-hue-6: #CF3072;
+    --jus-page-base-start: var(--jus-color-global-shadow-top-left);
+    --jus-page-base-end: var(--jus-color-global-shadow-bottom-right);
     --jus-backdrop-strength: .52;
     --jus-text-on-backdrop-secondary: rgb(235 235 245 / 85%);
     --jus-text-halo: rgb(26 26 26 / 85%);  /* 直接压在光带上的次要文字的光晕，保证可读 */

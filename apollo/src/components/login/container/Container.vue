@@ -60,9 +60,13 @@ const googleText: ComputedRef<string> = computed(() => t('container.THIRD_PARTY.
 const githubText: ComputedRef<string> = computed(() => t('container.THIRD_PARTY.GITHUB'))
 
 
-const passkeysProvider: ThirdPartyProvider = {label: 'passkeys', icon: passkeys, text: passkeysText}
-const googleProvider: ThirdPartyProvider = {label: 'google', icon: google, text: googleText}
-const githubProvider: ThirdPartyProvider = {label: 'github', icon: gitHub, text: githubText}
+const passkeysShort: ComputedRef<string> = computed(() => t('container.THIRD_PARTY.SHORT.PASSKEYS'))
+const googleShort: ComputedRef<string> = computed(() => t('container.THIRD_PARTY.SHORT.GOOGLE'))
+const githubShort: ComputedRef<string> = computed(() => t('container.THIRD_PARTY.SHORT.GITHUB'))
+
+const passkeysProvider: ThirdPartyProvider = {label: 'passkeys', icon: passkeys, text: passkeysText, shortText: passkeysShort}
+const googleProvider: ThirdPartyProvider = {label: 'google', icon: google, text: googleText, shortText: googleShort}
+const githubProvider: ThirdPartyProvider = {label: 'github', icon: gitHub, text: githubText, shortText: githubShort}
 const thirdPartyProviders: ThirdPartyProvider[] = [passkeysProvider, googleProvider, githubProvider]
 
 import {useSessionStore, useLocalStore} from "@/store";
@@ -93,9 +97,24 @@ const containerActionButton: ComputedRef<VNode<RendererNode, RendererElement, { 
         // 提交交给外层 <form>：回车即可提交，钥匙串与密码管理器也能识别这是登录/注册表单。
         nativeType: 'submit',
       },
-      () => containerActionButtonText.value
+      // 两个文字叠放、只做透明度交叉淡入（原型），按钮宽高不随文字变
+      () => h('span', {class: 'cta-swap'}, [
+        h('span', {class: {on: sessionStore.isLogin}, 'aria-hidden': !sessionStore.isLogin}, t('container.login.LOGIN_BUTTON')),
+        h('span', {class: {on: !sessionStore.isLogin}, 'aria-hidden': sessionStore.isLogin}, t('container.registration.REGISTER_BUTTON')),
+      ])
   );
 });
+
+// 窄屏卡片顶部的“登录 | 注册”分段控件（Jian 12-20 选定的浅色原型；HIG 分段控件）。
+// 立即切换：标题、可变的那一格与按钮文字交叉淡入，其余原地不动。宽屏仍用侧栏按钮滑动切换（Side.vue）。
+function selectMode(login: boolean, e?: KeyboardEvent): void {
+  // 方向键切换时焦点跟着选中段走（tablist 的键盘约定）
+  if (e) ((e.currentTarget as HTMLElement).parentElement?.querySelectorAll('button')[login ? 0 : 1] as HTMLElement | undefined)?.focus()
+  if (login === sessionStore.isLogin) return
+  cf_token.value = ''
+  authFeedback.value = ''
+  sessionStore.isLogin = login
+}
 
 const isButtonDisabled = computed(() => {
   if (sessionStore.isLogin) {
@@ -342,6 +361,14 @@ const emit = defineEmits<{
     <AccountEditorDialog v-if="recoveryVisible" v-model="recoveryVisible" :action-id="207" />
     <!-- 登录与注册是同一张表单（独立评审：两者八成相同，共有的邮箱、密码、人机验证、主按钮原地不动）。
          只有不同的行在变：注册时“确认密码”展开、“忘记密码”收起，按钮文字随之更换；行高用 grid 0fr↔1fr 过渡。 -->
+    <div class="jus-apollo-container-segments" role="tablist" :aria-label="t('side.hero.MODE')">
+      <button type="button" role="tab" :aria-selected="sessionStore.isLogin" :tabindex="sessionStore.isLogin ? 0 : -1"
+              :class="['jus-apollo-container-segment', {active: sessionStore.isLogin}]" @click="selectMode(true)"
+              @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ t('container.login.LOGIN_BUTTON') }}</button>
+      <button type="button" role="tab" :aria-selected="!sessionStore.isLogin" :tabindex="sessionStore.isLogin ? -1 : 0"
+              :class="['jus-apollo-container-segment', {active: !sessionStore.isLogin}]" @click="selectMode(false)"
+              @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ t('container.registration.REGISTER_BUTTON') }}</button>
+    </div>
     <form class="jus-apollo-container-top-section" novalidate
           @submit.prevent="sessionStore.isLogin ? handleLogin() : handleRegister()"
           @focusin="startTurnstile(sessionStore.isLogin)" @pointerdown="startTurnstile(sessionStore.isLogin)">
@@ -395,6 +422,7 @@ const emit = defineEmits<{
             :key="provider.label"
             :icon="provider.icon"
             :text="provider.text"
+            :short-text="provider.shortText"
             @click="handleThirdPartyContinue(provider.label)"/>
       </div>
     </div>
@@ -601,66 +629,11 @@ const emit = defineEmits<{
 .auth-feedback { width: 21.875rem; margin: -0.4rem 0; color: #A61B1B; font-weight: 500; font-size: max(11px, 0.8125rem); line-height: 1.25rem; text-align: center; }
 [data-theme="dark"] .auth-feedback { color: #FF8A80; }
 
-@media (max-width: 767px) {
-  .jus-apollo-container {
-    width: 100%;
-    height: auto;
-    padding: 1.5rem 1.25rem;
-    gap: 1.5rem;
-  }
-  /* 分段控件已经说明是“登录”还是“注册”，表单标题只留给读屏；副标题与分段控件重复，去掉（HIG / 独立评审） */
-  .jus-apollo-container-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .jus-apollo-container-text { display: none; }
-  /* 组内 12px、组间 24px */
-  .jus-apollo-container-top-section { --form-gap: .75rem; gap: var(--form-gap); height: auto; min-height: 0; width: 100%; }
-  .jus-apollo-container-input,
-  .cloudflare-turnstile-container,
-  .auth-feedback { width: 100%; max-width: 21.875rem; }
-  .jus-apollo-container-input { height: 2.75rem; }
-  .jus-apollo-container-input :deep(.el-input__wrapper) { width: 100%; height: 2.75rem; box-sizing: border-box; }
-  /* iOS 在输入框字号 <16px 时会在聚焦时自动放大页面 */
-  .jus-apollo-container-input :deep(.el-input__inner) { font-size: 16px; }
-  /* 输入框去掉浮雕内阴影（左侧那道蓝影），12px 圆角 + 1px 细边，聚焦时品牌蓝边 + 柔和光圈 */
-  .jus-apollo-container-input :deep(.el-input__wrapper),
-  .jus-apollo-container-input :deep(.el-input__wrapper:hover) {
-    border-radius: .75rem;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 12%, transparent);
-  }
-  .jus-apollo-container-input :deep(.el-input__wrapper.is-focus) {
-    box-shadow: inset 0 0 0 1px var(--jus-color-global-icon-blue), 0 0 0 3px color-mix(in srgb, var(--jus-color-global-icon-blue) 25%, transparent);
-  }
-  /* 忘记密码：贴在密码框下方右侧，无下划线的蓝色链接 */
-  .recovery-row .jus-apollo-container-row-inner { justify-content: flex-end; width: 100%; max-width: 21.875rem; margin-inline: auto; box-sizing: border-box; }
-  .recovery-row { justify-items: center; }
-  .recovery-row.open { margin-top: -0.375rem; margin-bottom: -0.25rem; }
-  .recovery-link { min-height: 2rem; padding-inline: .25rem; color: var(--jus-color-global-text-blue); font-size: .875rem; text-decoration: none; }
-  /* 主按钮：通栏、品牌蓝、白字，是卡片里最重的元素 */
-  .jus-apollo-container-action-section { width: 100%; }
-  .jus-apollo-container-action-section :deep(.container-action-button) {
-    width: 100%;
-    max-width: 21.875rem;
-    height: 2.75rem;
-    border: 0;
-    border-radius: .75rem;
-    background-color: var(--jus-color-global-icon-blue) !important;
-    color: #fff !important;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: 0 !important;
-    box-shadow: none;
-  }
-  /* 未填好时：iOS 式灰底灰字，而不是半透明的蓝（在粉色卡片上会发紫） */
-  .jus-apollo-container-action-section :deep(.container-action-button.is-disabled) {
-    background-color: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 10%, transparent) !important;
-    color: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 38%, transparent) !important;
-  }
-  .jus-apollo-container-bottom-section { height: auto; width: 100%; }
-  .jus-apollo-container-bottom-section-divider { width: 100%; }
-  .jus-apollo-container-bottom-section-third-party-buttons { width: 100%; max-width: 21.875rem; height: auto; gap: .75rem; }
-}
 /* 宽屏保持原设计的顺序：忘记密码在人机验证之后、按钮之前 */
 @media (min-width: 768px) {
   .recovery-row { order: 1; }
   .jus-apollo-container-action-section { order: 2; }
 }
 </style>
+<!-- 窄屏样式放在最后：同优先级下要压过上面的宽屏规则（@import 只能写在开头，会被覆盖） -->
+<style scoped src="@/assets/css/login/container/narrow.css"></style>

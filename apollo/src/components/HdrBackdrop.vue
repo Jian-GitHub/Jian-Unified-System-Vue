@@ -93,6 +93,8 @@ const FRAGMENT = `
     // 文字带（Jian：字被光吞掉了，但上面不能没有颜色）：只把文字后面的光带亮度降到四分之三，色相与底色不动；
     // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
     float band = smoothstep(quiet - 0.3, quiet, uv.y);
+    // 亮色（Jian 12-20：偏暗发脏）：六色加权平均在蓝与橙之间会混出灰褐，亮色下把颜色往白提 18%，让光带是清透的粉彩而不是灰
+    color = mix(color, vec3(1.0), 0.18 * (1.0 - dark));
     float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band)), 0.78);
     gl_FragColor = vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
   }
@@ -257,17 +259,27 @@ onBeforeUnmount(() => {
   overflow: hidden;
   pointer-events: none;
   opacity: .8;
-  background: linear-gradient(115deg, rgb(17 24 39 / 8%) 0 1px, transparent 1px) 0 0 / 28px 28px;
+  background: linear-gradient(115deg, rgb(17 24 39 / 5%) 0 1px, transparent 1px) 0 0 / 28px 28px;
 }
 [data-theme="dark"] .hdr-backdrop {
   opacity: .94;
   background-image: linear-gradient(115deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px);
 }
 .hdr-backdrop canvas {
+  transition: transform 1.1s cubic-bezier(.22, .8, .24, 1);
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
+</style>
+<!-- 不加 scoped：scoped 里的 :global(html…) .x 会被静默丢掉 -->
+<style>
+/* 窄屏登录页：切到注册时缎带整体漂移、略转（Jian 选定的原型）；放大 1.25 让边缘始终在屏幕外 */
+@media (max-width: 767px) {
+  html[data-auth-mode] .hdr-backdrop canvas { transform: scale(1.25); }
+  html[data-auth-mode="register"] .hdr-backdrop canvas { transform: scale(1.25) translate(-4%, 2%) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .hdr-backdrop canvas { transition: none; } }
 </style>

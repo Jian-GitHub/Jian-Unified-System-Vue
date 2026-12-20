@@ -7,6 +7,7 @@ const sessionStore = useSessionStore()
 import {h, ComputedRef, VNode, RendererNode, RendererElement} from "vue";
 import CircleTop from "@/components/login/basic/CircleTop.vue";
 import CircleBottom from "@/components/login/basic/CircleBottom.vue";
+import ApolloLogoNormal from "@/components/user/basic/ApolloLogoNormal.vue";
 
 const {t, locale} = useI18n()
 
@@ -65,18 +66,12 @@ const sideToButton: ComputedRef<VNode<RendererNode, RendererElement, { [p: strin
   );
 });
 
-// 窄屏（<768）：品牌面板收成卡片顶部的标题 + iOS 分段控件“登录 | 注册”（参考 Apple 账户登录页与 HIG 分段控件），
-// 点哪段立即切到哪张表单：不再有面板滑动或涟漪，只有滑块滑过去、表单里不同的部分交叉淡入淡出（Container.vue）。
-function selectMode(login: boolean, e?: KeyboardEvent): void {
-  // 方向键切换时焦点跟着选中段走（单选组的键盘约定）
-  if (e) ((e.currentTarget as HTMLElement).parentElement?.querySelectorAll('button')[login ? 0 : 1] as HTMLElement | undefined)?.focus()
-  if (login === props.isLogin) return
-  cf_token.value = ''
-  emit('update:isLogin', login)
-  sessionStore.isLogin = login
-}
-const loginSegment: ComputedRef<string> = computed(() => t('container.login.LOGIN_BUTTON'))
-const registerSegment: ComputedRef<string> = computed(() => t('container.registration.REGISTER_BUTTON'))
+// 窄屏（<768，Jian 12-20 选定的浅色原型）：顶部品牌行 + 大标题与副标题，标题随登录/注册交叉淡入、轻微模糊并朝分段方向平移。
+// 分段控件与表单在底部的玻璃卡片里（Container.vue）。
+const heroLoginTitle: ComputedRef<string> = computed(() => t('side.hero.login.TITLE'))
+const heroLoginLede: ComputedRef<string> = computed(() => t('side.hero.login.LEDE'))
+const heroRegisterTitle: ComputedRef<string> = computed(() => t('side.hero.registration.TITLE'))
+const heroRegisterLede: ComputedRef<string> = computed(() => t('side.hero.registration.LEDE'))
 
 function sideCircleClass(position: 'top' | 'bottom'): string {
   if (position === 'top') {
@@ -99,17 +94,19 @@ function sideToButtonClass() {
       <CircleTop :class="sideCircleClass('top')"/>
       <CircleBottom :class="sideCircleClass('bottom')"/>
     </div>
+    <div class="jus-apollo-side-brand"><ApolloLogoNormal class="jus-apollo-side-brand-logo"/><span>{{ title }}</span></div>
+    <div class="jus-apollo-side-hero">
+      <div :class="['jus-apollo-side-hero-item', 'from-left', {active: sessionStore.isLogin}]" :aria-hidden="!sessionStore.isLogin">
+        <p class="jus-apollo-side-hero-title">{{ heroLoginTitle }}</p>
+        <p class="jus-apollo-side-hero-lede">{{ heroLoginLede }}</p>
+      </div>
+      <div :class="['jus-apollo-side-hero-item', 'from-right', {active: !sessionStore.isLogin}]" :aria-hidden="sessionStore.isLogin">
+        <p class="jus-apollo-side-hero-title">{{ heroRegisterTitle }}</p>
+        <p class="jus-apollo-side-hero-lede">{{ heroRegisterLede }}</p>
+      </div>
+    </div>
     <div class="jus-apollo-side-content">
       <div class="jus-apollo-side-title">{{ title }}</div>
-      <div class="jus-apollo-side-segments" role="radiogroup" :aria-label="title">
-        <span class="jus-apollo-side-segments-thumb" aria-hidden="true" :style="{ transform: `translateX(${isLogin ? 0 : 100}%)` }"/>
-        <button type="button" role="radio" :aria-checked="isLogin" :tabindex="isLogin ? 0 : -1"
-                :class="['jus-apollo-side-segment', {active: isLogin}]" @click="selectMode(true)"
-                @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ loginSegment }}</button>
-        <button type="button" role="radio" :aria-checked="!isLogin" :tabindex="isLogin ? -1 : 0"
-                :class="['jus-apollo-side-segment', {active: !isLogin}]" @click="selectMode(false)"
-                @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ registerSegment }}</button>
-      </div>
       <div class="jus-apollo-side-text">
         {{ sideTextLine1 }}
         <br/>

@@ -55,6 +55,9 @@
     --jus-backdrop-hue-5: #F1505E;
     --jus-backdrop-hue-6: #CF3072;
     --jus-backdrop-strength: .30;
+    /* 页面底色（html 渐变）。Jian 12-20：亮色背景偏暗发脏 → 从阴影色 #D1D9E6 提到更亮更干净的冷白 */
+    --jus-page-base-start: #E8EEF7;
+    --jus-page-base-end: #FBFBFD;
     --jus-text-on-backdrop-secondary: #3C3C43;
     --jus-text-halo: rgb(255 255 255 / 85%);  /* 直接压在光带上的次要文字的光晕，保证可读 */
 }

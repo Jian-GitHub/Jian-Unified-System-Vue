@@ -10,4 +10,6 @@ export type ThirdPartyProvider = {
     buttonText?: string
     content?: string
     isBound?: boolean
+    text?: ComputedRef<string>
+    shortText?: ComputedRef<string>
 }

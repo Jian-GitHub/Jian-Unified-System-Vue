@@ -25,66 +25,64 @@
     gap: 1.5rem;
 }
 
-/* 分段控件只在窄屏出现 */
-.jus-apollo-side-segments { display: none; }
+/* 品牌行与大标题只在窄屏出现 */
+.jus-apollo-side-brand,
+.jus-apollo-side-hero { display: none; }
 
-/* 窄屏：品牌面板收成卡片顶部的标题 + 分段控件（登录 | 注册），和下面的表单是同一张卡片（不再单独一块底色）。
-   宣传语与“前往注册/登录”按钮由分段控件代替 */
+/* 窄屏（Jian 12-20 选定的浅色原型）：品牌面板变成页面顶部——左上品牌行（与右上外观按钮同一行，44 高），
+   下面是大标题 + 副标题；宣传语、圆形装饰与“前往注册/登录”按钮由卡片里的分段控件代替。 */
 @media (max-width: 767px) {
     .jus-apollo-side {
         width: 100%;
         height: auto;
-        padding: 1.5rem 1.25rem 0;
+        padding: env(safe-area-inset-top) 0 0;
         background: transparent;
+        align-items: stretch;
+        justify-content: flex-start;
+        overflow: visible;
     }
-    .jus-apollo-side-content { gap: 1.25rem; width: 100%; }
-    .jus-apollo-side-background { display: none; }
-    .jus-apollo-side-title { font-size: 1.375rem; line-height: 1.75rem; }
-    .jus-apollo-side-text,
-    .sideToButton { display: none; }
+    .jus-apollo-side-background,
+    .jus-apollo-side-content { display: none; }
 
-    /* iOS 分段控件：外 9pt 圆角、2pt 内边距、选中段是浮起的胶囊，滑块带一点回弹滑过去（同账户页的分段控件） */
-    .jus-apollo-side-segments {
-        position: relative;
+    .jus-apollo-side-brand {
         display: flex;
-        width: 100%;
-        max-width: 21.875rem;
-        padding: 0.125rem;
-        border-radius: 0.5625rem;
-        background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 7%, transparent);
+        align-items: center;
+        gap: .5rem;
+        height: 2.75rem;
+        margin-top: .5rem;
+        padding: 0 1.25rem;
+        font-size: .9375rem;
+        font-weight: 600;
+        letter-spacing: .2px;
+        color: var(--jus-color-global-neutrals-text-primary);
     }
-    .jus-apollo-side-segments-thumb {
-        position: absolute;
-        top: 0.125rem; bottom: 0.125rem; left: 0.125rem;
-        width: calc((100% - 0.25rem) / 2);
-        border-radius: 0.4375rem;
-        background: var(--jus-color-icarus-surface);
-        box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 1px rgb(0 0 0 / 4%);
-        transition: transform .32s cubic-bezier(.3, .8, .25, 1);
+    .jus-apollo-side-brand-logo { width: 1.375rem; height: 1.375rem; object-fit: contain; }
+
+    .jus-apollo-side-hero {
+        display: grid;
+        margin-top: clamp(12px, 6vh, 56px);
+        padding: 0 1.5rem 1.125rem;
+        color: var(--jus-color-global-neutrals-text-primary);
     }
-    .jus-apollo-side-segment {
-        position: relative;
-        z-index: 1;
-        flex: 1;
-        min-height: 2rem;
-        border: 0;
-        border-radius: 0.4375rem;
-        background: none;
-        font: inherit;
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--jus-color-global-neutrals-text-secondary);
-        cursor: pointer;
-        transition: color .25s ease;
-        -webkit-tap-highlight-color: transparent;
+    /* 两组标题叠在同一格里交叉淡入：离开的那组朝分段方向移出 8px 并轻微模糊（去注册 = 内容向左） */
+    .jus-apollo-side-hero-item {
+        grid-area: 1 / 1;
+        transition: opacity .22s cubic-bezier(.22, .8, .24, 1), filter .22s cubic-bezier(.22, .8, .24, 1), transform .3s cubic-bezier(.22, .8, .24, 1);
     }
-    /* 字重始终 600，选中只换颜色：切换时文字不左右跳 */
-    .jus-apollo-side-segment { font-weight: 600; }
-    .jus-apollo-side-segment.active { color: var(--jus-color-global-neutrals-text-primary); }
-    /* 控件 32px 高（iOS），点击区上下各补 6px 到 44px */
-    .jus-apollo-side-segment::after { content: ''; position: absolute; inset: -6px 0; }
-    .jus-apollo-side-segment:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 1px; }
+    .jus-apollo-side-hero-item:not(.active) { opacity: 0; filter: blur(2px); pointer-events: none; }
+    .jus-apollo-side-hero-item.from-left:not(.active) { transform: translateX(-8px); }
+    .jus-apollo-side-hero-item.from-right:not(.active) { transform: translateX(8px); }
+    /* 韩文按词换行，不在词中间断开；标题行长尽量均衡 */
+    .jus-apollo-side-hero-item p { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+    .jus-apollo-side-hero-title { margin: 0; font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: .3px; }
+    .jus-apollo-side-hero-lede {
+        margin: .5rem 0 0;
+        font-size: .9375rem;
+        line-height: 1.45;
+        color: var(--jus-text-on-backdrop-secondary, var(--jus-color-global-neutrals-text-secondary));
+        text-shadow: var(--jus-text-halo, none);
+    }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-    .jus-apollo-side-segments-thumb, .jus-apollo-side-segment { transition: none; }
+    .jus-apollo-side-hero-item { transition: opacity .2s linear; transform: none !important; filter: none !important; }
 }

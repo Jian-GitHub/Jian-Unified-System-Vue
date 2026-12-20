@@ -130,6 +130,19 @@ narrowQuery.addEventListener('change', e => { isNarrow.value = e.matches })
    */
   box-shadow: 0 1px inset var(--jus-color-icarus-surface);
 }
+/* 窄屏玻璃卡片里（原型）：浅灰底、10 圆角、次要色小字；高度保留 3.5rem，给 Turnstile 自己的勾选框 */
+@media (max-width: 767px) {
+  .cloudflare-checker-box {
+    max-width: none;
+    border-radius: .625rem;
+    background: rgba(118, 118, 128, .12);
+    box-shadow: none;
+  }
+  [data-theme="dark"] .cloudflare-checker-box { background: rgba(118, 118, 128, .24); }
+  .cloudflare-checker-loading { font-size: .8125rem; }
+  .cloudflare-checker-loading-text { color: var(--jus-color-global-neutrals-text-secondary); }
+  .cloudflare-checker-spinner { width: .875rem; height: .875rem; border-color: rgba(60, 60, 67, .4); border-top-color: #2F66E0; border-right-color: rgba(60, 60, 67, .4); }
+}
 @media (max-width: 360px) {
   /* compact 组件 150×140 自带“正在验证”，我们的占位文字收起，组件在行内居中 */
   .cloudflare-checker-box:has(.cf) { height: auto; min-height: 3.5rem; justify-content: center; padding-top: 0; }
