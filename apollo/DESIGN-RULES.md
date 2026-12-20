@@ -81,10 +81,16 @@ yourself before you ship. Jian should never have to point one of these out.
 
 ## Login page on phones (<768)
 
-- Pattern: brand title + iOS segmented control (登录 | 注册) + ONE form that morphs in place
-  (confirm-password row expands, forgot link collapses). Fields the user typed never move away.
-- Rejected by Jian (do not bring back): vertical panel swap, circular ripple sweep, wired/frosted
-  glass login panel.
-- Rows that swap must animate together with the same duration so the card height changes
-  monotonically (no grow-then-shrink).
-- Full-width brand-blue CTA; disabled = neutral grey, never a tinted brand colour.
+- Pattern (Jian chose the light prototype, 2026-12-20): brand row + large title/lede at the top, a frosted
+  glass card at the bottom with the segmented control, the form and one row of three short third-party buttons.
+- Forgot-password and confirm-password share ONE fixed-height slot and crossfade: switching never changes the
+  card height and never moves the button.
+- Rejected by Jian (do not bring back): vertical panel swap, circular ripple sweep, wired/frosted glass panel,
+  single form whose rows expand/collapse.
+
+## Light backdrop
+
+- Light must never look darker or greyer: "偏暗就脏" (Jian). No hairline texture in light, re-saturate the
+  mixed hues, order hues so only analogous colours neighbour, no dimming band behind text in light.
+- Measure before shipping: background-only mean L >= .90, zero grey-brown pixels (S < .15 and L < .85),
+  near-white < 10%, same numbers on login and signed-in pages.
