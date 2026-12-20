@@ -1,0 +1,53 @@
+# Apollo UI rules
+
+Standing rules from Jian for every UI change in this app. Read them before you design anything, and check every item
+yourself before you ship. Jian should never have to point one of these out.
+
+## Before shipping: self-check
+
+1. **Spec and platform first.** The Figma file (h6clqRhmtacmUpO8dixoXP) is a first draft. Follow its standards strictly:
+   tokens, the 1000px grid, glass, card states and i18n. Follow Apple HIG on top of it. Before inventing a control,
+   find the HIG pattern for the job, and reuse a component that already exists in the design (for example the
+   day/night toggle). Do not add options nobody asked for.
+2. **It has to scale.** Design for the content growing: more languages, longer translations, more rows. Menus stay
+   short (HIG Menus): long option sets go into a submenu or a height-limited list where only the list scrolls. A
+   popover never fills the screen.
+3. **It has to look refined.** Check proportions, weight, spacing and the material. If a control looks crude, it is
+   wrong even if it works.
+4. **Check every factor, not only the one that was reported.** Sweep widths 320–1920 (including live resizing),
+   zh/en/ja/ko, light and dark, and the login and account pages. Trigger every state (loading, error, open, closed,
+   focus) and click every interaction (outside click, Esc, Enter, Tab).
+
+## Layout
+
+- Align by TEXT edges, not component boxes. Icon buttons put the glyph on the line, and the 44px hit area extends
+  outward invisibly.
+- Below 980px the page aligns to the header divider. Its ends sit on the 1.25rem gutter, which is also the card
+  edges.
+- Phones (<768) use two-column tile cards. From 768 to 979, full design cards sit in a 15rem grid. Never turn cards
+  into wide strips.
+- The header blends into the page: no border, tint, radius or shadow. When scrolled, it shows only a fading blur plus
+  the liquid-glass layer, full width and square.
+- Keep the 99° sheen on cards.
+- Never use `el-affix`; use CSS sticky.
+
+## Dialogs
+
+- On narrow screens, dialogs are centred with at least 20px on all four sides.
+- A dialog fits in one panel when it can. Only lists scroll, never the whole panel, and nothing ever scrolls
+  horizontally.
+- Each dialog has one left and one right text line. The close × is in the same place in every dialog.
+- Dialogs close on an outside click.
+- Focus rings must not be clipped. A focused field shows an accent border and a 3px soft ring.
+
+## Settings control
+
+- From 980px up, the settings are a fixed glass pill.
+- Below 980px, the settings are a single appearance glyph on the nav row. Tapping it opens a compact two-row menu:
+  - Dark mode, using the existing toggle.
+  - Language, which opens a submenu where the list is limited to 5.5 rows and scrolls.
+
+## CSS gotchas
+
+- In scoped styles, `:global(...) .x` is silently dropped. Use `[data-theme="dark"] .x` directly, or an unscoped
+  `<style>` block.

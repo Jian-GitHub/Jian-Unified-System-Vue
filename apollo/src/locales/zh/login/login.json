@@ -49,10 +49,6 @@
   },
   "appearance": {
     "dark_mode": "深色模式",
-    "title": "外观",
-    "light": "浅色",
-    "dark": "深色",
-    "auto": "自动",
     "settings_label": "外观与语言"
   }
 }

@@ -23,26 +23,17 @@ const queryLanguageText = (langCode: string): string => {
 const nowLanguage = computed(()=> locale.value);
 
 /* 窄屏（<980）：整枚胶囊收成右上角一个图标按钮（半明半暗的圆 = 外观），和页头导航同一行、没有底板；
-   点开是一张锚在按钮下方的液体玻璃面板（外观三选一 + 语言）。点面板外（这一下不会穿透到下面）、按 Esc、
-   再点按钮、换页面都会收起；选了语言立即生效并收起，切外观则保持打开方便看效果。≥980 仍是常驻胶囊。 */
+   点开是一张锚在按钮下方的玻璃菜单，按 iOS 分层菜单（HIG Menus：菜单要短，选项多就放进子菜单）：
+   根层只有两行：「深色模式」配设计稿原有的昼夜开关，「语言 · 当前值 ›」点进去才是语言列表；语言再多，列表也限高滚动，不会铺满屏幕。
+   选中即生效并收起；点菜单外（这一下不会穿透到下面）、Esc（子菜单里先返回上一层）、再点按钮、换页面都会收起。
+   ≥980 仍是常驻胶囊。 */
 const compactQuery = window.matchMedia('(max-width: 979px)')
 const compact = ref(compactQuery.matches)
 const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
 const route = useRoute()
-
-type ThemeChoice = 'light' | 'dark' | 'auto'
-const themeChoices: ThemeChoice[] = ['light', 'dark', 'auto']
-const themeChoice = computed<ThemeChoice>(() => (globalStore.preferredTheme || 'auto') as ThemeChoice)
-function chooseTheme(choice: ThemeChoice) {
-  const mode = choice === 'auto'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : choice
-  globalStore.preferredTheme = choice === 'auto' ? '' : choice // 空 = 跟随系统（App.vue 监听系统切换）
-  globalStore.theme = mode
-  document.documentElement.setAttribute('data-theme', mode)
-}
+const view = ref<'root' | 'language'>('root')
 
 function onQueryChange(e: MediaQueryListEvent) {
   compact.value = e.matches
@@ -51,9 +42,16 @@ function onQueryChange(e: MediaQueryListEvent) {
 function focusables(): HTMLElement[] {
   return menu.value ? [...menu.value.querySelectorAll<HTMLElement>('button')] : []
 }
+function focusFirst() {
+  nextTick(() => (menu.value?.querySelector<HTMLElement>('[aria-checked="true"]') ?? focusables()[0])?.focus({preventScroll: true}))
+}
 function openMenu() {
+  view.value = 'root'
   open.value = true
-  nextTick(() => menu.value?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({preventScroll: true}))
+  focusFirst()
+}
+function go(next: 'root' | 'language') {
+  view.value = next // 焦点在层级切换动画结束后再移（@after-enter），否则新的一层还没挂载
 }
 function close(returnFocus = false) {
   if (!open.value) return
@@ -69,7 +67,11 @@ function chooseLanguage(lang: string) {
 }
 function onKeyDown(e: KeyboardEvent) {
   if (!open.value) return
-  if (e.key === 'Escape') { e.preventDefault(); close(true); return }
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    if (view.value !== 'root') go('root'); else close(true)
+    return
+  }
   if (e.key !== 'Tab') return
   // 焦点留在面板里（按钮 + 面板内的控件循环）
   const items = [trigger.value!, ...focusables()]
@@ -116,30 +118,51 @@ onBeforeUnmount(() => {
       <div v-if="open" id="jus-apollo-settings-menu" ref="menu" class="settings-menu" role="dialog"
            :aria-label="t('appearance.settings_label')">
         <GlassSurface/>
-        <p class="settings-menu-caption">{{ t('appearance.title') }}</p>
-        <div class="settings-segmented" role="group" :aria-label="t('appearance.title')">
-          <span class="settings-segmented-thumb" aria-hidden="true"
-                :style="{ transform: `translateX(${themeChoices.indexOf(themeChoice) * 100}%)` }"/>
-          <button v-for="choice in themeChoices" :key="choice" type="button"
-                  class="settings-segment" :class="{ active: themeChoice === choice }"
-                  :aria-pressed="themeChoice === choice"
-                  @click="chooseTheme(choice)">{{ t('appearance.' + choice) }}</button>
-        </div>
-        <p class="settings-menu-caption">{{ t('info_page.actions.language.title') }}</p>
-        <div class="settings-menu-list">
-          <button v-for="lang in globalStore.languages"
-                  :key="lang"
-                  type="button"
-                  class="settings-menu-option"
-                  :aria-pressed="nowLanguage === lang"
-                  :lang="lang"
-                  @click="chooseLanguage(lang)">
-            <span class="settings-menu-label">{{ t('languages.' + lang + '.original') }}</span>
-            <svg v-if="nowLanguage === lang" class="settings-menu-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
+        <Transition :name="view === 'root' ? 'menu-pop' : 'menu-push'" mode="out-in" @after-enter="focusFirst">
+          <!-- 根层：两行，右侧是当前值 -->
+          <div v-if="view === 'root'" key="root" class="settings-menu-page">
+            <!-- 深色模式：直接用设计稿里的昼夜开关，不另造控件 -->
+            <div class="settings-menu-row settings-menu-switch-row">
+              <svg class="settings-menu-icon" viewBox="0 0 22 22" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M11 3.5a7.5 7.5 0 0 0 0 15z" fill="currentColor"/>
+              </svg>
+              <span class="settings-menu-label" aria-hidden="true">{{ t('appearance.dark_mode') }}</span>
+              <DayNightToggleButton class="settings-menu-switch" style="font-size: 0.0214rem;"/>
+            </div>
+            <button type="button" class="settings-menu-row" @click="go('language')">
+              <Translate class="settings-menu-icon" aria-hidden="true"/>
+              <span class="settings-menu-label">{{ t('info_page.actions.language.title') }}</span>
+              <span class="settings-menu-value">{{ t('languages.' + nowLanguage + '.original') }}</span>
+              <svg class="settings-menu-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 子菜单：顶部返回行 + 选项（勾在前面，iOS 菜单的写法）；语言列表限高，只有列表滚动 -->
+          <div v-else :key="view" class="settings-menu-page">
+            <button type="button" class="settings-menu-row settings-menu-back" @click="go('root')">
+              <svg class="settings-menu-chevron back" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="settings-menu-label">{{ t('info_page.actions.language.title') }}</span>
+            </button>
+            <div class="settings-menu-options" role="radiogroup"
+                 :aria-label="t('info_page.actions.language.title')">
+              <template v-if="view === 'language'">
+                <button v-for="lang in globalStore.languages" :key="lang" type="button" role="radio"
+                        class="settings-menu-row settings-menu-option" :aria-checked="nowLanguage === lang" :lang="lang"
+                        @click="chooseLanguage(lang)">
+                  <svg class="settings-menu-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="settings-menu-label">{{ t('languages.' + lang + '.original') }}</span>
+                </button>
+              </template>
+            </div>
+          </div>
+        </Transition>
       </div>
     </Transition>
   </div>
@@ -298,79 +321,30 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   right: 11px;
   width: min(15.5rem, calc(100vw - 2 * var(--settings-edge)));
   box-sizing: border-box;
-  padding: 0.25rem 0.75rem 0.75rem;
-  border-radius: 1.25rem;
+  padding: 0.375rem 0;
+  overflow: hidden;
+  border-radius: 0.875rem;
   color: var(--jus-color-global-neutrals-text-primary);
   box-shadow: 0 10px 40px rgb(0 0 0 / 18%);
   transform-origin: calc(100% - 11px) -22px;
 }
 /* 玻璃加一层更实的底色，保证面板上的字在任何背景上都清楚 */
-.settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 88%, transparent); }
-[data-theme="dark"] .settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 85%, transparent); }
+.settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 95%, transparent); }
+[data-theme="dark"] .settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 95%, transparent); }
 [data-theme="dark"] .settings-menu { box-shadow: 0 10px 40px rgb(0 0 0 / 45%); }
 .settings-menu > :not(.glass-surface) { position: relative; z-index: 1; }
 
-.settings-menu-caption {
-  margin: 0;
-  padding: 0.625rem 0 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1rem;
-  color: var(--jus-color-global-neutrals-text-secondary);
-}
-
-/* 外观：三段分段控件，滑块滑动（与账户页的分段控件一致） */
-.settings-segmented {
-  display: flex;
-  position: relative;
-  height: 2.25rem;
-  padding: 0.125rem;
-  box-sizing: border-box;
-  border-radius: 0.5625rem;
-  background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 8%, transparent);
-}
-.settings-segmented-thumb {
-  position: absolute;
-  top: 0.125rem; bottom: 0.125rem; left: 0.125rem;
-  width: calc((100% - 0.25rem) / 3);
-  border-radius: 0.4375rem;
-  background: var(--jus-color-icarus-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 1px rgb(0 0 0 / 4%);
-  transition: transform .3s cubic-bezier(.3, .8, .25, 1);
-}
-[data-theme="dark"] .settings-segmented-thumb { background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 22%, transparent); }
-.settings-segment {
-  flex: 1;
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--jus-color-global-neutrals-text-secondary);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .25s ease;
-}
-.settings-segment.active { color: var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
-
-/* 语言：44 高的行，行间细线，当前语言后一个强调色的勾；文字和勾就在面板的左右文字线上 */
-.settings-menu-list { display: flex; flex-direction: column; }
-.settings-menu-option {
+/* 每页：行高 44，左右各 1rem 的文字线；行间细线从文字线开始（iOS 列表的内缩分隔线） */
+.settings-menu-page { display: flex; flex-direction: column; }
+.settings-menu-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  width: 100%;
   min-height: 2.75rem;
-  padding: 0;
+  box-sizing: border-box;
+  padding: 0 1rem;
   border: none;
-  border-top: 1px solid var(--jus-color-global-neutrals-text-dividers);
   background: none;
   color: inherit;
   font: inherit;
@@ -378,23 +352,66 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   line-height: 1.25rem;
   text-align: left;
   cursor: pointer;
+  position: relative;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity .15s ease;
+  transition: background-color .15s ease;
 }
-.settings-menu-option:first-child { border-top: none; }
-.settings-menu-option:active { opacity: .55; }
-.settings-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.settings-menu-check { flex: none; width: 1.25rem; height: 1.25rem; margin-right: -0.1875rem; color: var(--jus-color-global-icon-blue); }
-.settings-segment:focus, .settings-menu-option:focus { outline: none; }
-.settings-segment:focus-visible, .settings-menu-option:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 0; border-radius: 0.4375rem; }
+.settings-menu-row + .settings-menu-row::before,
+.settings-menu-options > .settings-menu-row + .settings-menu-row::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 1rem; right: 0;
+  height: 1px;
+  background: var(--jus-color-global-neutrals-text-dividers);
+}
+.settings-menu-row:hover, .settings-menu-row:active { background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 7%, transparent); }
+.settings-menu-row:focus { outline: none; }
+.settings-menu-row:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: 0.5rem; }
+.settings-menu-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--jus-color-global-neutrals-text-secondary); }
+.settings-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-menu-value {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--jus-color-global-neutrals-text-secondary);
+}
+.settings-menu-chevron { flex: none; width: 0.875rem; height: 0.875rem; margin-right: -0.125rem; color: var(--jus-color-global-neutrals-text-secondary); opacity: .7; }
+.settings-menu-switch-row { cursor: default; }
+.settings-menu-switch-row:hover { background: none; }
+.settings-menu-switch { flex: none; }
+.settings-menu-chevron.back { margin: 0 -0.125rem 0 -0.125rem; opacity: 1; }
+/* 返回行：和 iOS 子菜单的标题一样，字重稍重、颜色次级，下面一条通栏细线 */
+.settings-menu-back { font-weight: 600; color: var(--jus-color-global-neutrals-text-secondary); }
+.settings-menu-back::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--jus-color-global-neutrals-text-dividers);
+}
+/* 选项：勾在前面占固定一列，未选中的行留空位，文字始终对齐 */
+.settings-menu-options {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(2.75rem * 5.5); /* 最多露 5 行半，剩下的滚动；半行露出来提示还能往下滑 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.settings-menu-check { flex: none; width: 1.125rem; height: 1.125rem; color: var(--jus-color-global-icon-blue); visibility: hidden; }
+.settings-menu-option[aria-checked="true"] .settings-menu-check { visibility: visible; }
+
+/* 层级切换：进入子菜单从右推入，返回从左推入，和 iOS 导航一致 */
+.menu-push-enter-active, .menu-push-leave-active, .menu-pop-enter-active, .menu-pop-leave-active { transition: opacity .14s ease, transform .18s cubic-bezier(.2, .8, .2, 1); }
+.menu-push-enter-from, .menu-pop-leave-to { opacity: 0; transform: translateX(1rem); }
+.menu-push-leave-to, .menu-pop-enter-from { opacity: 0; transform: translateX(-1rem); }
 
 .settings-menu-enter-active { transition: opacity .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1); }
 .settings-menu-leave-active { transition: opacity .15s ease, transform .15s ease; }
 .settings-menu-enter-from, .settings-menu-leave-to { opacity: 0; transform: scale(.92); }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-trigger-icon, .settings-segmented-thumb { transition: none; }
-  .settings-menu-enter-from, .settings-menu-leave-to { transform: none; }
+  .settings-trigger-icon { transition: none; }
+  .settings-menu-enter-from, .settings-menu-leave-to,
+  .menu-push-enter-from, .menu-push-leave-to, .menu-pop-enter-from, .menu-pop-leave-to { transform: none; }
 }
 </style>
 
