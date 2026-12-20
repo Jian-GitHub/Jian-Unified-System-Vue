@@ -17,6 +17,11 @@
       "PASSKEYS": "패스키로 계속하기",
       "GOOGLE": "Google로 계속하기",
       "GITHUB": "GitHub로 계속하기"
+    },
+    "FIELDS": {
+      "email": "이메일",
+      "password": "비밀번호",
+      "confirmPassword": "비밀번호 확인"
     }
   },
   "side": {

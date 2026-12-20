@@ -17,6 +17,11 @@
       "PASSKEYS": "Continue with Passkeys",
       "GOOGLE": "Continue with Google",
       "GITHUB": "Continue with GitHub"
+    },
+    "FIELDS": {
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
     }
   },
   "side": {

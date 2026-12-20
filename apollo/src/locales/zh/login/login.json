@@ -17,6 +17,11 @@
       "PASSKEYS": "使用通行密钥继续",
       "GOOGLE": "使用Google继续",
       "GITHUB": "使用GitHub继续"
+    },
+    "FIELDS": {
+      "email": "电子邮件",
+      "password": "密码",
+      "confirmPassword": "确认密码"
     }
   },
   "side": {

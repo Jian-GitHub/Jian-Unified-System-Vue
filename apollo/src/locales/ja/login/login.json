@@ -17,6 +17,11 @@
       "PASSKEYS": "パスキーで続行",
       "GOOGLE": "Googleで続行",
       "GITHUB": "GitHubで続行"
+    },
+    "FIELDS": {
+      "email": "メールアドレス",
+      "password": "パスワード",
+      "confirmPassword": "パスワード（確認）"
     }
   },
   "side": {
