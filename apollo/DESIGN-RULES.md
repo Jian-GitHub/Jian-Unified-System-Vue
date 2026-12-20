@@ -54,6 +54,15 @@ yourself before you ship. Jian should never have to point one of these out.
 - The language submenu shows each language's own name plus its name in the current UI language (as the original
   design does). The list is limited in height and scrolls.
 
+## Glass and background
+
+- Liquid glass is the keeper GlassSurface as is: 2px blur, SVG edge refraction, thin tint, highlights and gradient rim.
+  Do not replace it with heavier frosted layers. Safari has no SVG refraction and falls back to frost; this is a
+  known, accepted fallback.
+- Glass needs colour behind it. The page uses keeper's vivid drifting backdrop (three glows and a 115° hairline
+  texture). It is static with reduced motion and paused when the tab is hidden.
+- Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
+
 ## CSS gotchas
 
 - In scoped styles, `:global(...) .x` is silently dropped. Use `[data-theme="dark"] .x` directly, or an unscoped

@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
     <Transition name="settings-menu">
       <div v-if="open" id="jus-apollo-settings-menu" ref="menu" class="settings-menu" role="dialog"
            :aria-label="t('appearance.settings_label')">
-        <GlassSurface vivid/>
+        <GlassSurface/>
         <Transition :name="view === 'root' ? 'menu-pop' : 'menu-push'" mode="out-in" @after-enter="focusFirst">
           <!-- 根层：两行，右侧是当前值 -->
           <div v-if="view === 'root'" key="root" class="settings-menu-page">
@@ -348,11 +348,8 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   box-shadow: 0 10px 40px rgb(0 0 0 / 18%);
   transform-origin: calc(100% - 11px) -22px;
 }
-/* keeper 液体玻璃（GlassSurface 原样：薄色、高光、渐变描边），只把模糊从 2px 稍微加到 5px，不加厚底色（Jian） */
-.settings-menu > :deep(.glass-surface .glass-base) {
-  -webkit-backdrop-filter: blur(5px) saturate(1.5);
-  backdrop-filter: blur(5px) saturate(1.5);
-}
+/* keeper 液体玻璃原样（GlassSurface：2px 模糊、SVG 边缘折射、薄色、高光、渐变描边），不加厚底色（Jian）。
+   Safari 不支持 SVG 折射，那里只剩磨砂，这是已知的降级。 */
 [data-theme="dark"] .settings-menu { box-shadow: 0 10px 40px rgb(0 0 0 / 45%); }
 .settings-menu > :not(.glass-surface) { position: relative; z-index: 1; }
 
