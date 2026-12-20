@@ -59,10 +59,9 @@ yourself before you ship. Jian should never have to point one of these out.
 - Liquid glass is the keeper GlassSurface as is: 2px blur, SVG edge refraction, thin tint, highlights and gradient rim.
   Do not replace it with heavier frosted layers. Safari has no SVG refraction and falls back to frost; this is a
   known, accepted fallback.
-- No large fields of colour in the background (Jian). The page has two small drifting light pools: brand blue at
-  the top right and warm pink at the bottom left (HdrGlow.vue). They look brighter than white on HDR screens only
-  with keeper's method: WebGL, alpha canvas, premultipliedAlpha:false, unpremultiplied colour. Jian confirmed this
-  on his iPhone; CSS, P3 CSS and premultiplied WebGL do not do it. Keep such light sparing.
+- No coloured backdrop (Jian: ugly). The keeper "brighter than white" WebGL trick (premultipliedAlpha:false) is not
+  real HDR: iOS composites the unpremultiplied colour even where alpha is ~0, so a full-screen canvas washes the page
+  (a grey wedge, then a white sheet). Do not use it full-screen.
 - Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
 
 ## CSS gotchas
