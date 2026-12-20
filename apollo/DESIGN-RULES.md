@@ -71,10 +71,6 @@ yourself before you ship. Jian should never have to point one of these out.
   directly on the ribbons is made legible by the TEXT: --jus-text-on-backdrop-secondary (darker than the usual
   secondary) plus a --jus-text-halo text-shadow; ribbons behind it are only scaled to x0.75 with a 30%-height fade.
   Check contrast over the brightest frames (>= 4.5:1) and the near-white area after any backdrop change.
-- Login panel = wired frosted glass (Jian 12-20, trial; rollback = revert that one commit, or WIRED_GLASS=false in
-  WiredGlass.vue). Frost + liquid-glass edge (refraction, dispersion, fresnel rim, highlight near the pointer) are
-  drawn in the backdrop canvas (HdrBackdrop glass branch, works in Safari); emboss, wire mesh and pointer light are
-  DOM layers (WiredGlass.vue). Not used inside the app: text-dense surfaces stay keeper glass for legibility.
 - body stays transparent; the Figma gradient lives on html, or it covers the z-index:-1 backdrop.
 - Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
 
