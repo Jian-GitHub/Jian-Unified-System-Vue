@@ -252,3 +252,10 @@ body::before {
         --glass-bg-strong: color-mix(in srgb, var(--jus-color-icarus-surface) 97%, transparent);
     }
 }
+
+/* 直接压在背景光带上的次要文字（不在卡片、玻璃上的）：颜色用 --jus-text-on-backdrop-secondary（比通用次要色深，
+   浅色取 iOS secondaryLabel 的 #3C3C43，深色 rgba(235,235,245,.85)），再加一圈底色光晕；背景不遮不挡（Jian 12-20） */
+.page-description,
+.user-email {
+    text-shadow: 0 0 .25rem var(--jus-text-halo), 0 0 .75rem var(--jus-text-halo);
+}

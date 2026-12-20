@@ -46,13 +46,15 @@
 
     --jus-color-login-container-action-button-background: var(--jus-color-icarus-primary-400);
 
-    /* 背景流动光带（HdrBackdrop）：六种色相取自 Doraemon 蓝、金与 Icarus 玫瑰；strength = 光带亮度 */
-    --jus-backdrop-hue-1: #68A0F7;
-    --jus-backdrop-hue-2: #416AAB;
-    --jus-backdrop-hue-3: #8ABCFA;
-    --jus-backdrop-hue-4: #E6A861;
-    --jus-backdrop-hue-5: #CFA9AC;
-    --jus-backdrop-hue-6: #867E88;
-    --jus-backdrop-veil: #1A1A1A;  /* 页头到页面说明这一段文字后面的衬底 */
+    /* 背景流动光带（HdrBackdrop）：色相取自 Doraemon 蓝、天蓝、金与 Icarus 桃、玫瑰、灰紫，饱和度按 keeper 提高——
+       主题里的淡色（如 #8ABCFA、#F4BEBD）在 HDR 提亮下会变成一片白（Jian 12-20）；strength = 光带亮度 */
+    --jus-backdrop-hue-1: #2470EB;
+    --jus-backdrop-hue-2: #0C8AE4;
+    --jus-backdrop-hue-3: #F69A23;
+    --jus-backdrop-hue-4: #F57547;
+    --jus-backdrop-hue-5: #F1505E;
+    --jus-backdrop-hue-6: #CF3072;
     --jus-backdrop-strength: .52;
+    --jus-text-on-backdrop-secondary: rgb(235 235 245 / 85%);
+    --jus-text-halo: rgb(26 26 26 / 85%);  /* 直接压在光带上的次要文字的光晕，保证可读 */
 }

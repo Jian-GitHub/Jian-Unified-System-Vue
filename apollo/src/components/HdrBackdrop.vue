@@ -37,7 +37,6 @@ const FRAGMENT = `
   uniform vec2 pointer;
   uniform vec3 hue[6];      // 光带的六种色相，取自主题色（--jus-backdrop-hue-1..6）
   uniform float strength;   // 光带亮度（--jus-backdrop-strength），keeper 原值 浅 .30 / 深 .52
-  uniform vec3 base;        // 文字带衬底的颜色（--jus-backdrop-veil，接近页面底色）
   uniform float quiet;      // 文字带的下边界（uv.y，从下往上量）；其上方是页头、问候、标题和说明这些不在卡片上的文字
 
   float hash(vec2 p) {
@@ -90,13 +89,11 @@ const FRAGMENT = `
     vec3 color = (blue * hue[0] + cyan * hue[1] + green * hue[2] + yellow * hue[3] + coral * hue[4] + rose * hue[5])
       / (blue + cyan + green + yellow + coral + rose);
     float edge = 1.0 - smoothstep(0.28, 0.85, length((uv - 0.5) * vec2(0.9, 1.1)));
-    // 文字带（Jian：字被光吞掉了）：光带亮度压到三成，再在上面盖一层底色衬底；下边界外 0.22 屏高内柔和过渡，看不出边
-    float band = smoothstep(quiet - 0.22, quiet, uv.y);
-    float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.3, band)), 0.78);
-    float veil = band;
-    float outA = veil + alpha * (1.0 - veil);
-    vec3 outC = (base * veil + color * alpha * (1.0 - veil)) / max(outA, 1e-4);
-    gl_FragColor = vec4(outC, outA);
+    // 文字带（Jian：字被光吞掉了，但上面不能没有颜色）：只把文字后面的光带亮度降到四分之三，色相与底色不动；
+    // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
+    float band = smoothstep(quiet - 0.3, quiet, uv.y);
+    float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band)), 0.78);
+    gl_FragColor = vec4(color, alpha);
   }
 `
 
@@ -141,18 +138,15 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     pointer: gl.getUniformLocation(program, 'pointer'),
     hue: gl.getUniformLocation(program, 'hue'),
     strength: gl.getUniformLocation(program, 'strength'),
-    base: gl.getUniformLocation(program, 'base'),
     quiet: gl.getUniformLocation(program, 'quiet'),
   }
   // 颜色来自主题变量：换主题（data-theme）时重新读取
   const palette = new Float32Array(18)
-  const base = new Float32Array(3)
   let strength = 0.3
   const readTheme = () => {
     const css = getComputedStyle(document.documentElement)
     for (let i = 0; i < 6; i++) palette.set(rgb(css.getPropertyValue(`--jus-backdrop-hue-${i + 1}`)), i * 3)
     strength = parseFloat(css.getPropertyValue('--jus-backdrop-strength')) || 0.3
-    base.set(rgb(css.getPropertyValue('--jus-backdrop-veil')))
   }
   // 文字带的下边界：页面说明和左侧菜单（宽屏在侧栏，窄屏是分段控件）里较低的那个底边；
   // 滚出屏幕或页面没有这些（如登录页，文字都在自己的面板上）时整屏不压暗
@@ -177,7 +171,6 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     gl.uniform2f(u.pointer, pointer[0], pointer[1])
     gl.uniform3fv(u.hue, palette)
     gl.uniform1f(u.strength, strength)
-    gl.uniform3fv(u.base, base)
     gl.uniform1f(u.quiet, quietEdge())
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }

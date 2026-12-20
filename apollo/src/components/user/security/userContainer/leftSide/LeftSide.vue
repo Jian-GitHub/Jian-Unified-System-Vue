@@ -144,7 +144,7 @@ const loading: ComputedRef<boolean> = computed(() => !(globalStore.accountInfoSh
   font-size: max(11px, 0.875rem);
   white-space: nowrap;
 
-  color: var(--jus-color-global-neutrals-text-secondary);
+  color: var(--jus-text-on-backdrop-secondary); /* 直接压在背景光带上：比通用次要色更深 */
   font-style: normal;
   line-height: normal;
 }

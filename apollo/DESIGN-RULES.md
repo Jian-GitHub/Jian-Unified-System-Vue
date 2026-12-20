@@ -64,10 +64,12 @@ yourself before you ship. Jian should never have to point one of these out.
   edge*(.08 + energy*k) fading to 0 at the screen edges, and the container has opacity .8/.94 plus the hairline.
   Our own big gaussian pools (high alpha, saturated colour over the whole canvas) washed the iPhone page white or
   pink/blue, and big CSS colour fields were rejected. Never invent new full-screen colour layers.
-- The ribbon HUES and strength come from theme tokens (--jus-backdrop-hue-1..6, --jus-backdrop-strength,
-  --jus-backdrop-veil in light.css/dark.css). Text that is not on a card (header, greeting, side menu, page title and
-  description) sits in a "quiet band": ribbons x0.3 plus a veil fading out over 22% of the screen height. Check text
-  contrast over the brightest animation frame (secondary text >= 4.5:1) after any backdrop change.
+- The ribbon HUES and strength come from theme tokens (--jus-backdrop-hue-1..6, --jus-backdrop-strength). Hues are
+  OUR theme hues at keeper-like saturation and mid lightness: pastel tokens (#8ABCFA, #F4BEBD...) clip to big white
+  patches under the HDR boost. Never blank out the top with a veil (Jian: no colour up top is ugly). Text that sits
+  directly on the ribbons is made legible by the TEXT: --jus-text-on-backdrop-secondary (darker than the usual
+  secondary) plus a --jus-text-halo text-shadow; ribbons behind it are only scaled to x0.75 with a 30%-height fade.
+  Check contrast over the brightest frames (>= 4.5:1) and the near-white area after any backdrop change.
 - body stays transparent; the Figma gradient lives on html, or it covers the z-index:-1 backdrop.
 - Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
 
