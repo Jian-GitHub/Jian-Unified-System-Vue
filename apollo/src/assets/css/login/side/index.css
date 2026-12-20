@@ -25,18 +25,66 @@
     gap: 1.5rem;
 }
 
+/* 分段控件只在窄屏出现 */
+.jus-apollo-side-segments { display: none; }
+
+/* 窄屏：品牌面板收成卡片顶部的标题 + 分段控件（登录 | 注册），和下面的表单是同一张卡片（不再单独一块底色）。
+   宣传语与“前往注册/登录”按钮由分段控件代替 */
 @media (max-width: 767px) {
     .jus-apollo-side {
         width: 100%;
         height: auto;
-        padding: 1.5rem 1.25rem;
-        /* 切换时面板滑过表单：一道柔和的投影把两层分开 */
-        box-shadow: 0 0 1.5rem rgb(0 0 0 / 8%);
+        padding: 1.5rem 1.25rem 0;
+        background: transparent;
     }
-    .jus-apollo-side-content { gap: 0.75rem; }
-    /* 两个圆弧缩小后留在面板角上，随登录/注册在左右角之间移动，和宽屏一样 */
-    .jus-apollo-side-background { position: absolute; inset: 0; pointer-events: none; }
+    .jus-apollo-side-content { gap: 1.25rem; width: 100%; }
+    .jus-apollo-side-background { display: none; }
     .jus-apollo-side-title { font-size: 1.375rem; line-height: 1.75rem; }
-    .jus-apollo-side-text { font-size: .9375rem; line-height: 1.5rem; }
-    .sideToButton { margin-top: .5rem; height: 2.75rem; font-size: 1.0625rem; }
+    .jus-apollo-side-text,
+    .sideToButton { display: none; }
+
+    /* iOS 分段控件：外 9pt 圆角、2pt 内边距、选中段是浮起的胶囊，滑块带一点回弹滑过去（同账户页的分段控件） */
+    .jus-apollo-side-segments {
+        position: relative;
+        display: flex;
+        width: 100%;
+        max-width: 21.875rem;
+        padding: 0.125rem;
+        border-radius: 0.5625rem;
+        background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 7%, transparent);
+    }
+    .jus-apollo-side-segments-thumb {
+        position: absolute;
+        top: 0.125rem; bottom: 0.125rem; left: 0.125rem;
+        width: calc((100% - 0.25rem) / 2);
+        border-radius: 0.4375rem;
+        background: var(--jus-color-icarus-surface);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 1px rgb(0 0 0 / 4%);
+        transition: transform .32s cubic-bezier(.3, .8, .25, 1);
+    }
+    .jus-apollo-side-segment {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        min-height: 2rem;
+        border: 0;
+        border-radius: 0.4375rem;
+        background: none;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--jus-color-global-neutrals-text-secondary);
+        cursor: pointer;
+        transition: color .25s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+    /* 字重始终 600，选中只换颜色：切换时文字不左右跳 */
+    .jus-apollo-side-segment { font-weight: 600; }
+    .jus-apollo-side-segment.active { color: var(--jus-color-global-neutrals-text-primary); }
+    /* 控件 32px 高（iOS），点击区上下各补 6px 到 44px */
+    .jus-apollo-side-segment::after { content: ''; position: absolute; inset: -6px 0; }
+    .jus-apollo-side-segment:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 1px; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .jus-apollo-side-segments-thumb, .jus-apollo-side-segment { transition: none; }
 }

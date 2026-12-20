@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
-import {computed, inject, Ref, ref} from 'vue'
+import {computed, Ref, ref} from 'vue'
 import {ElButton} from "element-plus";
 import {useSessionStore} from "@/store";
 const sessionStore = useSessionStore()
@@ -33,25 +33,13 @@ const emit = defineEmits<{
 import { toRefs, watch } from 'vue'
 const { isLogin } = toRefs(props)
 
-let timerId: ReturnType<typeof setTimeout> | null = null;
-const sweep = inject<((toRegister: boolean, swap: () => void) => Promise<void>) | null>('loginSweep', null)
+let timerId = null;
 function setIsLogin(): void {
   if (isSwitching.value) return
   if (timerId) clearTimeout(timerId)
 
   cf_token.value = '';
   isSwitching.value = true;
-
-  // 窄屏：圆形涟漪扫过（Jian 12-20，LoginPage.vue 提供）。面板色的涟漪从右上角扫向左下（切回时反向），
-  // 盖满卡片的那一刻在下面一次换完内容，再由涟漪尾部露出新界面。
-  if (sweep && window.matchMedia('(max-width: 767px)').matches) {
-    sweep(props.isLogin, () => {
-      emit('update:isLogin', !props.isLogin)
-      sessionStore.isLogin = !sessionStore.isLogin
-    }).finally(() => { isSwitching.value = false })
-    return
-  }
-
   emit('update:isLogin', !props.isLogin)
 
   timerId = setTimeout(() => {
@@ -77,6 +65,19 @@ const sideToButton: ComputedRef<VNode<RendererNode, RendererElement, { [p: strin
   );
 });
 
+// 窄屏（<768）：品牌面板收成卡片顶部的标题 + iOS 分段控件“登录 | 注册”（参考 Apple 账户登录页与 HIG 分段控件），
+// 点哪段立即切到哪张表单：不再有面板滑动或涟漪，只有滑块滑过去、表单里不同的部分交叉淡入淡出（Container.vue）。
+function selectMode(login: boolean, e?: KeyboardEvent): void {
+  // 方向键切换时焦点跟着选中段走（单选组的键盘约定）
+  if (e) ((e.currentTarget as HTMLElement).parentElement?.querySelectorAll('button')[login ? 0 : 1] as HTMLElement | undefined)?.focus()
+  if (login === props.isLogin) return
+  cf_token.value = ''
+  emit('update:isLogin', login)
+  sessionStore.isLogin = login
+}
+const loginSegment: ComputedRef<string> = computed(() => t('container.login.LOGIN_BUTTON'))
+const registerSegment: ComputedRef<string> = computed(() => t('container.registration.REGISTER_BUTTON'))
+
 function sideCircleClass(position: 'top' | 'bottom'): string {
   if (position === 'top') {
     return isLogin.value ? 'jus-apollo-side-circle--top-right' : 'jus-apollo-side-circle--top-left'
@@ -100,6 +101,15 @@ function sideToButtonClass() {
     </div>
     <div class="jus-apollo-side-content">
       <div class="jus-apollo-side-title">{{ title }}</div>
+      <div class="jus-apollo-side-segments" role="radiogroup" :aria-label="title">
+        <span class="jus-apollo-side-segments-thumb" aria-hidden="true" :style="{ transform: `translateX(${isLogin ? 0 : 100}%)` }"/>
+        <button type="button" role="radio" :aria-checked="isLogin" :tabindex="isLogin ? 0 : -1"
+                :class="['jus-apollo-side-segment', {active: isLogin}]" @click="selectMode(true)"
+                @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ loginSegment }}</button>
+        <button type="button" role="radio" :aria-checked="!isLogin" :tabindex="isLogin ? -1 : 0"
+                :class="['jus-apollo-side-segment', {active: !isLogin}]" @click="selectMode(false)"
+                @keydown.right.prevent="selectMode(false, $event)" @keydown.left.prevent="selectMode(true, $event)">{{ registerSegment }}</button>
+      </div>
       <div class="jus-apollo-side-text">
         {{ sideTextLine1 }}
         <br/>

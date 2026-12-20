@@ -94,7 +94,14 @@ defineProps<{
 }
 
 @media (max-width: 767px) {
-  .third-party-button { width: 100%; height: 2.75rem; justify-content: center; }
+  /* 次要选项：不再浮起（去掉阴影），1px 细边、12px 圆角，比主按钮轻一档 */
+  .third-party-button {
+    width: 100%; height: 2.75rem; justify-content: center;
+    border-radius: .75rem;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--jus-color-global-shadow-bottom-right) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 12%, transparent);
+  }
   /* 固定的左缩进在窄屏上会把文字挤成两行：改为图标+文字整体居中、不换行 */
   .third-party-button-content { margin-left: 0; gap: .5rem; }
   .third-party-button-content-icon { width: 1.5rem; height: 1.5rem; }

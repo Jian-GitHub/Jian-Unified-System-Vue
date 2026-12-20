@@ -3,7 +3,7 @@ import Side from "@/components/login/side/Side.vue";
 import Container from "@/components/login/container/Container.vue";
 import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
-import {onBeforeUnmount, onMounted, provide, ref, watch} from "vue";
+import {onMounted, ref} from "vue";
 import {useLocalStore, useSessionStore} from "@/store";
 import {providerCallbackUrl, ThirdPartyHandoff} from "@/api/AccountActions";
 import {useI18n} from "vue-i18n";
@@ -14,91 +14,6 @@ const {t} = useI18n()
 const sessionStore = useSessionStore();
 
 const isLogin = ref(sessionStore.isLogin)
-
-// 窄屏（<768）把宽屏的左右滑动竖过来：登录时品牌面板在上、表单在下；切到注册时面板滑到下方、表单滑上来。
-// 两块各自平移对方的高度，所以要把两者的实时高度交给 CSS（--side-h / --container-h），卡片总高度也随之过渡。
-const card = ref<HTMLElement>()
-const side = ref<{ $el: HTMLElement }>()
-const container = ref<{ $el: HTMLElement }>()
-let sizes: ResizeObserver | null = null
-onMounted(() => {
-  const sideEl = side.value?.$el, containerEl = container.value?.$el
-  if (!card.value || !sideEl || !containerEl) return
-  sizes = new ResizeObserver(() => {
-    card.value?.style.setProperty('--side-h', `${sideEl.offsetHeight}px`)
-    card.value?.style.setProperty('--container-h', `${containerEl.offsetHeight}px`)
-  })
-  sizes.observe(sideEl)
-  sizes.observe(containerEl)
-})
-onBeforeUnmount(() => sizes?.disconnect())
-// 切换时窄屏页面回到顶部，新表单从标题开始看；切换期间（与动画同长）表单与面板文字先淡出、互换后再淡入，
-// 不让人看到内容在半路上突然换掉
-const narrow = window.matchMedia('(max-width: 767px)')
-const switching = ref(false)
-let switchTimer = 0
-watch(isLogin, () => {
-  // 圆形涟漪扫过时内容在涟漪盖满时瞬间互换，不做竖向滑动的淡入淡出
-  if (!narrow.matches || sweeping.value) return
-  switching.value = true
-  clearTimeout(switchTimer)
-  switchTimer = window.setTimeout(() => { switching.value = false }, 1100)
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  card.value?.closest('.jus-apollo-page')?.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'})
-})
-
-// 窄屏切换登录/注册：圆形涟漪扫过（Jian 12-20）。一层面板色的“涟漪”覆盖在卡片上：
-// 前沿以卡片右上角为圆心从 0 扩到对角线长，盖满卡片；此刻在下面一次换完内容（不做滑动）；
-// 停一瞬后，尾沿以同一圆心扩开，把涟漪推向左下角离开，露出新界面。切回登录时圆心在左下角，方向相反。
-// 前沿有一道细亮边，读起来像水波。用 rAF 逐帧写 mask，不依赖 @property，Safari/Chrome 一致。
-const sweeping = ref(false)
-const ripple = ref<HTMLElement>()
-const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-function frame(el: HTMLElement, at: string, rin: number, rout: number) {
-  const f = 1.5 // 柔边
-  el.style.setProperty('--ripple-at', at)
-  el.style.setProperty('--rin', `${rin}px`)
-  el.style.setProperty('--rout', `${rout}px`)
-  const mask = rin <= 0
-      ? `radial-gradient(circle at ${at}, #000 ${Math.max(rout - f, 0)}px, transparent ${rout}px)`
-      : `radial-gradient(circle at ${at}, transparent ${rin}px, #000 ${rin + f}px, #000 ${Math.max(rout - f, rin + f)}px, transparent ${rout}px)`
-  el.style.maskImage = mask
-  el.style.setProperty('-webkit-mask-image', mask)
-}
-function tween(ms: number, step: (k: number) => void): Promise<void> {
-  return new Promise(resolve => {
-    const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / ms, 1)
-      step(ease(t))
-      if (t < 1) requestAnimationFrame(tick); else resolve()
-    }
-    requestAnimationFrame(tick)
-  })
-}
-async function loginSweep(toRegister: boolean, swap: () => void): Promise<void> {
-  const el = ripple.value, box = card.value
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!el || !box || reduce) { swap(); return }
-  sweeping.value = true
-  const at = toRegister ? '100% 0' : '0 100%'
-  const r = Math.hypot(box.offsetWidth, box.offsetHeight) + 4
-  try {
-    el.hidden = false
-    await tween(450, k => frame(el, at, 0, k * r))
-    swap()
-    box.closest('.jus-apollo-page')?.scrollTo({top: 0})
-    await new Promise(res => setTimeout(res, 60))
-    // 换完后卡片高度可能变了，尾沿要扫过新的对角线
-    const r2 = Math.hypot(box.offsetWidth, box.offsetHeight) + 4
-    await tween(450, k => frame(el, at, k * r2, r2))
-  } finally {
-    el.hidden = true
-    sweeping.value = false
-  }
-}
-provide('loginSweep', loginSweep)
-
 const isWaitingForServer = ref(false)
 const route = useRoute()
 const router = useRouter()
@@ -137,13 +52,9 @@ onMounted(async () => {
 <template>
   <div class="jus-apollo-login-page">
     <div class="jus-apollo-login-panel">
-      <div ref="card" :class="['jus-apollo-login', {switching, sweeping}]" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
-        <Side ref="side" v-model:is-login="isLogin" :class="['jus-apollo-login-side',{ 'move-right': !isLogin }]"/>
-        <Container ref="container" v-model:is-waiting-for-server="isWaitingForServer" :class="['jus-apollo-login-container', { 'move-left': !isLogin }]"/>
-        <!-- 窄屏切换时的圆形涟漪（见 loginSweep） -->
-        <div ref="ripple" class="jus-apollo-login-ripple" hidden aria-hidden="true">
-          <span>Jian Unified System</span>
-        </div>
+      <div class="jus-apollo-login" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
+        <Side v-model:is-login="isLogin" :class="['jus-apollo-login-side',{ 'move-right': !isLogin }]"/>
+        <Container v-model:is-waiting-for-server="isWaitingForServer" :class="['jus-apollo-login-container', { 'move-left': !isLogin }]"/>
       </div>
     </div>
 
@@ -245,9 +156,14 @@ onMounted(async () => {
   transform: translateX(-25rem); /* UserContainer 向左移动 LeftSide 宽度 */
 }
 
-/* 手机：单栏。宽屏的“面板左右互换”在这里竖过来（Jian 12-20：喜欢宽屏的滑动切换）：
-   登录时品牌面板在上（“前往注册”一眼可见）、表单在下；切到注册时面板滑到下方、表单滑上来，
-   面板滑过表单的途中文字互换，与宽屏同一个节奏。卡片高度随表单高度平滑变化。 */
+/* 手机：单栏一张卡片。顶部品牌标题 + “登录 | 注册”分段控件（Apple 账户登录页 / HIG 分段控件），
+   切换只动滑块与表单里不同的部分，不做面板平移（Jian 12-20：涟漪与竖向扫过都不好看） */
+@media (max-width: 359px) {
+  /* 320 宽：页边与卡片内边距都收一点，内容区不至于只剩 240px */
+  .jus-apollo-login-page { padding-inline: 1rem !important; padding-top: calc(3.25rem + env(safe-area-inset-top)) !important; }
+  .jus-apollo-login :deep(.jus-apollo-container) { padding-inline: 1rem; }
+  .jus-apollo-login :deep(.jus-apollo-side) { padding-inline: 1rem; }
+}
 @media (max-width: 767px) {
   .jus-apollo-login-page {
     min-width: 0;
@@ -259,56 +175,19 @@ onMounted(async () => {
   .jus-apollo-login-panel { width: 100%; }
   .jus-apollo-login {
     width: 100%;
-    height: calc(var(--side-h, auto) + var(--container-h, 0px));
+    height: auto;
+    border-radius: 1.25rem;
     flex-direction: column;
-    justify-content: flex-start;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-    transition: height .5s cubic-bezier(.65, 0, .35, 1);
   }
-  .jus-apollo-login > * {
-    flex-shrink: 0;
-    transition: transform 1.1s cubic-bezier(.65, 0, .35, 1);
+  .jus-apollo-login > *,
+  .jus-apollo-login > .move-left,
+  .jus-apollo-login > .move-right {
+    transform: none;
+    transition: none;
   }
-  .jus-apollo-login > .move-right { transform: translateY(var(--container-h, 0px)); }
-  .jus-apollo-login > .move-left { transform: translateY(calc(-1 * var(--side-h, 0px))); }
-}
-@media (max-width: 767px) {
-  /* 内容在 400ms 互换（Side.vue），此刻两边的文字都是透明的 */
-  .jus-apollo-login.switching > .jus-apollo-login-container,
-  .jus-apollo-login.switching > .jus-apollo-login-side :deep(.jus-apollo-side-content) {
-    animation: jus-login-swap 1.1s linear;
-  }
-}
-/* 圆形涟漪：面板色 + 前沿一道细亮边；扫动期间卡片内的布局变化瞬间完成（藏在涟漪下面），点击被涟漪挡住 */
-.jus-apollo-login-ripple {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at var(--ripple-at, 100% 0), transparent calc(var(--rout, 0px) - 3px), rgb(255 255 255 / 45%) calc(var(--rout, 0px) - 1px), transparent var(--rout, 0px)),
-    radial-gradient(circle at var(--ripple-at, 100% 0), transparent calc(var(--rin, 0px) + 1px), rgb(255 255 255 / 25%) calc(var(--rin, 0px) + 2.5px), transparent calc(var(--rin, 0px) + 5px)),
-    linear-gradient(160deg, var(--jus-color-icarus-primary-200), var(--jus-color-icarus-primary-300));
-  pointer-events: auto;
-}
-.jus-apollo-login-ripple[hidden] { display: none; }
-.jus-apollo-login-ripple span {
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  color: var(--jus-color-global-neutrals-text-primary);
-}
-.jus-apollo-login.sweeping,
-.jus-apollo-login.sweeping > * { transition: none !important; }
-@keyframes jus-login-swap {
-  0% { opacity: 1; }
-  28%, 46% { opacity: 0; }
-  100% { opacity: 1; }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .jus-apollo-login.switching > * { animation: none !important; }
-  .jus-apollo-login,
-  .jus-apollo-login > * { transition: none; }
+  /* 品牌标题与“登录 | 注册”分段控件在上，表单在下（Side.vue / Container.vue） */
+  .jus-apollo-login-side { order: 0; }
+  .jus-apollo-login-container { order: 1; }
 }
 </style>

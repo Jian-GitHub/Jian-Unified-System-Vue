@@ -206,21 +206,9 @@ const registerData = ref({
   password: '',
   confirmPassword: ''
 })
-// 配置每个字段的类型和 placeholder
-const registerFields = {
-  email: {type: 'email', placeholder: 'Email', autocomplete: 'username'},
-  password: {type: 'password', placeholder: 'Password', autocomplete: 'new-password'},
-  confirmPassword: {type: 'password', placeholder: 'ConfirmPassword', autocomplete: 'new-password'}
-}
 
-const loginData = ref({
-  email: '',
-  password: '',
-})
-const loginFields = {
-  email: {type: 'email', placeholder: 'Email', autocomplete: 'username'},
-  password: {type: 'password', placeholder: 'Password', autocomplete: 'current-password'},
-}
+// 登录与注册共用一份输入（同一张表单，切换时邮箱和密码不丢）
+const loginData = registerData
 
 // 表单验证
 const isFormValid = computed(() => {
@@ -352,55 +340,51 @@ const emit = defineEmits<{
 <template>
   <div class="jus-apollo-container">
     <AccountEditorDialog v-if="recoveryVisible" v-model="recoveryVisible" :action-id="207" />
-    <!-- Register -->
-    <form class="jus-apollo-container-top-section" v-show="!sessionStore.isLogin" novalidate
-          @submit.prevent="handleRegister"
-          @focusin="startTurnstile(false)" @pointerdown="startTurnstile(false)">
+    <!-- 登录与注册是同一张表单（独立评审：两者八成相同，共有的邮箱、密码、人机验证、主按钮原地不动）。
+         只有不同的行在变：注册时“确认密码”展开、“忘记密码”收起，按钮文字随之更换；行高用 grid 0fr↔1fr 过渡。 -->
+    <form class="jus-apollo-container-top-section" novalidate
+          @submit.prevent="sessionStore.isLogin ? handleLogin() : handleRegister()"
+          @focusin="startTurnstile(sessionStore.isLogin)" @pointerdown="startTurnstile(sessionStore.isLogin)">
       <!-- 标题 -->
       <h1 :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</h1>
       <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
       <CustomInputLong
-          v-for="(field, key) in registerFields"
-          :key="key"
           class="jus-apollo-container-input"
-          v-model="registerData[key]"
-          :placeholder="t(`container.FIELDS.${key}`)"
-          :type="field.type"
-          :name="key"
-          :autocomplete="field.autocomplete"
+          v-model="registerData.email"
+          :placeholder="t('container.FIELDS.email')"
+          type="email" name="email" autocomplete="username"
       />
-      <CloudflareTurnstile :show="showRegisterTurnstile" action="register"/>
-      <p v-if="authFeedback" class="auth-feedback" role="status">{{ t(`account_ui.${authFeedback}`) }}</p>
-      <div class="jus-apollo-container-action-section register">
-        <component :is="containerActionButton" :class="['container-action-button', sideToButtonClass(2)]"/>
+      <CustomInputLong
+          class="jus-apollo-container-input"
+          v-model="registerData.password"
+          :placeholder="t('container.FIELDS.password')"
+          type="password" name="password"
+          :autocomplete="sessionStore.isLogin ? 'current-password' : 'new-password'"
+      />
+      <div :class="['jus-apollo-container-row', {open: !sessionStore.isLogin}]" :inert="sessionStore.isLogin">
+        <div class="jus-apollo-container-row-inner">
+          <CustomInputLong
+              class="jus-apollo-container-input"
+              v-model="registerData.confirmPassword"
+              :placeholder="t('container.FIELDS.confirmPassword')"
+              type="password" name="confirmPassword" autocomplete="new-password"
+          />
+        </div>
       </div>
-    </form>
-
-    <!-- Login   -->
-    <form class="jus-apollo-container-top-section" v-show="sessionStore.isLogin" novalidate
-          @submit.prevent="handleLogin"
-          @focusin="startTurnstile(true)" @pointerdown="startTurnstile(true)">
-      <!-- 标题 -->
-      <h1 :class="['jus-apollo-container-title', sideToButtonClass(0)]">{{ containerTitle }}</h1>
-      <div :class="['jus-apollo-container-text', sideToButtonClass(1)]">{{ containerText }}</div>
-      <CustomInputLong
-          v-for="(field, key) in loginFields"
-          :key="key"
-          class="jus-apollo-container-input"
-          v-model="loginData[key]"
-          :placeholder="t(`container.FIELDS.${key}`)"
-          :type="field.type"
-          :name="key"
-          :autocomplete="field.autocomplete"
-      />
-      <CloudflareTurnstile :show="showLoginTurnstile" action="login"/>
+      <div :class="['jus-apollo-container-row', 'recovery-row', {open: sessionStore.isLogin}]" :inert="!sessionStore.isLogin">
+        <div class="jus-apollo-container-row-inner">
+          <button type="button" class="jus-apollo-container-action-section-text recovery-link" @click="recoveryVisible = true">{{ forgetPassword }}</button>
+        </div>
+      </div>
+      <!-- 人机验证的 action 必须与接口一致（login / register），切换时换一个新的小组件 -->
+      <CloudflareTurnstile :key="sessionStore.isLogin ? 'login' : 'register'"
+                           :show="sessionStore.isLogin ? showLoginTurnstile : showRegisterTurnstile"
+                           :action="sessionStore.isLogin ? 'login' : 'register'"/>
       <p v-if="authFeedback" class="auth-feedback" role="status">{{ t(`account_ui.${authFeedback}`) }}</p>
       <div class="jus-apollo-container-action-section">
-        <button type="button" class="jus-apollo-container-action-section-text recovery-link" @click="recoveryVisible = true">{{ forgetPassword }}</button>
         <component :is="containerActionButton" :class="['container-action-button', sideToButtonClass(2)]"/>
       </div>
     </form>
-
 
     <!-- 底部第三方登录区域 -->
     <div class="jus-apollo-container-bottom-section">
@@ -456,15 +440,49 @@ const emit = defineEmits<{
   /*
     background: linear-gradient(148deg, var(--jus-color-icarus-primary-200, #F9E8E7) 31.82%, var(--jus-color-icarus-primary-300, #F4BEBD) 106.82%);
    */
-  transition: all 5s ease-in-out 0s;
   /*
   background: linear-gradient(91deg, rgba(255, 255, 255, 0.30) 0%, rgba(191, 184, 184, 0.09) 100%);
   */
 }
 
+/* 只在登录或注册出现的行：高度从 0fr 过渡到 1fr，内容稍后淡入并下落 6px；收起时先淡出再收高（独立评审的时序） */
+.jus-apollo-container-row {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: stretch;
+  margin-top: calc(-1 * var(--form-gap, 1.125rem)); /* 收起时抵掉父级 gap，不留空隙 */
+  transition: grid-template-rows .24s cubic-bezier(.2, .8, .2, 1) .08s, margin-top .24s cubic-bezier(.2, .8, .2, 1) .08s;
+}
+.jus-apollo-container-row.open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  transition: grid-template-rows .28s cubic-bezier(.2, .8, .2, 1), margin-top .28s cubic-bezier(.2, .8, .2, 1);
+}
+.jus-apollo-container-row-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  /* 输入框的聚焦光圈在行内不被裁掉 */
+  padding: 3px;
+  margin: -3px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.jus-apollo-container-row.open > .jus-apollo-container-row-inner {
+  opacity: 1;
+  transform: none;
+  transition: opacity .2s ease .08s, transform .2s cubic-bezier(.2, .8, .2, 1) .08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jus-apollo-container-row, .jus-apollo-container-row-inner { transition: none !important; }
+}
+
 .jus-apollo-container-top-section {
   display: flex;
-  height: 22.5rem;
+  /* 注册比登录多一行确认密码：至少原设计的高度，放不下时自然长高，不压到下面的“或” */
+  min-height: 22.5rem;
   flex-direction: column;
   align-items: center;
   gap: 1.125rem;
@@ -515,10 +533,6 @@ const emit = defineEmits<{
   text-underline-position: from-font;
 
   cursor: pointer;
-}
-
-.jus-apollo-container-action-section.register {
-  margin-top: -0.5rem;
 }
 
 .jus-apollo-container-action-section {
@@ -591,13 +605,14 @@ const emit = defineEmits<{
   .jus-apollo-container {
     width: 100%;
     height: auto;
-    padding: 1.75rem 1.25rem 1.5rem;
-    gap: 1.25rem;
+    padding: 1.5rem 1.25rem;
+    gap: 1.5rem;
   }
-  .jus-apollo-container-title { font-size: 1.625rem; line-height: 2rem; }
-  .jus-apollo-container-title-spacing { letter-spacing: .25rem; }
-  .jus-apollo-container-text { text-align: center; }
-  .jus-apollo-container-top-section { height: auto; width: 100%; }
+  /* 分段控件已经说明是“登录”还是“注册”，表单标题只留给读屏；副标题与分段控件重复，去掉（HIG / 独立评审） */
+  .jus-apollo-container-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .jus-apollo-container-text { display: none; }
+  /* 组内 12px、组间 24px */
+  .jus-apollo-container-top-section { --form-gap: .75rem; gap: var(--form-gap); height: auto; min-height: 0; width: 100%; }
   .jus-apollo-container-input,
   .cloudflare-turnstile-container,
   .auth-feedback { width: 100%; max-width: 21.875rem; }
@@ -605,8 +620,47 @@ const emit = defineEmits<{
   .jus-apollo-container-input :deep(.el-input__wrapper) { width: 100%; height: 2.75rem; box-sizing: border-box; }
   /* iOS 在输入框字号 <16px 时会在聚焦时自动放大页面 */
   .jus-apollo-container-input :deep(.el-input__inner) { font-size: 16px; }
+  /* 输入框去掉浮雕内阴影（左侧那道蓝影），12px 圆角 + 1px 细边，聚焦时品牌蓝边 + 柔和光圈 */
+  .jus-apollo-container-input :deep(.el-input__wrapper),
+  .jus-apollo-container-input :deep(.el-input__wrapper:hover) {
+    border-radius: .75rem;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 12%, transparent);
+  }
+  .jus-apollo-container-input :deep(.el-input__wrapper.is-focus) {
+    box-shadow: inset 0 0 0 1px var(--jus-color-global-icon-blue), 0 0 0 3px color-mix(in srgb, var(--jus-color-global-icon-blue) 25%, transparent);
+  }
+  /* 忘记密码：贴在密码框下方右侧，无下划线的蓝色链接 */
+  .recovery-row .jus-apollo-container-row-inner { justify-content: flex-end; width: 100%; max-width: 21.875rem; margin-inline: auto; box-sizing: border-box; }
+  .recovery-row { justify-items: center; }
+  .recovery-row.open { margin-top: -0.375rem; margin-bottom: -0.25rem; }
+  .recovery-link { min-height: 2rem; padding-inline: .25rem; color: var(--jus-color-global-text-blue); font-size: .875rem; text-decoration: none; }
+  /* 主按钮：通栏、品牌蓝、白字，是卡片里最重的元素 */
+  .jus-apollo-container-action-section { width: 100%; }
+  .jus-apollo-container-action-section :deep(.container-action-button) {
+    width: 100%;
+    max-width: 21.875rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: .75rem;
+    background-color: var(--jus-color-global-icon-blue) !important;
+    color: #fff !important;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0 !important;
+    box-shadow: none;
+  }
+  /* 未填好时：iOS 式灰底灰字，而不是半透明的蓝（在粉色卡片上会发紫） */
+  .jus-apollo-container-action-section :deep(.container-action-button.is-disabled) {
+    background-color: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 10%, transparent) !important;
+    color: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 38%, transparent) !important;
+  }
   .jus-apollo-container-bottom-section { height: auto; width: 100%; }
   .jus-apollo-container-bottom-section-divider { width: 100%; }
-  .jus-apollo-container-bottom-section-third-party-buttons { width: 100%; max-width: 21rem; height: auto; }
+  .jus-apollo-container-bottom-section-third-party-buttons { width: 100%; max-width: 21.875rem; height: auto; gap: .75rem; }
+}
+/* 宽屏保持原设计的顺序：忘记密码在人机验证之后、按钮之前 */
+@media (min-width: 768px) {
+  .recovery-row { order: 1; }
+  .jus-apollo-container-action-section { order: 2; }
 }
 </style>
