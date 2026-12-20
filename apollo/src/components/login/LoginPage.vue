@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Side from "@/components/login/side/Side.vue";
 import Container from "@/components/login/container/Container.vue";
+import WiredGlass, {WIRED_GLASS} from "@/components/WiredGlass.vue";
 import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
 import {onBeforeUnmount, onMounted, provide, ref, watch} from "vue";
@@ -137,7 +138,9 @@ onMounted(async () => {
 <template>
   <div class="jus-apollo-login-page">
     <div class="jus-apollo-login-panel">
-      <div ref="card" :class="['jus-apollo-login', {switching, sweeping}]" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
+      <div ref="card" :class="['jus-apollo-login', {switching, sweeping, wired: WIRED_GLASS}]" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
+        <!-- 夹丝压花磨砂玻璃（WiredGlass.vue；WIRED_GLASS=false 即回到之前的实色面板） -->
+        <WiredGlass v-if="WIRED_GLASS"/>
         <Side ref="side" v-model:is-login="isLogin" :class="['jus-apollo-login-side',{ 'move-right': !isLogin }]"/>
         <Container ref="container" v-model:is-waiting-for-server="isWaitingForServer" :class="['jus-apollo-login-container', { 'move-left': !isLogin }]"/>
         <!-- 窄屏切换时的圆形涟漪（见 loginSweep） -->
@@ -216,6 +219,30 @@ onMounted(async () => {
 
 .jus-apollo-login-side {
   z-index: 1;
+}
+
+/* 夹丝玻璃面板（Jian 12-20：登录面板是玻璃，后面的流动光带背景不变）。
+   磨砂与液态玻璃边画在背景画布里（HdrBackdrop），卡片只有淡淡的主题粉染色与描边，压花/丝网/光照由 WiredGlass 叠加；品牌面板是更浓一点的同色玻璃，
+   宽屏滑过表单时把下面的字磨糊，而不是盖死。输入框保留实色底，字始终清楚。 */
+.jus-apollo-login.wired {
+  background: linear-gradient(122deg,
+      color-mix(in srgb, var(--jus-color-icarus-primary-200) 34%, transparent) 13%,
+      color-mix(in srgb, var(--jus-color-icarus-primary-300) 24%, transparent) 156%);
+  box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      inset 0 0 0 1px rgb(255 255 255 / 28%),
+      0 18px 48px rgb(30 30 40 / 12%);
+}
+[data-theme="dark"] .jus-apollo-login.wired {
+  box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 12%),
+      inset 0 0 0 1px rgb(255 255 255 / 8%),
+      0 18px 48px rgb(0 0 0 / 40%);
+}
+.jus-apollo-login.wired > .jus-apollo-login-side {
+  background: color-mix(in srgb, var(--jus-color-icarus-primary-200) 62%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
 }
 
 .jus-apollo-login-container {

@@ -39,6 +39,12 @@ const FRAGMENT = `
   uniform vec3 hue[6];      // 光带的六种色相，取自主题色（--jus-backdrop-hue-1..6）
   uniform float strength;   // 光带亮度（--jus-backdrop-strength），keeper 原值 浅 .30 / 深 .52
   uniform float quiet;      // 文字带的下边界（uv.y，从下往上量）；其上方是页头、问候、标题和说明这些不在卡片上的文字
+  uniform float glass;      // 1 = 画登录面板玻璃（页面上有 .jus-apollo-login.wired）
+  uniform vec2 res;         // 视口 CSS 像素
+  uniform vec4 panel;       // 面板矩形（left, top, width, height，CSS 像素）
+  uniform float radius;     // 面板圆角
+  uniform float bevel;      // 玻璃边宽度
+  uniform vec2 light;       // 光源（鼠标/触摸处，CSS 像素）
 
   float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -67,8 +73,9 @@ const FRAGMENT = `
     return exp(-dot(d, d) * 10.0);
   }
 
-  void main() {
-    vec2 p = uv - 0.5;
+  // 背景光带在 q（画布 uv）处的颜色，预乘 alpha
+  vec4 field(vec2 q) {
+    vec2 p = q - 0.5;
     p.x *= aspect;
     p += pointer * 0.06;
     float t = time * 0.18;
@@ -80,7 +87,7 @@ const FRAGMENT = `
       + exp(-abs(ribbonB) * 7.0) * 0.65
       + exp(-abs(ribbonC) * 8.8) * 0.42;
 
-    vec2 cp = uv + vec2((n - 0.5) * 0.18, sin(t + p.x) * 0.06);
+    vec2 cp = q + vec2((n - 0.5) * 0.18, sin(t + p.x) * 0.06);
     float blue = pool(cp, vec2(0.12, 0.50));
     float cyan = pool(cp, vec2(0.32, 0.65));
     float green = pool(cp, vec2(0.50, 0.95));
@@ -89,12 +96,67 @@ const FRAGMENT = `
     float rose = pool(cp, vec2(0.60, 0.10));
     vec3 color = (blue * hue[0] + cyan * hue[1] + green * hue[2] + yellow * hue[3] + coral * hue[4] + rose * hue[5])
       / (blue + cyan + green + yellow + coral + rose);
-    float edge = 1.0 - smoothstep(0.28, 0.85, length((uv - 0.5) * vec2(0.9, 1.1)));
+    float edge = 1.0 - smoothstep(0.28, 0.85, length((q - 0.5) * vec2(0.9, 1.1)));
     // 文字带（Jian：字被光吞掉了，但上面不能没有颜色）：只把文字后面的光带亮度降到四分之三，色相与底色不动；
     // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
-    float band = smoothstep(quiet - 0.3, quiet, uv.y);
+    float band = smoothstep(quiet - 0.3, quiet, q.y);
     float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band)), 0.78);
-    gl_FragColor = vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
+    return vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
+  }
+
+  // 圆角矩形的有向距离（内部为负）
+  float sdBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
+
+  void main() {
+    vec4 c = field(uv);
+    // 登录面板的玻璃（Jian 12-20，夹丝磨砂 + 液态玻璃边）：面板矩形内，中间是磨砂（对光带多点采样取平均），
+    // 四周 bevel 宽的一圈是透明的厚玻璃边——背景沿法线方向被折射、放大，带一点色散；
+    // 边缘有菲涅尔亮边，朝向光源（鼠标/触摸处）的那一段亮起一道高光弧。压花、丝网、柔光由 DOM 层（WiredGlass）叠加。
+    if (glass > 0.5) {
+      vec2 px = vec2(uv.x, 1.0 - uv.y) * res;             // CSS 像素，左上为原点
+      vec2 hb = panel.zw * 0.5;
+      vec2 rel = px - (panel.xy + hb);
+      float d = sdBox(rel, hb, radius);
+      if (d < 0.0) {
+        vec2 e = vec2(0.75, 0.0);
+        vec2 g = normalize(vec2(sdBox(rel + e.xy, hb, radius) - sdBox(rel - e.xy, hb, radius),
+                                sdBox(rel + e.yx, hb, radius) - sdBox(rel - e.yx, hb, radius)) + 1e-6);
+        float tIn = clamp(-d / bevel, 0.0, 1.0);          // 0 在最外沿，1 进入平面
+        float rim = 1.0 - tIn;
+        rim = rim * rim;
+        vec2 toUv = vec2(1.0 / res.x, -1.0 / res.y);       // CSS 像素位移 → uv 位移（y 翻转）
+        // 磨砂：中心 + 两圈共 8 个点；只在需要的区域取样（省电）
+        vec4 frost = c;
+        if (tIn > 0.0) {
+          frost = c * 0.2;
+          for (int i = 0; i < 8; i++) {
+            float a = float(i) * 0.7854 + 0.39;
+            float rr = (i < 4 ? 9.0 : 18.0);
+            frost += field(uv + vec2(cos(a), sin(a)) * rr * toUv) * 0.1;
+          }
+        }
+        // 玻璃边：往内取样（放大），R/G/B 偏移略有不同（色散）
+        vec4 lens = frost;
+        if (tIn < 1.0) {
+          vec2 off = -g * 22.0 * rim * toUv;
+          vec4 mid = field(uv + off);
+          lens = vec4(field(uv + off * 1.12).r, mid.g, field(uv + off * 0.88).b, mid.a);
+        }
+        vec4 glassC = mix(lens, frost, smoothstep(0.0, 1.0, tIn));
+        // 菲涅尔亮边 + 朝光源的高光弧
+        vec2 toLight = light - px;
+        float near = exp(-length(toLight) / 240.0);        // 离光源越近越亮
+        float facing = 0.35 + 0.65 * max(dot(g, normalize(toLight + 1e-6)), 0.0);
+        float spec = rim * near * facing;
+        float shine = rim * mix(0.3, 0.16, dark) + spec * mix(0.9, 0.5, dark);
+        glassC += vec4(vec3(shine), shine);
+        c = vec4(min(glassC.rgb, vec3(1.0)), min(glassC.a, 1.0));
+      }
+    }
+    gl_FragColor = c;
   }
 `
 
@@ -140,7 +202,27 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     hue: gl.getUniformLocation(program, 'hue'),
     strength: gl.getUniformLocation(program, 'strength'),
     quiet: gl.getUniformLocation(program, 'quiet'),
+    glass: gl.getUniformLocation(program, 'glass'),
+    res: gl.getUniformLocation(program, 'res'),
+    panel: gl.getUniformLocation(program, 'panel'),
+    radius: gl.getUniformLocation(program, 'radius'),
+    bevel: gl.getUniformLocation(program, 'bevel'),
+    light: gl.getUniformLocation(program, 'light'),
   }
+  // 登录面板玻璃：每帧读面板位置（滚动、缩放、切换都跟得上）；光源 = 最近一次鼠标/触摸位置，没有时在面板左上方
+  let lightAt: [number, number] | null = null
+  const glassPanel = () => {
+    const el = document.querySelector<HTMLElement>('.jus-apollo-login.wired')
+    if (!el) { gl.uniform1f(u.glass, 0); return }
+    const r = el.getBoundingClientRect()
+    gl.uniform1f(u.glass, 1)
+    gl.uniform4f(u.panel, r.left, r.top, r.width, r.height)
+    gl.uniform1f(u.radius, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 12)
+    gl.uniform1f(u.bevel, window.innerWidth < 390 ? 12 : 18)
+    const [lx, ly] = lightAt ?? [r.left + r.width * 0.3, r.top + r.height * 0.15]
+    gl.uniform2f(u.light, lx, ly)
+  }
+  document.documentElement.dataset.glassCanvas = '1'  // WiredGlass 见此不再自己磨砂
   // 颜色来自主题变量：换主题（data-theme）时重新读取
   const palette = new Float32Array(18)
   let strength = 0.3
@@ -173,6 +255,8 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     gl.uniform3fv(u.hue, palette)
     gl.uniform1f(u.strength, strength)
     gl.uniform1f(u.quiet, quietEdge())
+    gl.uniform2f(u.res, el.clientWidth, el.clientHeight)
+    glassPanel()
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
   const tick = (now: number) => {
@@ -194,6 +278,7 @@ function start(el: HTMLCanvasElement): (() => void) | null {
   }
   const onPointer = (e: PointerEvent) => {
     if (reduced.matches) return
+    if (e.pointerType === 'mouse' || e.buttons || e.type === 'pointerdown') lightAt = [e.clientX, e.clientY]
     target[0] = e.clientX / window.innerWidth * 2 - 1
     target[1] = 1 - e.clientY / window.innerHeight * 2
   }
@@ -204,6 +289,7 @@ function start(el: HTMLCanvasElement): (() => void) | null {
   document.addEventListener('visibilitychange', sync)
   reduced.addEventListener('change', sync)
   window.addEventListener('pointermove', onPointer, {passive: true})
+  window.addEventListener('pointerdown', onPointer, {passive: true})
   // 静止模式下没有动画循环：页面滚动时文字带跟着移动，要重画一帧
   const onScroll = () => { if (reduced.matches) render() }
   document.addEventListener('scroll', onScroll, {capture: true, passive: true})
@@ -215,6 +301,8 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     document.removeEventListener('visibilitychange', sync)
     reduced.removeEventListener('change', sync)
     window.removeEventListener('pointermove', onPointer)
+    window.removeEventListener('pointerdown', onPointer)
+    delete document.documentElement.dataset.glassCanvas
     document.removeEventListener('scroll', onScroll, {capture: true})
     gl.deleteBuffer(buffer)
     gl.deleteProgram(program)
