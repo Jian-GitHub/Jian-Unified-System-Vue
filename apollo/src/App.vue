@@ -68,13 +68,7 @@ const themeListener = (e: MediaQueryListEvent) => {
   setTheme(e.matches ? 'dark' : 'light');
 }
 
-// 标签页隐藏时暂停背景动画，省电
-const backdropPaused = ref(false)
-const onVisibility = () => { backdropPaused.value = document.hidden }
-onMounted(() => document.addEventListener('visibilitychange', onVisibility))
-
 onBeforeUnmount(() => {
-  document.removeEventListener('visibilitychange', onVisibility);
   mediaQuery?.removeEventListener('change', themeListener);
   window.removeEventListener('languagechange', () => updateSystemLanguage(null));
 });
@@ -84,13 +78,6 @@ import Settings from "@/components/login/setting/Settings.vue";
 
 <template>
   <main class="jus-apollo-page">
-    <!-- 彩色背景：借鉴 CPA Usage Keeper 登录页的 CSS 背景（MIT, © 2026 Will, github.com/Willxup/cpa-usage-keeper）。
-         液体玻璃要有彩色的东西在后面才看得出折射与透光；三团光缓慢漂移，外加一层 115° 细线纹理 -->
-    <div class="jus-apollo-backdrop" :data-paused="backdropPaused" aria-hidden="true">
-      <span class="glow-cool"/>
-      <span class="glow-green"/>
-      <span class="glow-warm"/>
-    </div>
     <router-view/>
     <!-- 账户页的主题/语言在页头导航行里（UserHead），其它页面放右上角 -->
     <Settings class="jus-apollo-page-settings"/>
@@ -99,64 +86,6 @@ import Settings from "@/components/login/setting/Settings.vue";
 
 <style scoped>
 @import "assets/main.css";
-
-.jus-apollo-backdrop {
-  --bg-blue: #2563eb61; --bg-cyan: #06b6d45c; --bg-green: #10b9814a;
-  --bg-yellow: #fbbf2445; --bg-coral: #fb5a5a47; --bg-rose: #db277742;
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: .8;
-  background: linear-gradient(115deg, rgb(17 24 39 / 8%) 0 1px, transparent 1px) 0 0 / 28px 28px;
-}
-[data-theme="dark"] .jus-apollo-backdrop {
-  --bg-blue: #2563eb9e; --bg-cyan: #06b6d480; --bg-green: #10b9816b;
-  --bg-yellow: #fbbf2442; --bg-coral: #fb5a5a6b; --bg-rose: #db277775;
-  opacity: .94;
-  background-image: linear-gradient(115deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px);
-}
-.jus-apollo-backdrop > span {
-  position: absolute;
-  width: 100%;
-  height: 115%;
-  will-change: transform;
-  animation: jus-glow-drift 10s ease-in-out infinite alternate;
-}
-.jus-apollo-backdrop .glow-cool {
-  top: -20%; left: -12%;
-  background: radial-gradient(ellipse at 25% 58%, var(--bg-blue), transparent 48%),
-              radial-gradient(ellipse at 45% 45%, var(--bg-cyan), transparent 48%);
-}
-.jus-apollo-backdrop .glow-green {
-  top: -25%; left: 0;
-  background: radial-gradient(ellipse at 48% 35%, var(--bg-green), transparent 45%),
-              radial-gradient(ellipse at 70% 48%, var(--bg-yellow), transparent 40%);
-  animation-duration: 13s; animation-direction: alternate-reverse; animation-delay: -6s;
-}
-.jus-apollo-backdrop .glow-warm {
-  top: 8%; left: 16%;
-  background: radial-gradient(ellipse at 68% 40%, var(--bg-coral), transparent 45%),
-              radial-gradient(ellipse at 48% 65%, var(--bg-rose), transparent 45%);
-  animation-duration: 16s; animation-delay: -10s;
-}
-.jus-apollo-backdrop[data-paused="true"] > span { animation-play-state: paused; }
-@keyframes jus-glow-drift {
-  from { transform: translate(-5%, -5%) rotate(-8deg) scaleX(.95); }
-  to { transform: translate(9%, 9%) rotate(12deg) scale(1.12, .92); }
-}
-@keyframes jus-glow-drift-mobile {
-  from { transform: translate(-2%, -2%); }
-  to { transform: translate(3%, 3%); }
-}
-@media (max-width: 767px) {
-  .jus-apollo-backdrop > span { animation-name: jus-glow-drift-mobile; }
-  .jus-apollo-backdrop .glow-green { animation: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jus-apollo-backdrop > span { animation: none; }
-}
 
 .jus-apollo-page {
   min-width: 768px;
