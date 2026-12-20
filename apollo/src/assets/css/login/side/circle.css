@@ -35,3 +35,13 @@
     top: calc(50% + 28.25rem);
     transform: translate(-50%, -50%);
 }
+@media (max-width: 767px) {
+    .jus-apollo-side-circle--top-right,
+    .jus-apollo-side-circle--top-left { width: 7.5rem; height: 7.5rem; top: 0; }
+    .jus-apollo-side-circle--top-right { left: calc(100% - 1.5rem); }
+    .jus-apollo-side-circle--top-left { left: 1.5rem; }
+    .jus-apollo-side-circle--bottom-left,
+    .jus-apollo-side-circle--bottom-right { width: 12.5rem; height: 12.5rem; top: calc(100% + 3rem); }
+    .jus-apollo-side-circle--bottom-left { left: 2rem; }
+    .jus-apollo-side-circle--bottom-right { left: calc(100% - 2rem); }
+}
