@@ -49,6 +49,7 @@
   },
   "appearance": {
     "dark_mode": "ダークモード",
-    "settings_label": "外観と言語"
+    "settings_label": "外観と言語",
+    "light_mode": "ライトモード"
   }
 }

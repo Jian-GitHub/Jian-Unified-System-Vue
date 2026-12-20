@@ -49,6 +49,7 @@
   },
   "appearance": {
     "dark_mode": "다크 모드",
-    "settings_label": "화면 스타일 및 언어"
+    "settings_label": "화면 스타일 및 언어",
+    "light_mode": "라이트 모드"
   }
 }

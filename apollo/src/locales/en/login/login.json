@@ -49,6 +49,7 @@
   },
   "appearance": {
     "dark_mode": "Dark mode",
-    "settings_label": "Appearance & language"
+    "settings_label": "Appearance & language",
+    "light_mode": "Light mode"
   }
 }

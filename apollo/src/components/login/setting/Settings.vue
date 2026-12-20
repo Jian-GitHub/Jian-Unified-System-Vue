@@ -10,6 +10,9 @@ import GlassSurface from "@/components/GlassSurface.vue";
 
 const {t, locale} = useI18n()
 const globalStore = useSessionStore()
+// inHead：账户页窄屏时放在页头里（随页头一起动），App 里那一份就不显示（App.vue）
+const props = defineProps<{ inHead?: boolean }>()
+const themeLabel = computed(() => t(globalStore.theme === 'dark' ? 'appearance.dark_mode' : 'appearance.light_mode'))
 
 const switchLanguage = (lang: string): void => {
   locale.value = lang
@@ -80,20 +83,26 @@ function onKeyDown(e: KeyboardEvent) {
   items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus()
 }
 watch(() => route.fullPath, () => close())
+// 菜单锚在按钮上，页面一滚动就收起（菜单里的语言列表自己的滚动不算）
+function onScroll(e: Event) {
+  if (open.value && !(menu.value && menu.value.contains(e.target as Node))) close()
+}
 
 onMounted(() => {
   compactQuery.addEventListener('change', onQueryChange)
   document.addEventListener('keydown', onKeyDown)
+  document.addEventListener('scroll', onScroll, true)
 })
 onBeforeUnmount(() => {
   compactQuery.removeEventListener('change', onQueryChange)
   document.removeEventListener('keydown', onKeyDown)
+  document.removeEventListener('scroll', onScroll, true)
 })
 </script>
 
 <template>
   <!-- 窄屏：图标按钮 + 展开面板 -->
-  <div v-if="compact" class="jus-apollo-settings-compact" :class="{ open }">
+  <div v-if="compact" class="jus-apollo-settings-compact" :class="{ open, 'in-head': props.inHead }">
     <!-- 透明遮罩：点面板外收起，且这一下不会点到下面的东西 -->
     <Transition name="settings-scrim">
       <div v-if="open" class="settings-scrim" aria-hidden="true" @click="close(true)"/>
@@ -121,8 +130,15 @@ onBeforeUnmount(() => {
         <Transition :name="view === 'root' ? 'menu-pop' : 'menu-push'" mode="out-in" @after-enter="focusFirst">
           <!-- 根层：两行，右侧是当前值 -->
           <div v-if="view === 'root'" key="root" class="settings-menu-page">
-            <!-- 亮暗：设计稿原有的昼夜开关本身就说明了用途（太阳/月亮），和宽屏胶囊一样不配文字；读屏用开关自带的 aria-label -->
+            <!-- 亮暗：设计稿原有的昼夜开关；左边的文字随当前模式变化（浅色模式 / 深色模式） -->
             <div class="settings-menu-row settings-menu-switch-row">
+              <svg class="settings-menu-icon" viewBox="0 0 22 22" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M11 3.5a7.5 7.5 0 0 0 0 15z" fill="currentColor"/>
+              </svg>
+              <Transition name="label-fade" mode="out-in">
+                <span :key="themeLabel" class="settings-menu-label" aria-hidden="true">{{ themeLabel }}</span>
+              </Transition>
               <DayNightToggleButton class="settings-menu-switch" style="font-size: 0.0214rem;"/>
             </div>
             <button type="button" class="settings-menu-row" @click="go('language')">
@@ -167,7 +183,7 @@ onBeforeUnmount(() => {
   </div>
 
   <!-- 宽屏：常驻胶囊 -->
-  <div v-else class="jus-apollo-login-settings">
+  <div v-else-if="!props.inHead" class="jus-apollo-login-settings">
     <GlassSurface/>
     <DayNightToggleButton style="font-size: 0.025rem;"/>
     <div class="jus-apollo-login-setting-language-switch">
@@ -327,9 +343,11 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   box-shadow: 0 10px 40px rgb(0 0 0 / 18%);
   transform-origin: calc(100% - 11px) -22px;
 }
-/* 玻璃加一层更实的底色，保证面板上的字在任何背景上都清楚 */
-.settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 95%, transparent); }
-[data-theme="dark"] .settings-menu > :deep(.glass-surface) { background-color: color-mix(in srgb, var(--jus-color-icarus-surface) 95%, transparent); }
+/* keeper 液体玻璃（GlassSurface 原样：薄色、高光、渐变描边），只把模糊从 2px 稍微加到 5px，不加厚底色（Jian） */
+.settings-menu > :deep(.glass-surface .glass-base) {
+  -webkit-backdrop-filter: blur(5px) saturate(1.5);
+  backdrop-filter: blur(5px) saturate(1.5);
+}
 [data-theme="dark"] .settings-menu { box-shadow: 0 10px 40px rgb(0 0 0 / 45%); }
 .settings-menu > :not(.glass-surface) { position: relative; z-index: 1; }
 
@@ -376,7 +394,9 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   color: var(--jus-color-global-neutrals-text-secondary);
 }
 .settings-menu-chevron { flex: none; width: 0.875rem; height: 0.875rem; margin-right: -0.125rem; color: var(--jus-color-global-neutrals-text-secondary); opacity: .7; }
-.settings-menu-switch-row { cursor: default; justify-content: center; } /* 只有一个开关，居中才平衡（左对齐会在右边留一大片空） */
+.settings-menu-switch-row { cursor: default; }
+.label-fade-enter-active, .label-fade-leave-active { transition: opacity .1s ease; }
+.label-fade-enter-from, .label-fade-leave-to { opacity: 0; }
 .settings-menu-lang { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0.4375rem 0; }
 .settings-menu-sub {
   font-size: 0.8125rem; line-height: 1.125rem;
@@ -414,7 +434,7 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .settings-menu-enter-from, .settings-menu-leave-to { opacity: 0; transform: scale(.92); }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-trigger-icon { transition: none; }
+  .settings-trigger-icon, .label-fade-enter-active, .label-fade-leave-active { transition: none; }
   .settings-menu-enter-from, .settings-menu-leave-to,
   .menu-push-enter-from, .menu-push-leave-to, .menu-pop-enter-from, .menu-pop-leave-to { transform: none; }
 }
@@ -426,4 +446,6 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 html:has(.jus-apollo-user-head-bar) .jus-apollo-settings-compact {
   margin-right: calc(var(--settings-edge) + (100vw - min(100vw, 42rem)) / 2 - 11px);
 }
+/* 放在页头里的那一份由页头定位（UserHead.vue），自己不带外边距 */
+html .jus-apollo-settings-compact.in-head { margin: 0; }
 </style>

@@ -116,8 +116,10 @@ import Settings from "@/components/login/setting/Settings.vue";
 
 @media (max-width: 979px) {
   .jus-apollo-page { min-width: 0; height: 100dvh; }
-  /* 胶囊始终固定在右上角（Jian）：页头第一行在它左边留好位置，所以不会盖住页头 */
-  .jus-apollo-page-settings { padding-top: env(safe-area-inset-top); }
+  /* 窄屏的外观与语言按钮跟着页面一起动（Jian）：登录页随页面滚动/回弹（absolute 在滚动容器里）；
+     账户页由页头里的那一份负责（UserHead.vue），这里隐藏 */
+  .jus-apollo-page-settings { position: absolute; padding-top: env(safe-area-inset-top); }
+  html:has(.jus-apollo-user-head-bar) .jus-apollo-page-settings { display: none; }
 }
 /* 设置胶囊永远在吸顶页头之上 */
 .jus-apollo-page-settings { z-index: 20; }

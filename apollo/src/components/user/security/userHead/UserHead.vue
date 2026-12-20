@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Settings from "@/components/login/setting/Settings.vue";
 import SearchIcon from "@/assets/icon/search_20x20.svg"
 import HeadDivider from "@/assets/svg/head_divider.svg"
 import {computed, ComputedRef} from "vue";
@@ -68,6 +69,8 @@ const logout = async () => {
         {{ logoutText }}
       </button>
     </div>
+    <!-- 窄屏：外观与语言按钮放在页头第一行右端，随页头一起滚动/回弹（宽屏不渲染，用 App 里的胶囊） -->
+    <Settings in-head class="jus-apollo-head-settings"/>
     <!-- Divider -->
     <div class="jus-apollo-head-divider">
       <HeadDivider alt="jus-apollo-head-divider"/>
@@ -218,7 +221,7 @@ const logout = async () => {
 }
 
 /* 紧凑布局（<980）：页头与内容同宽（最多 42rem）居中；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏。
-   右上角固定的外观与语言按钮（Settings.vue，22px 图标）右缘就落在这一栏的右文字线上，第一行右侧给它让出 图标 + 0.75rem 间隔，
+   页头第一行右端的外观与语言按钮（Settings.vue，22px 图标，随页头一起动）右缘就落在这一栏的右文字线上，第一行右侧给它让出 图标 + 0.75rem 间隔，
    所以缩到最小也不会被盖住；第二行（标题、退出登录）在它下方，退出登录的右缘和图标同一条线。 */
 @media (max-width: 979px) {
   .jus-apollo-head {
@@ -233,6 +236,14 @@ const logout = async () => {
   }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
   .jus-apollo-header { padding-right: calc(22px + 0.75rem); }
+  .jus-apollo-head { position: relative; }
+  /* 图标右缘落在页头右文字线上（44px 点击区比 22px 图标每侧多 11px），竖直与第一行（2.875rem）同一中线 */
+  .jus-apollo-head-settings {
+    position: absolute;
+    z-index: 3;
+    top: calc(env(safe-area-inset-top) + (2.875rem - 44px) / 2);
+    right: calc(max(1.25rem, env(safe-area-inset-right)) - 11px);
+  }
   .jus-apollo-head-title-section { min-height: 2.75rem; }
   .jus-apollo-head-page-title { font-size: 1.25rem; text-shadow: none; }
   .jus-apollo-header-nav-item { text-shadow: none; }

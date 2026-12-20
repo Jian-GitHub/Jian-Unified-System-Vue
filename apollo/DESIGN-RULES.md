@@ -46,9 +46,13 @@ yourself before you ship. Jian should never have to point one of these out.
 ## Settings control
 
 - From 980px up, the settings are a fixed glass pill.
-- Below 980px, the settings are a single appearance glyph on the nav row. Tapping it opens a compact two-row menu:
-  - Dark mode, using the existing toggle.
-  - Language, which opens a submenu where the list is limited to 5.5 rows and scrolls.
+- Below 980px, the settings are a single appearance glyph that lives inside the header's nav row. It moves with the
+  header, including scroll and rubber-band; on the login page it scrolls with the page. Tapping it opens a compact,
+  keeper liquid-glass menu with only a slight blur (no thick tint). The menu has two rows:
+  - The existing day/night toggle, with a label that follows the state (Light mode / Dark mode).
+  - Language, which opens a submenu.
+- The language submenu shows each language's own name plus its name in the current UI language (as the original
+  design does). The list is limited in height and scrolls.
 
 ## CSS gotchas
 
