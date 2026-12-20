@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
-import {computed, Ref, ref} from 'vue'
+import {computed, inject, Ref, ref} from 'vue'
 import {ElButton} from "element-plus";
 import {useSessionStore} from "@/store";
 const sessionStore = useSessionStore()
@@ -33,13 +33,25 @@ const emit = defineEmits<{
 import { toRefs, watch } from 'vue'
 const { isLogin } = toRefs(props)
 
-let timerId = null;
+let timerId: ReturnType<typeof setTimeout> | null = null;
+const sweep = inject<((toRegister: boolean, swap: () => void) => Promise<void>) | null>('loginSweep', null)
 function setIsLogin(): void {
   if (isSwitching.value) return
   if (timerId) clearTimeout(timerId)
 
   cf_token.value = '';
   isSwitching.value = true;
+
+  // 窄屏：圆形涟漪扫过（Jian 12-20，LoginPage.vue 提供）。面板色的涟漪从右上角扫向左下（切回时反向），
+  // 盖满卡片的那一刻在下面一次换完内容，再由涟漪尾部露出新界面。
+  if (sweep && window.matchMedia('(max-width: 767px)').matches) {
+    sweep(props.isLogin, () => {
+      emit('update:isLogin', !props.isLogin)
+      sessionStore.isLogin = !sessionStore.isLogin
+    }).finally(() => { isSwitching.value = false })
+    return
+  }
+
   emit('update:isLogin', !props.isLogin)
 
   timerId = setTimeout(() => {

@@ -3,7 +3,7 @@ import Side from "@/components/login/side/Side.vue";
 import Container from "@/components/login/container/Container.vue";
 import '@/assets/css/login/theme-transition.css';
 import { useRoute, useRouter } from 'vue-router'
-import {onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {onBeforeUnmount, onMounted, provide, ref, watch} from "vue";
 import {useLocalStore, useSessionStore} from "@/store";
 import {providerCallbackUrl, ThirdPartyHandoff} from "@/api/AccountActions";
 import {useI18n} from "vue-i18n";
@@ -38,13 +38,67 @@ const narrow = window.matchMedia('(max-width: 767px)')
 const switching = ref(false)
 let switchTimer = 0
 watch(isLogin, () => {
-  if (!narrow.matches) return
+  // 圆形涟漪扫过时内容在涟漪盖满时瞬间互换，不做竖向滑动的淡入淡出
+  if (!narrow.matches || sweeping.value) return
   switching.value = true
   clearTimeout(switchTimer)
   switchTimer = window.setTimeout(() => { switching.value = false }, 1100)
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   card.value?.closest('.jus-apollo-page')?.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'})
 })
+
+// 窄屏切换登录/注册：圆形涟漪扫过（Jian 12-20）。一层面板色的“涟漪”覆盖在卡片上：
+// 前沿以卡片右上角为圆心从 0 扩到对角线长，盖满卡片；此刻在下面一次换完内容（不做滑动）；
+// 停一瞬后，尾沿以同一圆心扩开，把涟漪推向左下角离开，露出新界面。切回登录时圆心在左下角，方向相反。
+// 前沿有一道细亮边，读起来像水波。用 rAF 逐帧写 mask，不依赖 @property，Safari/Chrome 一致。
+const sweeping = ref(false)
+const ripple = ref<HTMLElement>()
+const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+function frame(el: HTMLElement, at: string, rin: number, rout: number) {
+  const f = 1.5 // 柔边
+  el.style.setProperty('--ripple-at', at)
+  el.style.setProperty('--rin', `${rin}px`)
+  el.style.setProperty('--rout', `${rout}px`)
+  const mask = rin <= 0
+      ? `radial-gradient(circle at ${at}, #000 ${Math.max(rout - f, 0)}px, transparent ${rout}px)`
+      : `radial-gradient(circle at ${at}, transparent ${rin}px, #000 ${rin + f}px, #000 ${Math.max(rout - f, rin + f)}px, transparent ${rout}px)`
+  el.style.maskImage = mask
+  el.style.setProperty('-webkit-mask-image', mask)
+}
+function tween(ms: number, step: (k: number) => void): Promise<void> {
+  return new Promise(resolve => {
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / ms, 1)
+      step(ease(t))
+      if (t < 1) requestAnimationFrame(tick); else resolve()
+    }
+    requestAnimationFrame(tick)
+  })
+}
+async function loginSweep(toRegister: boolean, swap: () => void): Promise<void> {
+  const el = ripple.value, box = card.value
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!el || !box || reduce) { swap(); return }
+  sweeping.value = true
+  const at = toRegister ? '100% 0' : '0 100%'
+  const r = Math.hypot(box.offsetWidth, box.offsetHeight) + 4
+  try {
+    el.hidden = false
+    await tween(450, k => frame(el, at, 0, k * r))
+    swap()
+    box.closest('.jus-apollo-page')?.scrollTo({top: 0})
+    await new Promise(res => setTimeout(res, 60))
+    // 换完后卡片高度可能变了，尾沿要扫过新的对角线
+    const r2 = Math.hypot(box.offsetWidth, box.offsetHeight) + 4
+    await tween(450, k => frame(el, at, k * r2, r2))
+  } finally {
+    el.hidden = true
+    sweeping.value = false
+  }
+}
+provide('loginSweep', loginSweep)
+
 const isWaitingForServer = ref(false)
 const route = useRoute()
 const router = useRouter()
@@ -83,9 +137,13 @@ onMounted(async () => {
 <template>
   <div class="jus-apollo-login-page">
     <div class="jus-apollo-login-panel">
-      <div ref="card" :class="['jus-apollo-login', {switching}]" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
+      <div ref="card" :class="['jus-apollo-login', {switching, sweeping}]" v-loading="isWaitingForServer" element-loading-background="var(--jus-color-icarus-primary-200)">
         <Side ref="side" v-model:is-login="isLogin" :class="['jus-apollo-login-side',{ 'move-right': !isLogin }]"/>
         <Container ref="container" v-model:is-waiting-for-server="isWaitingForServer" :class="['jus-apollo-login-container', { 'move-left': !isLogin }]"/>
+        <!-- 窄屏切换时的圆形涟漪（见 loginSweep） -->
+        <div ref="ripple" class="jus-apollo-login-ripple" hidden aria-hidden="true">
+          <span>Jian Unified System</span>
+        </div>
       </div>
     </div>
 
@@ -221,6 +279,28 @@ onMounted(async () => {
     animation: jus-login-swap 1.1s linear;
   }
 }
+/* 圆形涟漪：面板色 + 前沿一道细亮边；扫动期间卡片内的布局变化瞬间完成（藏在涟漪下面），点击被涟漪挡住 */
+.jus-apollo-login-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at var(--ripple-at, 100% 0), transparent calc(var(--rout, 0px) - 3px), rgb(255 255 255 / 45%) calc(var(--rout, 0px) - 1px), transparent var(--rout, 0px)),
+    radial-gradient(circle at var(--ripple-at, 100% 0), transparent calc(var(--rin, 0px) + 1px), rgb(255 255 255 / 25%) calc(var(--rin, 0px) + 2.5px), transparent calc(var(--rin, 0px) + 5px)),
+    linear-gradient(160deg, var(--jus-color-icarus-primary-200), var(--jus-color-icarus-primary-300));
+  pointer-events: auto;
+}
+.jus-apollo-login-ripple[hidden] { display: none; }
+.jus-apollo-login-ripple span {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--jus-color-global-neutrals-text-primary);
+}
+.jus-apollo-login.sweeping,
+.jus-apollo-login.sweeping > * { transition: none !important; }
 @keyframes jus-login-swap {
   0% { opacity: 1; }
   28%, 46% { opacity: 0; }
