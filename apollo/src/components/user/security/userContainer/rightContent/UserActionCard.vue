@@ -266,10 +266,12 @@ function openActionDialog(id: number) {
   }
   .card-icon { width: 1.5rem; height: 1.5rem; align-items: flex-start; justify-content: flex-start; }
   .card-icon svg, .card-icon img { width: 1.375rem; height: 1.375rem; }
+  /* 标题不截断（日文等长标题最多两行），摘要才单行截断 */
   .card-title {
     max-width: 100%;
     font-size: .9375rem; line-height: 1.25rem; letter-spacing: 0;
-    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    white-space: normal; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .card-content { height: auto; min-width: 0; align-items: stretch; }
   .card-content p {
