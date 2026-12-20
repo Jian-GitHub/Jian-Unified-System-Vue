@@ -120,9 +120,13 @@ const menuItems = [
     letter-spacing: 0;
     transition: color .25s ease;
   }
+  /* iOS 分段控件：未选中 = 次要色常规字重，选中 = 主色加粗（之前反过来，未选中的看起来更醒目） */
+  .menu-item { color: var(--jus-color-global-neutrals-text-secondary); font-weight: 500; }
   .menu-item.active {
     font-size: 0.8125rem;
     letter-spacing: 0;
+    color: var(--jus-color-global-neutrals-text-primary);
+    font-weight: 600;
   }
 }
 @media (max-width: 979px) and (prefers-reduced-motion: reduce) {

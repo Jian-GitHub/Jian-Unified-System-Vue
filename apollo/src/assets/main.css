@@ -34,6 +34,13 @@ body {
             var(--jus-color-global-shadow-top-left) 35%,
             var(--jus-color-global-shadow-bottom-right) 65%
     ) fixed;
+}
+/* 浅色底改用 Apple 分组列表的浅灰底（iOS“设置”背景 #F2F2F7）：白色玻璃卡片在上面才分得出层次，整屏不再一片白（Jian）。
+   html 也铺同色，Safari 状态栏、工具栏后面不留白边。深色保持原渐变。 */
+html:not([data-theme="dark"]) { background: #F2F2F7; }
+/* body 透明：否则 body 自己的底色会盖住 z-index:-1 的 HDR 光（HdrGlow.vue） */
+html:not([data-theme="dark"]) body {
+    background: transparent;
 
 
     font-family: "PingFang SC", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;

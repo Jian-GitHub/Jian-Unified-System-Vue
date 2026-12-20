@@ -98,12 +98,13 @@ function openActionDialog(id: number) {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
   backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  /* 白卡片落在浅色背景上时白色描边看不见：外加一圈很淡的深色细线，四边都清楚 */
+  box-shadow: var(--glass-highlight), 0 0 0 .5px rgb(17 24 39 / 9%), var(--glass-shadow);
   transition: transform .2s cubic-bezier(.2, .75, .25, 1), box-shadow .2s ease, background-color .2s ease;
 }
 
 .user-action-card:hover {
-  box-shadow: var(--glass-highlight), 0 12px 36px rgb(33 33 33 / 12%), 0 1px 2px rgb(33 33 33 / 6%);
+  box-shadow: var(--glass-highlight), 0 0 0 .5px rgb(17 24 39 / 9%), 0 12px 36px rgb(33 33 33 / 12%), 0 1px 2px rgb(33 33 33 / 6%);
 }
 
 .user-action-card:active {

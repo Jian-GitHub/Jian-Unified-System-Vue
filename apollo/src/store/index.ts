@@ -243,11 +243,11 @@ export const useSessionStore = defineStore('session', () => {
 
         const languageInfo = computed(() => {
             if (isUserNull.value || !user.value.info.language) return t('info_page.actions.language.empty');
-            return t('info_page.actions.language.text_line1',
-                {
-                    language_original: t('languages.' + user.value.info.language + '.original'),
-                    language_text: t('languages.' + user.value.info.language + '.text')
-                });
+            const original = t('languages.' + user.value.info.language + '.original')
+            const text = t('languages.' + user.value.info.language + '.text')
+            // 两种叫法相同（如中文界面下的“简体中文”）只显示一次
+            if (original === text) return original
+            return t('info_page.actions.language.text_line1', {language_original: original, language_text: text});
         })
 
         const infoActions: ComputedRef<UserAction[]> = computed(() => [

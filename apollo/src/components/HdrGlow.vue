@@ -30,6 +30,7 @@ const FRAGMENT = `
   varying vec2 uv;
   uniform float time;
   uniform float aspect;
+  uniform vec2 band; // 画布里对应可见视口的那段 y（画布比视口高，伸到 Safari 的状态栏和工具栏下面）
   uniform float dark;
   uniform vec2 pointer;
 
@@ -44,10 +45,13 @@ const FRAGMENT = `
     // 两团光的中心（uv 坐标），各自以 20–30 秒的周期缓慢漂移几个百分点；随指针轻微视差
     vec2 blueC = vec2(0.88 + 0.03 * sin(t * 0.25), 0.88 + 0.03 * cos(t * 0.21)) + pointer * 0.02;
     vec2 warmC = vec2(0.14 + 0.03 * cos(t * 0.22), 0.18 + 0.04 * sin(t * 0.29)) - pointer * 0.02;
-    float b = glow(uv, blueC, 20.0);
-    float w = glow(uv, warmC, 22.0);
-    vec3 color = (b * vec3(64.0, 112.0, 212.0) + w * vec3(251.0, 90.0, 90.0)) / (255.0 * max(b + w, 1e-4));
-    float alpha = max(b, w) * mix(0.5, 0.6, dark);
+    vec2 v = vec2(uv.x, (uv.y - band.x) / (band.y - band.x)); // 以可见视口为准的坐标
+    float b = glow(v, blueC, 34.0);
+    float w = glow(v, warmC, 36.0);
+    // 颜色按两团的占比在蓝、粉之间插值，永远不会变暗（之前除以 max(b+w,1e-4) 在两团都很弱处会趋近黑色，透出一片灰）
+    vec3 color = mix(vec3(251.0, 90.0, 90.0), vec3(64.0, 112.0, 212.0), clamp(b / max(b + w, 1e-6), 0.0, 1.0)) / 255.0;
+    // HDR 屏上这种写法会被提亮，所以 alpha 要克制（Jian：太亮、大片发白）
+    float alpha = max(b, w) * mix(0.22, 0.3, dark);
     // 未预乘的颜色 + premultipliedAlpha:false：这正是 HDR 屏上“比白更亮”的那种写法
     gl_FragColor = vec4(color, alpha);
   }
@@ -84,6 +88,7 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     aspect: gl.getUniformLocation(program, 'aspect'),
     dark: gl.getUniformLocation(program, 'dark'),
     pointer: gl.getUniformLocation(program, 'pointer'),
+    band: gl.getUniformLocation(program, 'band'),
   }
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -95,7 +100,12 @@ function start(el: HTMLCanvasElement): (() => void) | null {
     const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale))
     if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; gl.viewport(0, 0, cw, ch) }
     gl.uniform1f(u.time, time)
-    gl.uniform1f(u.aspect, w / h)
+    // 画布比视口高：算出可见视口在画布里的那一段，光团位置和形状都以可见视口为准
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight
+    const y0 = (rect.bottom - vh) / rect.height, y1 = rect.bottom / rect.height // uv 的 y 从下往上
+    gl.uniform2f(u.band, y0, y1)
+    gl.uniform1f(u.aspect, w / vh)
     gl.uniform1f(u.dark, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
     gl.uniform2f(u.pointer, pointer[0], pointer[1])
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -157,11 +167,13 @@ onBeforeUnmount(() => stop?.())
 
 <style scoped>
 .hdr-glow {
+  /* 上下各多出 20vh，伸到 iOS Safari 的状态栏和底部工具栏下面，不留白边、不出现截断线 */
   position: fixed;
-  inset: 0;
+  top: -20vh;
+  left: 0;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: 140vh;
   pointer-events: none;
 }
 </style>

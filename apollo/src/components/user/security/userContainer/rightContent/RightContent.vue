@@ -187,6 +187,8 @@ onMounted(async () => {
   .page-header { padding-left: 0; } /* 窄屏：页标题左缘 = 分界线左端 = 卡片外框左缘 */
   .main-title { font-size: 1.375rem; line-height: 1.75rem; white-space: normal; }
   .page-description { font-size: .875rem; line-height: 1.25rem; color: var(--jus-color-global-neutrals-text-secondary); }
+  /* 避免最后一行只挂一两个字（如“言。”） */
+  .main-title, .page-description { text-wrap: pretty; }
   /* 卡片网格：间距与桌面一致 1.25rem；每列至少 15rem，平板与横屏两列、竖屏手机一列 */
   .cards-container {
     display: grid;

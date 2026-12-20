@@ -421,6 +421,8 @@ button.settings-menu-row:hover, button.settings-menu-row:active { background: co
 }
 .settings-menu-switch-row:hover { background: none; }
 .settings-menu-switch { flex: none; }
+/* 开关的太阳、云朵图案不溢出开关本身 */
+.settings-menu :deep(.day-night-toggle-container) { overflow: hidden; border-radius: 999px; }
 .settings-menu-chevron.back { margin: 0 -0.125rem 0 -0.125rem; opacity: 1; }
 /* 返回行：和 iOS 子菜单的标题一样，字重稍重、颜色次级，下面一条通栏细线 */
 .settings-menu-back { font-weight: 600; color: var(--jus-color-global-neutrals-text-secondary); }
@@ -448,11 +450,14 @@ button.settings-menu-row:hover, button.settings-menu-row:active { background: co
 /* 展开/收起只动 transform：祖先上的 opacity 会让玻璃的 backdrop-filter 在动画期间失效（Chromium/WebKit 都会），
    所以玻璃层每一帧都是完整的；淡入淡出只作用在玻璃之上的内容页上。 */
 .settings-menu-enter-active { transition: transform .26s cubic-bezier(.2, .9, .25, 1.04); }
-.settings-menu-leave-active { transition: transform .16s cubic-bezier(.4, 0, 1, 1); }
+/* 收起：缩回按钮的同时，玻璃层自身（不是祖先）和阴影一起淡出，不再剩一个缩小的小矩形 */
+.settings-menu-leave-active { transition: transform .2s cubic-bezier(.4, 0, .6, 1), box-shadow .2s ease; }
+.settings-menu-leave-active > :deep(.glass-surface) { transition: opacity .18s ease; }
 .settings-menu-enter-from { transform: scale(.55); }
-.settings-menu-leave-to { transform: scale(.4); }
+.settings-menu-leave-to { transform: scale(.7); box-shadow: none; }
+.settings-menu-leave-to > :deep(.glass-surface) { opacity: 0; }
 .settings-menu-enter-active .settings-menu-page { transition: opacity .2s ease .04s; }
-.settings-menu-leave-active .settings-menu-page { transition: opacity .1s ease; }
+.settings-menu-leave-active .settings-menu-page { transition: opacity .18s ease; } /* 与玻璃同步淡出 */
 .settings-menu-enter-from .settings-menu-page, .settings-menu-leave-to .settings-menu-page { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
