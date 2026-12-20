@@ -4,6 +4,8 @@
 @import "@/assets/colors/themes/dark.css";
 
 html {
+    /* Safari 状态栏、底部工具栏后面露出的是 html 的底色：跟随亮暗主题，深色下不再出现两条浅色边 */
+    background: var(--jus-color-global-shadow-bottom-right);
     /* 设计稿画布 1680px 宽、1rem = 16px：1680 ÷ 16 = 105，所以 1680 宽时尺寸与 Figma 一致 */
     font-size: clamp(12px, calc(100vw / 105), 20px);
 }
