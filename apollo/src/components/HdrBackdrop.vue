@@ -92,10 +92,9 @@ const FRAGMENT = `
     float edge = 1.0 - smoothstep(0.28, 0.85, length((uv - 0.5) * vec2(0.9, 1.1)));
     // 文字带（Jian：字被光吞掉了，但上面不能没有颜色）：只把文字后面的光带亮度降到四分之三，色相与底色不动；
     // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
+    // Jian 12-20：登录后的页面比登录页暗——就是这条带把文字后的光压暗了。亮色下文字是深色、光带够淡，不再压暗（只留深色）
     float band = smoothstep(quiet - 0.3, quiet, uv.y);
-    // 亮色（Jian 12-20：偏暗发脏）：六色加权平均在蓝与橙之间会混出灰褐，亮色下把颜色往白提 18%，让光带是清透的粉彩而不是灰
-    color = mix(color, vec3(1.0), 0.18 * (1.0 - dark));
-    float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band)), 0.78);
+    float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band * dark)), 0.78);
     gl_FragColor = vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
   }
 `

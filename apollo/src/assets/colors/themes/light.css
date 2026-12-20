@@ -48,16 +48,17 @@
 
     /* 背景流动光带（HdrBackdrop）：色相取自 Doraemon 蓝、天蓝、金与 Icarus 桃、玫瑰、灰紫，饱和度按 keeper 提高——
        主题里的淡色（如 #8ABCFA、#F4BEBD）在 HDR 提亮下会变成一片白（Jian 12-20）；strength = 光带亮度 */
-    --jus-backdrop-hue-1: #2470EB;
-    --jus-backdrop-hue-2: #0C8AE4;
-    --jus-backdrop-hue-3: #F69A23;
-    --jus-backdrop-hue-4: #F57547;
-    --jus-backdrop-hue-5: #F1505E;
-    --jus-backdrop-hue-6: #CF3072;
-    --jus-backdrop-strength: .30;
-    /* 页面底色（html 渐变）。Jian 12-20：亮色背景偏暗发脏 → 从阴影色 #D1D9E6 提到更亮更干净的冷白 */
-    --jus-page-base-start: #E8EEF7;
-    --jus-page-base-end: #FBFBFD;
+    --jus-backdrop-hue-1: #5B8CFF;
+    --jus-backdrop-hue-2: #4FB4FF;
+    --jus-backdrop-hue-3: #FFC24D;
+    --jus-backdrop-hue-4: #FFA270;
+    --jus-backdrop-hue-5: #FF7F98;
+    --jus-backdrop-hue-6: #F27BB5;
+    --jus-backdrop-strength: .34;
+    /* 页面底色。Jian 12-20：亮色背景偏暗发脏 → 不用阴影色 #D1D9E6 的渐变，改为原型的纯色冷白；
+       光带色相同步换成同色系里更亮、更干净的一档（深而饱和的色在浅底上叠出来发灰） */
+    --jus-page-base-start: #F6F7FB;
+    --jus-page-base-end: #F6F7FB;
     --jus-text-on-backdrop-secondary: #3C3C43;
     --jus-text-halo: rgb(255 255 255 / 85%);  /* 直接压在光带上的次要文字的光晕，保证可读 */
 }
