@@ -50,13 +50,15 @@
        主题里的淡色（如 #8ABCFA、#F4BEBD）在 HDR 提亮下会变成一片白（Jian 12-20）；strength = 光带亮度 */
     --jus-backdrop-hue-1: #5B8CFF;
     --jus-backdrop-hue-2: #4FB4FF;
-    --jus-backdrop-hue-3: #FFC24D;
+    --jus-backdrop-hue-3: #F27BB5;
     --jus-backdrop-hue-4: #FFA270;
-    --jus-backdrop-hue-5: #FF7F98;
-    --jus-backdrop-hue-6: #F27BB5;
+    --jus-backdrop-hue-5: #FFC24D;
+    --jus-backdrop-hue-6: #FF7F98;
     --jus-backdrop-strength: .34;
     /* 页面底色。Jian 12-20：亮色背景偏暗发脏 → 不用阴影色 #D1D9E6 的渐变，改为原型的纯色冷白；
-       光带色相同步换成同色系里更亮、更干净的一档（深而饱和的色在浅底上叠出来发灰） */
+       光带色相同步换成同色系里更亮、更干净的一档（深而饱和的色在浅底上叠出来发灰）。
+       顺序对应着色器里六团颜色的位置（左 蓝 → 左上 天蓝 → 上 粉 → 右上 桃 → 右 金 → 下 玫瑰），
+       只让相近色相相邻：蓝与橙金这种互补色重叠处会平均成灰褐 */
     --jus-page-base-start: #F6F7FB;
     --jus-page-base-end: #F6F7FB;
     --jus-text-on-backdrop-secondary: #3C3C43;

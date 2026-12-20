@@ -89,12 +89,16 @@ const FRAGMENT = `
     float rose = pool(cp, vec2(0.60, 0.10));
     vec3 color = (blue * hue[0] + cyan * hue[1] + green * hue[2] + yellow * hue[3] + coral * hue[4] + rose * hue[5])
       / (blue + cyan + green + yellow + coral + rose);
+    // 亮色：加权平均会把相邻色相拉向灰，混完再把饱和度提回 1.4 倍（以亮度为轴），保证光带是干净的彩色
+    color = mix(color, clamp(mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, 1.4), 0.0, 1.0), 1.0 - dark);
     float edge = 1.0 - smoothstep(0.28, 0.85, length((uv - 0.5) * vec2(0.9, 1.1)));
     // 文字带（Jian：字被光吞掉了，但上面不能没有颜色）：只把文字后面的光带亮度降到四分之三，色相与底色不动；
     // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
     // Jian 12-20：登录后的页面比登录页暗——就是这条带把文字后的光压暗了。亮色下文字是深色、光带够淡，不再压暗（只留深色）
     float band = smoothstep(quiet - 0.3, quiet, uv.y);
     float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band * dark)), 0.78);
+    // 亮色整体淡一档（Jian：偏暗看起来就脏）：颜色保持鲜艳，只降覆盖度，让底下的冷白透出来
+    alpha *= mix(0.78, 1.0, dark);
     gl_FragColor = vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
   }
 `
@@ -251,6 +255,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* 与 keeper 的 .backdrop 一致：整层 opacity .8（深色 .94），外加 115° 的 1px 细线纹理 */
+/* 亮色不要细线纹理：深色细线叠在浅底上就是一层灰（Jian 12-20：偏暗即脏）；深色模式保留 */
 .hdr-backdrop {
   position: fixed;
   inset: 0;
@@ -258,11 +263,11 @@ onBeforeUnmount(() => {
   overflow: hidden;
   pointer-events: none;
   opacity: .8;
-  background: linear-gradient(115deg, rgb(17 24 39 / 5%) 0 1px, transparent 1px) 0 0 / 28px 28px;
+  background: none;
 }
 [data-theme="dark"] .hdr-backdrop {
   opacity: .94;
-  background-image: linear-gradient(115deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px);
+  background: linear-gradient(115deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px) 0 0 / 28px 28px;
 }
 .hdr-backdrop canvas {
   transition: transform 1.1s cubic-bezier(.22, .8, .24, 1);
