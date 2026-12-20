@@ -59,7 +59,8 @@ yourself before you ship. Jian should never have to point one of these out.
 - Liquid glass is the keeper GlassSurface as is: 2px blur, SVG edge refraction, thin tint, highlights and gradient rim.
   Do not replace it with heavier frosted layers. Safari has no SVG refraction and falls back to frost; this is a
   known, accepted fallback.
-- Page backdrop = HdrBackdrop.vue, a FAITHFUL port of keeper's WebGL ribbons (Jian wants its HDR look). Do not
+- Page backdrop = HdrBackdrop.vue, a port of keeper's WebGL ribbons. HDR is OFF for now (Jian 12-20): standard
+  premultiplied alpha; keeper's premultipliedAlpha:false boost made the ribbons glare white on iPhone. Do not
   "improve" it: brightness lives only in three thin flowing ribbons, the 6 colour pools only pick the hue, alpha is
   edge*(.08 + energy*k) fading to 0 at the screen edges, and the container has opacity .8/.94 plus the hairline.
   Our own big gaussian pools (high alpha, saturated colour over the whole canvas) washed the iPhone page white or

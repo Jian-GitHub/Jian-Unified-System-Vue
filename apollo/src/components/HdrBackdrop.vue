@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /*
- * 页面背景的流动光带，移植自 CPA Usage Keeper 的登录页背景（Jian：要 keeper 那种 HDR 亮度）。
+ * 页面背景的流动光带，移植自 CPA Usage Keeper 的登录页背景。
  * 与原版唯一的不同：六种色相和光带亮度换成我们自己的主题色（light.css / dark.css 的 --jus-backdrop-*，Jian 12-20）。
  *   CPA Usage Keeper — MIT License, Copyright (c) 2026 Will, https://github.com/Willxup/cpa-usage-keeper
  *   此为 Vue 重写；着色器、透明度公式、容器透明度与细线纹理与原版一致。
  *
  * 为什么不会刷满整页：亮的只有三条细的流动光带；6 个颜色池只决定色相；其余地方 alpha 约 0.08，
  * 并由 edge 渐隐到屏幕边缘为 0。之前自己画的大光团（高 alpha、颜色铺满整张画布）在 iPhone 上把整页刷白/刷成粉蓝，已废弃。
- * 亮度来自 keeper 的写法：premultipliedAlpha:false + 写入未预乘的颜色（Jian 在 iPhone 上对比确认只有它“比白更亮”）。
+ * 用标准的预乘 alpha 渲染，不做 HDR 提亮（Jian 12-20：先不要 HDR）。keeper 原版是 premultipliedAlpha:false +
+ * 未预乘颜色，iPhone 上会“比白更亮”，但也容易把光带冲成一片白；要恢复时把下面两处改回去即可。
  *
  * 开销：渲染分辨率最多 1280×900、最多 30fps；标签页隐藏时停；“减弱动态效果”时只画一帧静止画面；
  * 上下文丢失后自动重建；没有 WebGL 时只剩细线纹理和页面原有底色。
@@ -93,7 +94,7 @@ const FRAGMENT = `
     // 下边界外 0.3 屏高内柔和过渡。可读性主要靠文字自身的光晕（--jus-text-halo）
     float band = smoothstep(quiet - 0.3, quiet, uv.y);
     float alpha = min(edge * (0.08 + energy * strength * mix(1.0, 0.75, band)), 0.78);
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(color * alpha, alpha); // 预乘：标准合成，不提亮
   }
 `
 
@@ -108,7 +109,7 @@ function rgb(value: string): number[] {
 }
 
 function start(el: HTMLCanvasElement): (() => void) | null {
-  const gl = el.getContext('webgl', {alpha: true, antialias: false, depth: false, premultipliedAlpha: false, powerPreference: 'low-power'})
+  const gl = el.getContext('webgl', {alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: 'low-power'})
   if (!gl) return null
   const program = gl.createProgram()
   const buffer = gl.createBuffer()
