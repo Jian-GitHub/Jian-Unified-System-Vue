@@ -24,8 +24,11 @@ yourself before you ship. Jian should never have to point one of these out.
   outward invisibly.
 - Below 980px the page aligns to the header divider. Its ends sit on the 1.25rem gutter, which is also the card
   edges.
-- Phones (<768) use two-column tile cards. From 768 to 979, full design cards sit in a 15rem grid. Never turn cards
-  into wide strips.
+- Cards are always landscape rectangles, never near-squares and never wide strips.
+  - Phones (<768) use two columns of about 2:1 cards. Like the desktop card, the title is top-left, the icon is
+    top-right and the summary sits at the bottom.
+  - Below 360px the cards go to one column.
+  - From 768 to 979, full design cards sit in a 15rem grid.
 - The header blends into the page: no border, tint, radius or shadow. When scrolled, it shows only a fading blur plus
   the liquid-glass layer, full width and square.
 - Keep the 99° sheen on cards.

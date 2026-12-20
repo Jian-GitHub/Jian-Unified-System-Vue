@@ -250,25 +250,32 @@ function openActionDialog(id: number) {
 /* 手机（<768）：两列方块卡片（iOS“设置/健康”的卡片做法）。图标在左上，下方 15 粗体标题，
    再下方 13 灰色摘要；每行单行截断，不换行撑高。整块可点，远大于 44pt。保留 99° 光影与玻璃。 */
 @media (max-width: 767px) {
+  /* 手机两列卡片：横向长方形（约 2:1，Jian），结构和宽屏卡片一致——标题在左、图标在右，下面是摘要 */
   .user-action-card {
     height: auto;
-    min-height: 7rem;
+    min-height: 5.25rem;
     padding: .875rem calc(.875rem - 1px);
     border-radius: 1rem;
-    gap: .375rem;
+    gap: .25rem;
+    justify-content: space-between; /* 同一行等高时摘要贴底 */
   }
   .card-header {
     height: auto;
-    flex-direction: column-reverse;
     align-items: flex-start;
     gap: .5rem;
     min-width: 0;
   }
-  .card-icon { width: 1.5rem; height: 1.5rem; align-items: flex-start; justify-content: flex-start; }
-  .card-icon svg, .card-icon img { width: 1.375rem; height: 1.375rem; }
+  .card-icon { flex: none; width: 1.25rem; height: 1.25rem; }
+}
+@media (max-width: 359px) {
+  .user-action-card { min-height: 4rem; }
+}
+@media (max-width: 767px) {
+  .card-icon svg, .card-icon img { width: 1.25rem; height: 1.25rem; }
   /* 标题不截断（日文等长标题最多两行），摘要才单行截断 */
   .card-title {
-    max-width: 100%;
+    flex: 1;
+    min-width: 0;
     font-size: .9375rem; line-height: 1.25rem; letter-spacing: 0;
     white-space: normal; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;

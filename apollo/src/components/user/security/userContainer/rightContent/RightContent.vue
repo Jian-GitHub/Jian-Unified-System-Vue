@@ -199,4 +199,8 @@ onMounted(async () => {
 @media (max-width: 767px) {
   .cards-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 }
+/* 很窄的手机（<360）：两列会把卡片挤回近似正方形，改单列，卡片仍是横向长方形 */
+@media (max-width: 359px) {
+  .cards-container { grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+}
 </style>
