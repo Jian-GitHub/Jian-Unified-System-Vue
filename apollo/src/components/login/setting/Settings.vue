@@ -121,13 +121,8 @@ onBeforeUnmount(() => {
         <Transition :name="view === 'root' ? 'menu-pop' : 'menu-push'" mode="out-in" @after-enter="focusFirst">
           <!-- 根层：两行，右侧是当前值 -->
           <div v-if="view === 'root'" key="root" class="settings-menu-page">
-            <!-- 深色模式：直接用设计稿里的昼夜开关，不另造控件 -->
+            <!-- 亮暗：设计稿原有的昼夜开关本身就说明了用途（太阳/月亮），和宽屏胶囊一样不配文字；读屏用开关自带的 aria-label -->
             <div class="settings-menu-row settings-menu-switch-row">
-              <svg class="settings-menu-icon" viewBox="0 0 22 22" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M11 3.5a7.5 7.5 0 0 0 0 15z" fill="currentColor"/>
-              </svg>
-              <span class="settings-menu-label" aria-hidden="true">{{ t('appearance.dark_mode') }}</span>
               <DayNightToggleButton class="settings-menu-switch" style="font-size: 0.0214rem;"/>
             </div>
             <button type="button" class="settings-menu-row" @click="go('language')">
@@ -157,7 +152,11 @@ onBeforeUnmount(() => {
                   <svg class="settings-menu-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
-                  <span class="settings-menu-label">{{ t('languages.' + lang + '.original') }}</span>
+                  <!-- 与原设计一致：语言自己的写法 + 当前界面语言的译名（原下拉是「原文 - 译名」一行，窄菜单里按 iOS 语言列表分两行） -->
+                  <span class="settings-menu-lang">
+                    <span class="settings-menu-label">{{ t('languages.' + lang + '.original') }}</span>
+                    <span class="settings-menu-sub">{{ t('languages.' + lang + '.text') }}</span>
+                  </span>
                 </button>
               </template>
             </div>
@@ -377,7 +376,13 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   color: var(--jus-color-global-neutrals-text-secondary);
 }
 .settings-menu-chevron { flex: none; width: 0.875rem; height: 0.875rem; margin-right: -0.125rem; color: var(--jus-color-global-neutrals-text-secondary); opacity: .7; }
-.settings-menu-switch-row { cursor: default; }
+.settings-menu-switch-row { cursor: default; justify-content: center; } /* 只有一个开关，居中才平衡（左对齐会在右边留一大片空） */
+.settings-menu-lang { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0.4375rem 0; }
+.settings-menu-sub {
+  font-size: 0.8125rem; line-height: 1.125rem;
+  color: var(--jus-color-global-neutrals-text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .settings-menu-switch-row:hover { background: none; }
 .settings-menu-switch { flex: none; }
 .settings-menu-chevron.back { margin: 0 -0.125rem 0 -0.125rem; opacity: 1; }
@@ -391,7 +396,7 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .settings-menu-options {
   display: flex;
   flex-direction: column;
-  max-height: calc(2.75rem * 5.5); /* 最多露 5 行半，剩下的滚动；半行露出来提示还能往下滑 */
+  max-height: calc(3.25rem * 5.5); /* 最多露 5 行半，剩下的滚动；半行露出来提示还能往下滑 */
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
