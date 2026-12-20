@@ -1,117 +1,127 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, watch, ref } from 'vue'
-import { useRoute } from 'vue-router'
+// 应用外壳：主题与语言（与 Apollo 的 App.vue 同一套规则）、登录态、启动时取回设置；页面只在这些就绪之后出现。
+
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElConfigProvider } from 'element-plus'
-import en from 'element-plus/es/locale/lang/en'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import ja from 'element-plus/es/locale/lang/ja'
-import ko from 'element-plus/es/locale/lang/ko'
+import { useRoute, useRouter } from 'vue-router'
+import HdrBackdrop from '@apollo/components/HdrBackdrop.vue'
+import Settings from '@apollo/components/login/setting/Settings.vue'
+import { useSessionStore, type Theme } from '@/appearance'
+import { loadBook, loadSession, signIn, whenSignedOut } from '@/api'
 
-import { useInvoiceStore } from '@/store/invoice'
-import { useSessionStore } from '@/store/session'
-import { useSettingsStore } from '@/store/settings'
-
-import AppSidebar from '@/components/common/AppSidebar.vue'
-import TopBar from '@/components/common/TopBar.vue'
-import InvoiceShell from '@/components/invoice/InvoiceShell.vue'
-import { vAxisLockedScroll } from '@/directives/axisLockedScroll'
-import { configureMoneyFormat } from '@/utils/format'
-
-const route = useRoute()
-const menuOpen = ref(false)
-watch(() => route.fullPath, () => { menuOpen.value = false })
-const session = useSessionStore()
-const invoice = useInvoiceStore()
-watch(() => session.ownerId, (owner) => invoice.switchOwner(owner), { immediate: true, flush: 'sync' })
-const settings = useSettingsStore()
+const appearance = useSessionStore()
 const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
-const layout = computed<'minimal' | 'default' | 'invoice'>(() => {
-  const value = route.meta.layout as string | undefined
-  return value === 'invoice' || value === 'minimal' ? value : 'default'
-})
+// ── 语言：用户选过的优先，否则跟随浏览器；只认四种
+const htmlLang: Record<string, string> = { zh: 'zh-CN', en: 'en', ja: 'ja', ko: 'ko' }
+const pickLanguage = () => {
+  const wanted = appearance.language || (navigator.language || 'en').split('-')[0].toLowerCase()
+  locale.value = appearance.languages.includes(wanted) ? wanted : 'en'
+}
+watch(() => appearance.language, pickLanguage)
+watch(locale, (l) => (document.documentElement.lang = htmlLang[l] ?? l), { immediate: true })
 
-let mediaQuery: MediaQueryList | null = null
-const onSystem = () => { if (settings.theme === 'auto') applyTheme('auto') }
+// ── 主题：用户选过的优先，否则跟随系统
+const dark = window.matchMedia('(prefers-color-scheme: dark)')
+const setTheme = (mode: Theme) => {
+  document.documentElement.setAttribute('data-theme', mode)
+  appearance.theme = mode
+}
+const onSystemTheme = (e: MediaQueryListEvent) => {
+  if (!appearance.preferredTheme) setTheme(e.matches ? 'dark' : 'light')
+}
 
-function applyTheme(mode: 'light' | 'dark' | 'auto') {
-  const root = document.documentElement
-  let resolved: 'light' | 'dark'
-  if (mode === 'auto') {
-    resolved = mediaQuery?.matches ? 'dark' : 'light'
-  } else {
-    resolved = mode
+// ── 页面标题
+watch(
+  () => [route.name, locale.value],
+  () => {
+    const known = ['overview', 'work', 'invoices', 'settings'].includes(String(route.name))
+    document.title = known ? `${t(`nav.${String(route.name)}`)} · Hephaestus` : 'Hephaestus'
+  },
+)
+
+// ── 登录态与设置
+const state = ref<'loading' | 'ready' | 'offline'>('loading')
+async function boot() {
+  state.value = 'loading'
+  try {
+    const s = await loadSession()
+    if (!s) {
+      signIn()
+      return
+    }
+    await loadBook()
+    state.value = 'ready'
+  } catch {
+    state.value = 'offline'
   }
-  root.setAttribute('data-theme', resolved)
 }
+whenSignedOut(() => signIn())
 
-const elementLocale = computed(() => ({ en, zh: zhCn, ja, ko })[settings.language] ?? en)
-
-function applyLanguage(lang: typeof settings.language) {
-  document.documentElement.lang = ({ en: 'en', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' })[lang]
-  locale.value = lang
-  configureMoneyFormat(settings.currency, lang)
-}
-
-watch(
-  () => settings.theme,
-  (m) => applyTheme(m ?? 'auto'),
-  { immediate: true },
-)
-
-watch(
-  () => settings.language,
-  (l) => applyLanguage(l ?? 'en'),
-  { immediate: true },
-)
-
-watch(
-  () => settings.currency,
-  currency => configureMoneyFormat(currency, settings.language),
-  { immediate: true },
-)
-
-onMounted(() => {
-  console.info(
-      "%c Hephaestus - Jian Unified System %c v" + "0.1.0",
-      "padding: 2px 6px; border-radius: 3px 0 0 3px; color: #fff; background: #FF6699; font-weight: bold;",
-      "padding: 2px 6px; border-radius: 0 3px 3px 0; color: #fff; background: #FF9999; font-weight: bold;"
-  );
-  mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-  applyTheme(settings.theme)
-  mediaQuery.addEventListener('change', onSystem)
+onMounted(async () => {
+  pickLanguage()
+  window.addEventListener('languagechange', pickLanguage)
+  setTheme((appearance.preferredTheme as Theme) || (dark.matches ? 'dark' : 'light'))
+  dark.addEventListener('change', onSystemTheme)
+  // 路由就绪后才知道是不是公开页面（登录失败的说明页不需要登录态）
+  await router.isReady()
+  if (route.meta.public) state.value = 'ready'
+  else await boot()
 })
-onBeforeUnmount(() => mediaQuery?.removeEventListener('change', onSystem))
+onBeforeUnmount(() => {
+  window.removeEventListener('languagechange', pickLanguage)
+  dark.removeEventListener('change', onSystemTheme)
+})
+
 </script>
 
 <template>
-  <el-config-provider :locale="elementLocale">
-  <div v-axis-locked-scroll :class="['heph-shell', { 'has-workspace': layout !== 'minimal', 'sidebar-collapsed': settings.sidebarCollapsed }]">
-    <template v-if="layout !== 'minimal'">
-      <a class="skip-link" href="#main-content">{{ t('ui.skipToContent') }}</a>
-      <AppSidebar :open="menuOpen" :collapsed="settings.sidebarCollapsed" @close="menuOpen = false" />
-      <button v-if="menuOpen" class="sidebar-backdrop" type="button" :aria-label="t('ui.closeNavigation')" @click="menuOpen = false"></button>
-      <div class="workspace-content">
-        <TopBar :menu-open="menuOpen" :sidebar-collapsed="settings.sidebarCollapsed" @menu="menuOpen = !menuOpen" @collapse="settings.setSidebarCollapsed(!settings.sidebarCollapsed)" />
-        <main v-if="layout === 'default'" id="main-content" class="heph-page" tabindex="-1">
-          <router-view v-if="!route.meta.requiresAuth || session.isAuthenticated" :key="session.ownerId" />
-        </main>
-        <main v-else id="main-content" tabindex="-1">
-          <InvoiceShell><router-view v-if="!route.meta.requiresAuth || session.isAuthenticated" :key="session.ownerId" /></InvoiceShell>
-        </main>
+  <main class="heph-main heph-scroller">
+    <HdrBackdrop />
+    <router-view v-if="state === 'ready'" />
+    <div v-else class="boot" role="status" :aria-busy="state === 'loading'">
+      <template v-if="state === 'loading'">
+        <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#3B68C8" />
+          <path d="M7 11h15.5c1.9 0 3.5 1.2 3.5 3h-5.5l-1.5 3v2h2.5v3h-11v-3H13v-2l-1.2-1.6C10 14.7 7 14 7 11z" fill="#fff" />
+        </svg>
+        <span class="visually-hidden">{{ t('common.loading') }}</span>
+      </template>
+      <div v-else class="boot-error">
+        <h1>{{ t('common.offline_title') }}</h1>
+        <p>{{ t('common.offline_body') }}</p>
+        <button type="button" class="btn primary" @click="boot">{{ t('common.retry') }}</button>
       </div>
-    </template>
-    <router-view v-else :key="session.ownerId" />
-  </div>
-  </el-config-provider>
+    </div>
+    <!-- ≥980：右上角的设置胶囊；<980 由页头里的那一份负责 -->
+    <Settings class="heph-page-settings" />
+  </main>
 </template>
 
-<style>
-.heph-shell { min-height: 100vh; }
-.workspace-content { min-width:0; margin-left:var(--heph-sidebar-width); transition:margin-left .28s var(--heph-ease); }
-.sidebar-collapsed .workspace-content { margin-left:var(--heph-sidebar-collapsed-width); }
-.skip-link { position: fixed; top: -60px; left: 250px; z-index: 100; padding: 12px 18px; background: var(--heph-paper-solid); border-radius: 7px; }.skip-link:focus { top: 12px; }
-.sidebar-backdrop { display: none; }
-@media(max-width:900px) { .workspace-content,.sidebar-collapsed .workspace-content { margin-left:0; }.sidebar-backdrop { display:block; position:fixed; inset:0; z-index:35; border:0; background:#0a191b88; backdrop-filter:blur(4px); }.skip-link { left:16px; } }
+<style scoped>
+/* Apollo 的主题 token 写成 :global([data-theme=…])，只有经过 Vue 的 scoped 处理才成立（与 Apollo 的 App.vue 相同） */
+@import "@apollo/assets/colors/themes/light.css";
+@import "@apollo/assets/colors/themes/dark.css";
+
+.heph-scroller {
+  width: 100vw;
+  height: 100vh;
+  overflow: auto;
+  position: relative;
+}
+.heph-page-settings { position: fixed; right: 0; left: auto; top: 0; bottom: auto; z-index: 20; }
+@media (max-width: 979px) {
+  .heph-scroller { height: 100dvh; }
+  .heph-page-settings { display: none; }
+}
+
+.boot { min-height: 100%; display: grid; place-items: center; padding: 1.25rem; box-sizing: border-box; }
+.boot-mark { width: 3rem; height: 3rem; animation: boot 1.6s ease-in-out infinite; }
+@keyframes boot { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
+.boot-error { text-align: center; max-width: 24rem; }
+.boot-error h1 { font-size: 1.375rem; font-weight: 600; margin-bottom: .5rem; }
+.boot-error p { color: var(--jus-text-on-backdrop-secondary); margin-bottom: 1.5rem; line-height: 1.5; }
 </style>

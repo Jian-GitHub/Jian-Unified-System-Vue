@@ -1,0 +1,386 @@
+/* Hephaestus 的页面骨架与通用控件。颜色、玻璃、字号全部来自 Apollo（main.css 与主题 token），这里只写布局与
+   几种在四个页面里反复出现的东西：卡片、分组列表、按钮、徽标、提示条、骨架。规则见 apollo/DESIGN-RULES.md。
+
+   文字网格（1680 设计稿）：容器 62.5rem 居中；页头文字、卡片里的文字、列表里的文字都在容器内 1.25rem 那条线上，
+   卡片与列表的外框贴着容器边。<980 以页头分界线为准：分界线两端 = 1.25rem 留白 = 卡片外框。 */
+
+.heph-main {
+  color: var(--jus-color-global-neutrals-text-primary);
+  font-family: "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.page {
+  width: 62.5rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 5rem;
+  box-sizing: border-box;
+}
+
+/* 页面第一行：上下文（月份、筛选），文字在文字线上 */
+.page-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: 0 1.25rem;
+  min-height: 2.75rem;
+}
+.page-bar .grow { flex: 1; }
+
+.section { margin-top: 2.25rem; }
+.section:first-child { margin-top: 0; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .125rem 1rem;
+  padding: 0 1.25rem;
+  margin-bottom: .875rem;
+}
+.section-title { font-size: 1.25rem; font-weight: 600; line-height: 1.75rem; letter-spacing: -.01em; white-space: nowrap; }
+.section-note {
+  font-size: max(11px, .8125rem);
+  color: var(--jus-text-on-backdrop-secondary);
+  text-shadow: 0 0 .25rem var(--jus-text-halo), 0 0 .75rem var(--jus-text-halo);
+}
+
+/* ───────── 卡片：Apollo 账户页卡片的同一块玻璃与 99° 光影 ───────── */
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.card, .list {
+  box-sizing: border-box;
+  border-radius: .75rem;
+  background: var(--card-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 .5px rgb(17 24 39 / 9%), var(--glass-shadow);
+  --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, .45) 1.55%, rgba(245, 245, 245, .82) 97.74%);
+}
+[data-theme="dark"] .card, [data-theme="dark"] .list {
+  --card-sheen: linear-gradient(99deg, rgba(255, 255, 255, .11) 1.55%, rgba(255, 255, 255, .02) 97.74%);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 8.125rem;
+  padding: .625rem calc(1.25rem - 1px);
+  min-width: 0;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; height: 2.5rem; gap: .5rem; }
+.card-title { font-size: max(11px, .875rem); font-weight: 600; color: var(--jus-color-global-neutrals-text-secondary); }
+.card-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 2.25rem;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-sub {
+  margin-top: auto;
+  padding-bottom: .375rem;
+  font-size: max(11px, .8125rem);
+  color: var(--jus-color-global-neutrals-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-sub .warn { color: var(--jus-color-global-functional-error-text); }
+a.card, button.card { cursor: pointer; text-align: left; font: inherit; color: inherit; text-decoration: none;
+  transition: transform .2s cubic-bezier(.2, .75, .25, 1), box-shadow .2s ease; }
+a.card:active, button.card:active { transform: scale(.985); }
+
+/* ───────── 分组列表（iOS inset grouped）：一块玻璃，行之间是从文字线开始的细线 ───────── */
+
+.list { padding: 0; overflow: hidden; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  min-height: 3.5rem;
+  padding: .625rem calc(1.25rem - 1px);
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(1.25rem - 1px);
+  right: 0;
+  border-top: .5px solid var(--jus-color-global-neutrals-text-dividers);
+}
+button.row, a.row { cursor: pointer; }
+button.row:hover, a.row:hover { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 6%, transparent); }
+button.row:focus-visible, a.row:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .75rem; }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 1rem; font-weight: 500; line-height: 1.375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-sub {
+  font-size: max(11px, .8125rem);
+  line-height: 1.125rem;
+  color: var(--jus-color-global-neutrals-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-end { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .125rem; }
+.row-chevron { flex: none; width: .5rem; height: .875rem; color: var(--jus-color-global-neutrals-text-placeholder); margin-right: -.125rem; }
+.list-empty { padding: 1.5rem calc(1.25rem - 1px); color: var(--jus-color-global-neutrals-text-secondary); font-size: max(11px, .875rem); }
+
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--jus-color-global-neutrals-text-secondary); }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+
+/* ───────── 按钮 ───────── */
+
+/* 页头标题行右侧的主操作：Apollo“退出登录”同一颗蓝色胶囊 */
+.pill {
+  border: none;
+  background: var(--jus-color-global-icon-blue);
+  border-radius: .6875rem;
+  padding: 0 .6875rem;
+  height: 1.5rem;
+  min-width: 4.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  box-shadow: 0 .125rem .25rem 0 rgba(0, 0, 0, .25);
+  cursor: pointer;
+  font: inherit;
+  font-size: max(11px, .75rem);
+  color: white;
+  white-space: nowrap;
+  position: relative;
+}
+/* 胶囊只有 24px 高：点击区向外扩到 44px，看不见 */
+.pill::after { content: ""; position: absolute; inset: -10px -4px; }
+.pill:disabled { opacity: .5; cursor: default; }
+.pill:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 3px; }
+
+.btn {
+  cursor: pointer;
+  border: 1px solid var(--jus-color-global-icon-blue);
+  color: var(--jus-color-global-text-blue);
+  background: transparent;
+  border-radius: .5rem;
+  padding: .45rem 1rem;
+  font: inherit;
+  font-size: max(11px, .875rem);
+  min-height: 2.25rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  position: relative;
+}
+/* 看起来 36px，点得到 44px（HIG 最小触控） */
+.btn::before { content: ""; position: absolute; inset: -5px 0; }
+.btn.primary { background: var(--jus-color-global-icon-blue); color: white; }
+.btn.danger { border-color: var(--jus-color-global-functional-error); color: var(--jus-color-global-functional-error-text); }
+.btn.danger.primary { background: var(--jus-color-global-functional-error); color: white; }
+.btn:hover:not(:disabled) { filter: brightness(.92); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, .link:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 3px; }
+
+/* 文字按钮（HIG plain button）：蓝字，没有框 */
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: max(11px, .9375rem);
+  color: var(--jus-color-global-text-blue);
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  white-space: nowrap;
+}
+.link::after { content: ""; position: absolute; inset: -12px -6px; }
+.link:disabled { opacity: .45; cursor: default; }
+.link.danger { color: var(--jus-color-global-functional-error-text); }
+
+/* 图标按钮：图标落在文字线上，44px 点击区向外扩 */
+.icon-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .75rem;
+  flex: none;
+}
+.icon-btn svg { width: 1.25rem; height: 1.25rem; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+
+/* 弹出式选择（HIG pop-up button）：文字 + 上下箭头，点开是系统菜单 */
+.popup {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 70%, transparent);
+  /* 发丝边用内阴影画，不占尺寸：任何像素密度下胶囊都与搜索框一样高 */
+  box-shadow: inset 0 0 0 .5px var(--jus-color-global-neutrals-text-dividers);
+  font-size: max(11px, .875rem);
+}
+.popup select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  /* 选择框本身高 44px（触控），负外边距让胶囊外观仍是 36px */
+  box-sizing: border-box;
+  height: calc(2.25rem + 8px);
+  padding: 0 1.75rem 0 .75rem;
+  margin-block: -4px; /* 外观高度仍是 2.25rem，与搜索框齐平 */
+  cursor: pointer;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+}
+.popup::after {
+  content: "";
+  position: absolute;
+  right: .7rem;
+  top: 50%;
+  width: .375rem;
+  height: .375rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  opacity: .55;
+  pointer-events: none;
+}
+.popup:focus-within { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
+/* 正在筛选的那一项：蓝字浅蓝底（没有筛选时显示维度名） */
+.popup.active { color: var(--jus-color-global-text-blue); background: color-mix(in srgb, var(--jus-color-global-icon-blue) 12%, transparent); box-shadow: none; font-weight: 600; }
+.popup select:focus { outline: 0; }
+.popup select option { color: initial; }
+
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 2.25rem;
+  padding: 0 .75rem;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--jus-color-icarus-surface) 70%, transparent);
+  border: .5px solid var(--jus-color-global-neutrals-text-dividers);
+  box-sizing: border-box;
+}
+.search svg { width: 1rem; height: 1rem; opacity: .55; flex: none; }
+.search input { border: 0; background: transparent; color: inherit; font: inherit; font-size: max(11px, .875rem); outline: 0; min-width: 0; width: 100%; }
+.search:focus-within { border-color: var(--jus-color-global-icon-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--jus-color-global-icon-blue) 25%, transparent); }
+
+/* 月份切换：‹ 2026年11月 › */
+.stepper { display: inline-flex; align-items: center; gap: 1rem; }
+.stepper-label { font-size: 1.0625rem; font-weight: 600; min-width: 7.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ───────── 徽标：状态与来历，永远是小字 + 浅底 ───────── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 .4375rem;
+  border-radius: .625rem;
+  font-size: max(11px, .6875rem);
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: .01em;
+  color: var(--jus-color-global-neutrals-text-secondary);
+  background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 12%, transparent);
+}
+.badge.blue { color: var(--jus-color-global-text-blue); background: color-mix(in srgb, var(--jus-color-global-icon-blue) 14%, transparent); }
+.badge.green { color: color-mix(in srgb, var(--jus-color-global-functional-success) 70%, var(--jus-color-global-neutrals-text-primary)); background: color-mix(in srgb, var(--jus-color-global-functional-success) 16%, transparent); }
+.badge.amber { color: color-mix(in srgb, var(--jus-color-global-functional-warning) 45%, var(--jus-color-global-neutrals-text-primary)); background: color-mix(in srgb, var(--jus-color-global-functional-warning) 24%, transparent); }
+.badge.red { color: var(--jus-color-global-functional-error-text); background: color-mix(in srgb, var(--jus-color-global-functional-error) 14%, transparent); }
+
+/* ───────── 提示条（业务错误、网络错误、空状态） ───────── */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: .75rem calc(1.25rem - 1px);
+  border-radius: .75rem;
+  font-size: max(11px, .875rem);
+  line-height: 1.4;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.notice > span { flex: 1; min-width: 12rem; }
+.notice.error { border-color: color-mix(in srgb, var(--jus-color-global-functional-error) 45%, transparent); }
+.notice.error > span { color: var(--jus-color-global-functional-error-text); }
+.notice.info { border-color: color-mix(in srgb, var(--jus-color-global-icon-blue) 35%, transparent); }
+
+.empty {
+  text-align: center;
+  padding: 3rem 1.25rem;
+  color: var(--jus-text-on-backdrop-secondary);
+  text-shadow: 0 0 .25rem var(--jus-text-halo), 0 0 .75rem var(--jus-text-halo);
+}
+.empty h3 { font-size: 1.125rem; font-weight: 600; color: var(--jus-color-global-neutrals-text-primary); margin-bottom: .375rem; }
+.empty p { font-size: max(11px, .875rem); margin-bottom: 1.25rem; }
+
+/* 骨架：只在第一次加载时出现 */
+.skeleton { display: block; border-radius: .375rem; background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 14%, transparent);
+  animation: heph-pulse 1.4s ease-in-out infinite; }
+@keyframes heph-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ───────── 紧凑布局（<980）：同 Apollo 账户页，最宽 42rem，以分界线为准 ───────── */
+
+@media (max-width: 979px) {
+  .page {
+    width: 100%;
+    max-width: 42rem;
+    padding: 1.25rem max(1.25rem, env(safe-area-inset-right)) calc(4rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  }
+  .page-bar, .section-head { padding: 0; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .section { margin-top: 1.75rem; }
+}
+/* 手机（<768）：卡片两列、约 2:1 横向长方形，标题在上、数在下 */
+@media (max-width: 767px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .card { height: auto; min-height: 5.25rem; padding: .75rem calc(.875rem - 1px); border-radius: 1rem; gap: .125rem; }
+  .card-head { height: auto; }
+  .card-title { font-size: .8125rem; }
+  .card-value { font-size: 1.25rem; line-height: 1.75rem; }
+  .card-sub { padding-bottom: 0; font-size: .75rem; }
+  .row { padding: .625rem calc(1rem - 1px); }
+  .row + .row::before { left: calc(1rem - 1px); }
+  .list { border-radius: 1rem; }
+  .notice { padding: .75rem calc(1rem - 1px); }
+  .popup select { max-width: 10rem; }
+}
+@media (max-width: 359px) {
+  .cards { grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+}

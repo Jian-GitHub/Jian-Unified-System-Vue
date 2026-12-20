@@ -1,36 +1,50 @@
-import './assets/css/main.css'
-// Programmatic services are not discovered by the template component resolver.
-import 'element-plus/es/components/message-box/style/css'
-import 'element-plus/es/components/message/style/css'
+// 入口：Apollo 的全局样式（主题 token、玻璃、紧凑布局下的对话框）+ 本应用的骨架样式，i18n 与路由。
+
+import '@apollo/assets/main.css'
+import '@apollo/assets/css/hit-area.css'
+import 'element-plus/theme-chalk/el-message.css'
+import './styles.css'
 
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import { i18n } from './i18n'
-
+import { createI18n } from 'vue-i18n'
+import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
-import router from './router'
 
-import { useSessionStore } from '@/store/session'
-import { useSettingsStore } from '@/store/settings'
-import { bindSessionAccessor, bindAccessErrorHandler } from '@/api/axiosInstance'
+// 自己的文案一种语言一个文件；Apollo 设置胶囊要用的几条（外观、语言名、“语言”）直接取 Apollo 的文案，两边永远一致
+const own = import.meta.glob<{ default: Record<string, any> }>('./locales/*.json', { eager: true })
+const apollo = import.meta.glob<{ default: Record<string, any> }>(
+  ['../../apollo/src/locales/*/login/login.json', '../../apollo/src/locales/*/languages/languages.json', '../../apollo/src/locales/*/user/info.json'],
+  { eager: true },
+)
+const messages: Record<string, any> = {}
+for (const [path, mod] of Object.entries(own)) {
+  const lang = path.match(/locales\/(\w+)\.json$/)![1]
+  messages[lang] = { ...messages[lang], ...mod.default }
+}
+for (const [path, mod] of Object.entries(apollo)) {
+  const lang = path.match(/locales\/(\w+)\//)![1]
+  const m = mod.default
+  const picked: Record<string, unknown> = {}
+  if (m.appearance) picked.appearance = m.appearance
+  if (m.languages) picked.languages = m.languages
+  if (m.info_page) picked.info_page = { actions: { language: { title: m.info_page.actions.language.title } } }
+  messages[lang] = { ...messages[lang], ...picked }
+}
 
-const app = createApp(App)
-const pinia = createPinia()
-// Pinia must be installed BEFORE any store is read — install it first.
-app.use(pinia)
+const i18n = createI18n({ legacy: false, locale: 'zh', fallbackLocale: 'en', messages })
 
-// Session accessor must be registered before any axios call fires.
-bindSessionAccessor(() => useSessionStore())
-bindAccessErrorHandler((status) => {
-  const route = router.currentRoute.value
-  if (route.meta.requiresAuth) router.replace({ name: 'auth-error', query: { reason: status === 403 ? 'denied' : 'expired', from: route.fullPath } })
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', name: 'overview', component: () => import('./pages/OverviewPage.vue') },
+    { path: '/work', name: 'work', component: () => import('./pages/WorkPage.vue') },
+    { path: '/invoices', name: 'invoices', component: () => import('./pages/InvoicesPage.vue') },
+    { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
+    { path: '/auth/error', name: 'auth-error', component: () => import('./pages/AuthErrorPage.vue'), meta: { public: true } },
+    // v1 的地址（Apollo 里的链接、书签）
+    { path: '/dashboard', redirect: '/' },
+    { path: '/:rest(.*)*', redirect: '/' },
+  ],
 })
 
-// Now that Pinia is active, build the i18n instance from persisted settings.
-const settings = useSettingsStore()
-i18n.global.locale.value = settings.language
-
-app.use(i18n)
-app.use(router)
-
-app.mount('#app')
+createApp(App).use(i18n).use(router).mount('#app')
