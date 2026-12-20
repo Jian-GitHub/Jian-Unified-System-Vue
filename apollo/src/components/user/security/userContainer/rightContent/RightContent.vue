@@ -1,3 +1,8 @@
+<script lang="ts">
+// 本会话（这个 token）是否已经加载过一次卡片数据；模块级，组件重挂载时保留
+let loadedForToken: string | null = null
+</script>
+
 <script setup lang="ts">
 import UserActionCard from "@/components/user/security/userContainer/rightContent/UserActionCard.vue";
 // import { useRouter } from 'vue-router';
@@ -82,13 +87,17 @@ function loadUserInfo(resp: AxiosResponse<UserInfoResponseData>) {
 }
 
 onMounted(async () => {
-  store.actionsIds.infoActions.forEach(id => {
-    store.setActionCardStatus(0, id, true)
-  })
-  store.actionsIds.securityActions.forEach(id => {
-    if (id === 206) return
-    store.setActionCardStatus(1, id, true)
-  })
+  // 窄屏切换分段时本组件会重新挂载（滑动动画需要）。数据已经加载过就不再显示骨架屏，只在后台静默刷新。
+  if (loadedForToken !== store.token) {
+    loadedForToken = store.token
+    store.actionsIds.infoActions.forEach(id => {
+      store.setActionCardStatus(0, id, true)
+    })
+    store.actionsIds.securityActions.forEach(id => {
+      if (id === 206) return
+      store.setActionCardStatus(1, id, true)
+    })
+  }
 
   const [userInfo, securityInfo] = await Promise.allSettled([
     GetUserInfo(),

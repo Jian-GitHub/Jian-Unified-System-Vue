@@ -48,6 +48,11 @@
     "expired": "로그인 링크가 만료되었습니다. 다시 로그인해 주세요."
   },
   "appearance": {
-    "dark_mode": "다크 모드"
+    "dark_mode": "다크 모드",
+    "title": "화면 스타일",
+    "light": "라이트",
+    "dark": "다크",
+    "auto": "자동",
+    "settings_label": "화면 스타일 및 언어"
   }
 }

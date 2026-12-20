@@ -10,8 +10,12 @@ import { provide } from "vue";
 const sessionStore = useSessionStore()
 
 const menuItemIndex: Ref<number> = ref(0);
+// 切换方向：往右一段时内容从右滑入，往左则从左滑入（只在窄屏有动画，见样式）
+const slideName: Ref<string> = ref('seg-next')
 
 function setMenuItemIndex(val: number) {
+  if (val === menuItemIndex.value) return
+  slideName.value = val > menuItemIndex.value ? 'seg-next' : 'seg-prev'
   menuItemIndex.value = val
 }
 
@@ -39,7 +43,9 @@ provide('setMenuItemIndex', setMenuItemIndex)
 
     <!-- 右侧内容区域 -->
 <!--    <div class="jus-apollo-user-container-content" v-if="globalStore.userPageItemIndex === 0" style="color: var(&#45;&#45;jus-color-global-neutrals-text-primary)">Hello, World!</div>-->
-    <RightContent class="jus-apollo-user-container-content" :page-content="pageContent"/>
+    <Transition :name="slideName" mode="out-in">
+      <RightContent :key="menuItemIndex" class="jus-apollo-user-container-content" :page-content="pageContent"/>
+    </Transition>
 
   </div>
 </template>
@@ -81,5 +87,17 @@ provide('setMenuItemIndex', setMenuItemIndex)
     margin: 0 auto;
     box-sizing: border-box;
   }
+}
+
+/* 窄屏切换分段：旧内容向一侧滑出并淡出，新内容从另一侧滑入并淡入；桌面不做动画（没有 transition 即瞬时完成） */
+@media (max-width: 979px) {
+  .jus-apollo-user-container { overflow-x: clip; } /* 滑动中的内容不会撑出横向滚动 */
+  .seg-next-enter-active, .seg-next-leave-active,
+  .seg-prev-enter-active, .seg-prev-leave-active { transition: transform .2s cubic-bezier(.3, .8, .25, 1), opacity .2s ease; }
+  .seg-next-enter-from, .seg-prev-leave-to { transform: translateX(1.5rem); opacity: 0; }
+  .seg-next-leave-to, .seg-prev-enter-from { transform: translateX(-1.5rem); opacity: 0; }
+}
+@media (max-width: 979px) and (prefers-reduced-motion: reduce) {
+  .seg-next-enter-from, .seg-prev-leave-to, .seg-next-leave-to, .seg-prev-enter-from { transform: none; }
 }
 </style>

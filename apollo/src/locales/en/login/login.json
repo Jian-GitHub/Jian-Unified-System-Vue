@@ -48,6 +48,11 @@
     "expired": "This sign-in link has expired. Sign in again."
   },
   "appearance": {
-    "dark_mode": "Dark mode"
+    "dark_mode": "Dark mode",
+    "title": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "auto": "Auto",
+    "settings_label": "Appearance & language"
   }
 }

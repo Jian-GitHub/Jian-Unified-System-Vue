@@ -22,6 +22,8 @@ const menuItems = [
   <div class="side-menu">
     <!-- 手机上整条菜单是一枚液体玻璃分段控件；桌面隐藏 -->
     <GlassSurface class="side-menu-glass"/>
+    <!-- 选中滑块：切换时从一段滑到另一段（iOS 分段控件），而不是瞬间跳过去 -->
+    <span class="seg-thumb" aria-hidden="true" :style="{ transform: `translateX(${menuItemIndex * 100}%)` }"/>
     <div v-for="(item, index) in menuItems"
          :key="menuItems.indexOf(item)"
          role="button"
@@ -37,7 +39,7 @@ const menuItems = [
 </template>
 
 <style scoped>
-.side-menu-glass { display: none; }
+.side-menu-glass, .seg-thumb { display: none; }
 
 .side-menu {
   margin-top: 2.44rem;
@@ -94,6 +96,20 @@ const menuItems = [
   }
   .side-menu-glass { display: block; }
   .menu-item { position: relative; z-index: 1; }
+  .seg-thumb {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: 0.125rem; bottom: 0.125rem; left: 0.125rem;
+    width: calc((100% - 0.25rem) / 2);
+    border-radius: 0.4375rem;
+    background: var(--jus-color-icarus-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+    /* 带一点回弹感的缓动，时长与 iOS 分段控件相近 */
+    transition: transform .32s cubic-bezier(.3, .8, .25, 1);
+    will-change: transform;
+  }
+  .menu-item { z-index: 2; }
   .menu-item {
     flex: 1;
     justify-content: center;
@@ -102,16 +118,14 @@ const menuItems = [
     border-radius: 0.4375rem;
     font-size: 0.8125rem;
     letter-spacing: 0;
-    transition: background-color .2s ease, box-shadow .2s ease;
+    transition: color .25s ease;
   }
   .menu-item.active {
     font-size: 0.8125rem;
     letter-spacing: 0;
-    background: var(--jus-color-icarus-surface);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
   }
 }
 @media (max-width: 979px) and (prefers-reduced-motion: reduce) {
-  .menu-item { transition: none; }
+  .menu-item, .seg-thumb { transition: none; }
 }
 </style>

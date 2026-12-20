@@ -218,11 +218,10 @@ const logout = async () => {
 }
 
 /* 紧凑布局（<980）：页头与内容同宽（最多 42rem）居中；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏。
-   右上角固定的设置胶囊（Settings.vue）占据视口右侧 --pill-reserve 的宽度，第一行只在它真的会压到时才让位，
-   所以缩到最小也不会被胶囊盖住；第二行（标题、退出登录）在胶囊下方，保持在文字线上。 */
+   右上角固定的外观与语言按钮（Settings.vue，22px 图标）右缘就落在这一栏的右文字线上，第一行右侧给它让出 图标 + 0.75rem 间隔，
+   所以缩到最小也不会被盖住；第二行（标题、退出登录）在它下方，退出登录的右缘和图标同一条线。 */
 @media (max-width: 979px) {
   .jus-apollo-head {
-    --pill-reserve: 10.5rem;   /* 胶囊 8.75rem + 右边距 1rem + 与文字至少 0.75rem 的间隔 */
     width: 100%;
     max-width: 42rem;
     margin: 0 auto;
@@ -233,14 +232,10 @@ const logout = async () => {
     border-radius: 0;
   }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
-  /* 让位 = 胶囊占的宽度 − 页头右侧到视口右缘的距离（页头外边距 + 内边距 1.25rem），不足 0 则不让 */
-  .jus-apollo-header { padding-right: max(0px, calc(var(--pill-reserve) - (100vw - min(100vw, 42rem)) / 2 - 1.25rem)); }
+  .jus-apollo-header { padding-right: calc(22px + 0.75rem); }
   .jus-apollo-head-title-section { min-height: 2.75rem; }
   .jus-apollo-head-page-title { font-size: 1.25rem; text-shadow: none; }
   .jus-apollo-header-nav-item { text-shadow: none; }
   .jus-apollo-head-logout-button { height: 1.75rem; font-size: .8125rem; box-shadow: none; }
-}
-@media (max-width: 767px) {
-  .jus-apollo-head { --pill-reserve: 10rem; } /* 手机上胶囊更小（8.25rem，右边距 1rem，Settings.vue） */
 }
 </style>
