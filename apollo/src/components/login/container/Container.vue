@@ -451,7 +451,7 @@ const emit = defineEmits<{
   grid-template-rows: 0fr;
   align-self: stretch;
   margin-top: calc(-1 * var(--form-gap, 1.125rem)); /* 收起时抵掉父级 gap，不留空隙 */
-  transition: grid-template-rows .24s cubic-bezier(.2, .8, .2, 1) .08s, margin-top .24s cubic-bezier(.2, .8, .2, 1) .08s;
+  transition: grid-template-rows .28s cubic-bezier(.2, .8, .2, 1), margin-top .28s cubic-bezier(.2, .8, .2, 1); /* 与展开同步同时长：总高度单调变化，不会先胀后缩 */
 }
 .jus-apollo-container-row.open {
   grid-template-rows: 1fr;

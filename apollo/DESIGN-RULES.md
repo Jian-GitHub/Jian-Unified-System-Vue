@@ -78,3 +78,13 @@ yourself before you ship. Jian should never have to point one of these out.
 
 - In scoped styles, `:global(...) .x` is silently dropped. Use `[data-theme="dark"] .x` directly, or an unscoped
   `<style>` block.
+
+## Login page on phones (<768)
+
+- Pattern: brand title + iOS segmented control (登录 | 注册) + ONE form that morphs in place
+  (confirm-password row expands, forgot link collapses). Fields the user typed never move away.
+- Rejected by Jian (do not bring back): vertical panel swap, circular ripple sweep, wired/frosted
+  glass login panel.
+- Rows that swap must animate together with the same duration so the card height changes
+  monotonically (no grow-then-shrink).
+- Full-width brand-blue CTA; disabled = neutral grey, never a tinted brand colour.
