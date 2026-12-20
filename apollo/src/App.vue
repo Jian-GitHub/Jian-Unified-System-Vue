@@ -74,10 +74,13 @@ onBeforeUnmount(() => {
 });
 
 import Settings from "@/components/login/setting/Settings.vue";
+import HdrGlow from "@/components/HdrGlow.vue";
 </script>
 
 <template>
   <main class="jus-apollo-page">
+    <!-- 背景里两小团缓慢漂移的“HDR”光（keeper 的 WebGL 写法，见 HdrGlow.vue） -->
+    <HdrGlow/>
     <router-view/>
     <!-- 账户页的主题/语言在页头导航行里（UserHead），其它页面放右上角 -->
     <Settings class="jus-apollo-page-settings"/>
