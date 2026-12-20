@@ -247,5 +247,39 @@ function openActionDialog(id: number) {
 @media (max-width: 979px) {
   .user-action-card { width: auto; min-width: 0; }
 }
+/* 手机（<768）：两列方块卡片（iOS“设置/健康”的卡片做法）。图标在左上，下方 15 粗体标题，
+   再下方 13 灰色摘要；每行单行截断，不换行撑高。整块可点，远大于 44pt。保留 99° 光影与玻璃。 */
+@media (max-width: 767px) {
+  .user-action-card {
+    height: auto;
+    min-height: 7rem;
+    padding: .875rem calc(.875rem - 1px);
+    border-radius: 1rem;
+    gap: .375rem;
+  }
+  .card-header {
+    height: auto;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: .5rem;
+    min-width: 0;
+  }
+  .card-icon { width: 1.5rem; height: 1.5rem; align-items: flex-start; justify-content: flex-start; }
+  .card-icon svg, .card-icon img { width: 1.375rem; height: 1.375rem; }
+  .card-title {
+    max-width: 100%;
+    font-size: .9375rem; line-height: 1.25rem; letter-spacing: 0;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .card-content { height: auto; min-width: 0; align-items: stretch; }
+  .card-content p {
+    display: block;
+    flex: none; /* 桌面的 flex:1 0 0 遇到 overflow:hidden 会把行高压成 0 */
+    font-size: .8125rem; line-height: 1.125rem;
+    color: var(--jus-color-global-neutrals-text-secondary);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .card-content p:empty { display: none; }
+}
 
 </style>

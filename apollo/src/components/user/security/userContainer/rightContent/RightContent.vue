@@ -187,4 +187,7 @@ onMounted(async () => {
     margin-top: 1.5rem;
   }
 }
+@media (max-width: 767px) {
+  .cards-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+}
 </style>
