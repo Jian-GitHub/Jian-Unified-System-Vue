@@ -59,9 +59,12 @@ yourself before you ship. Jian should never have to point one of these out.
 - Liquid glass is the keeper GlassSurface as is: 2px blur, SVG edge refraction, thin tint, highlights and gradient rim.
   Do not replace it with heavier frosted layers. Safari has no SVG refraction and falls back to frost; this is a
   known, accepted fallback.
-- No coloured backdrop (Jian: ugly). The keeper "brighter than white" WebGL trick (premultipliedAlpha:false) is not
-  real HDR: iOS composites the unpremultiplied colour even where alpha is ~0, so a full-screen canvas washes the page
-  (a grey wedge, then a white sheet). Do not use it full-screen.
+- Page backdrop = HdrBackdrop.vue, a FAITHFUL port of keeper's WebGL ribbons (Jian wants its HDR look). Do not
+  "improve" it: brightness lives only in three thin flowing ribbons, the 6 colour pools only pick the hue, alpha is
+  edge*(.08 + energy*k) fading to 0 at the screen edges, and the container has opacity .8/.94 plus the hairline.
+  Our own big gaussian pools (high alpha, saturated colour over the whole canvas) washed the iPhone page white or
+  pink/blue, and big CSS colour fields were rejected. Never invent new full-screen colour layers.
+- body stays transparent; the Figma gradient lives on html, or it covers the z-index:-1 backdrop.
 - Never animate opacity or filter on an ancestor of a backdrop-filter layer: animate transform and fade the content.
 
 ## CSS gotchas
