@@ -43,9 +43,12 @@ function onQueryChange(e: MediaQueryListEvent) {
   if (!e.matches) open.value = false
 }
 function focusables(): HTMLElement[] {
-  return menu.value ? [...menu.value.querySelectorAll<HTMLElement>('button')] : []
+  return menu.value ? [...menu.value.querySelectorAll<HTMLElement>('button, [tabindex="0"]')] : []
 }
+// 只有用键盘打开/切层时才把焦点移进菜单（iOS 触控不移焦点，也就不会无端出现焦点框）
+let viaKeyboard = false
 function focusFirst() {
+  if (!viaKeyboard) return
   nextTick(() => (menu.value?.querySelector<HTMLElement>('[aria-checked="true"]') ?? focusables()[0])?.focus({preventScroll: true}))
 }
 function openMenu() {
@@ -61,7 +64,8 @@ function close(returnFocus = false) {
   open.value = false
   if (returnFocus) nextTick(() => trigger.value?.focus({preventScroll: true}))
 }
-function toggleMenu() {
+function toggleMenu(e?: MouseEvent) {
+  viaKeyboard = !!e && e.detail === 0 // 键盘触发的 click 没有点击次数
   if (open.value) close(true); else openMenu()
 }
 function chooseLanguage(lang: string) {
@@ -72,6 +76,7 @@ function onKeyDown(e: KeyboardEvent) {
   if (!open.value) return
   if (e.key === 'Escape') {
     e.preventDefault()
+    viaKeyboard = true
     if (view.value !== 'root') go('root'); else close(true)
     return
   }
@@ -126,7 +131,7 @@ onBeforeUnmount(() => {
     <Transition name="settings-menu">
       <div v-if="open" id="jus-apollo-settings-menu" ref="menu" class="settings-menu" role="dialog"
            :aria-label="t('appearance.settings_label')">
-        <GlassSurface/>
+        <GlassSurface vivid/>
         <Transition :name="view === 'root' ? 'menu-pop' : 'menu-push'" mode="out-in" @after-enter="focusFirst">
           <!-- 根层：两行，右侧是当前值 -->
           <div v-if="view === 'root'" key="root" class="settings-menu-page">
@@ -141,7 +146,7 @@ onBeforeUnmount(() => {
               </Transition>
               <DayNightToggleButton class="settings-menu-switch" style="font-size: 0.0214rem;"/>
             </div>
-            <button type="button" class="settings-menu-row" @click="go('language')">
+            <button type="button" class="settings-menu-row" @click="viaKeyboard = $event.detail === 0; go('language')">
               <Translate class="settings-menu-icon" aria-hidden="true"/>
               <span class="settings-menu-label">{{ t('info_page.actions.language.title') }}</span>
               <span class="settings-menu-value">{{ t('languages.' + nowLanguage + '.original') }}</span>
@@ -153,7 +158,7 @@ onBeforeUnmount(() => {
 
           <!-- 子菜单：顶部返回行 + 选项（勾在前面，iOS 菜单的写法）；语言列表限高，只有列表滚动 -->
           <div v-else :key="view" class="settings-menu-page">
-            <button type="button" class="settings-menu-row settings-menu-back" @click="go('root')">
+            <button type="button" class="settings-menu-row settings-menu-back" @click="viaKeyboard = $event.detail === 0; go('root')">
               <svg class="settings-menu-chevron back" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -357,11 +362,14 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  width: 100%;
+  /* iOS 菜单：按下/悬停/键盘焦点的高亮是一块内缩 4px 的圆角底，文字仍在 1rem 的文字线上 */
+  width: calc(100% - 0.5rem);
+  margin: 0 0.25rem;
   min-height: 2.75rem;
   box-sizing: border-box;
-  padding: 0 1rem;
+  padding: 0 0.75rem;
   border: none;
+  border-radius: 0.625rem;
   background: none;
   color: inherit;
   font: inherit;
@@ -377,13 +385,24 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .settings-menu-options > .settings-menu-row + .settings-menu-row::before {
   content: "";
   position: absolute;
-  top: 0; left: 1rem; right: 0;
+  top: 0; left: 0.75rem; right: 0.75rem; /* 两端都收在文字线上 */
   height: 1px;
   background: var(--jus-color-global-neutrals-text-dividers);
+  transition: opacity .15s ease;
 }
-.settings-menu-row:hover, .settings-menu-row:active { background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 7%, transparent); }
+button.settings-menu-row:hover, button.settings-menu-row:active { background: color-mix(in srgb, var(--jus-color-global-neutrals-text-primary) 8%, transparent); }
+/* 键盘焦点：画在这块圆角底的内侧（inset），不会被面板的圆角或溢出裁掉 */
 .settings-menu-row:focus { outline: none; }
-.settings-menu-row:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: 0.5rem; }
+.settings-menu-row:focus-visible {
+  background: color-mix(in srgb, var(--jus-color-global-icon-blue) 12%, transparent);
+  box-shadow: inset 0 0 0 2px var(--jus-color-global-icon-blue);
+}
+/* 高亮时它上下的分隔线让开，高亮块是完整的圆角 */
+.settings-menu-row:hover::before, .settings-menu-row:focus-visible::before,
+.settings-menu-row:hover + .settings-menu-row::before, .settings-menu-row:focus-visible + .settings-menu-row::before { opacity: 0; }
+/* 昼夜开关的键盘焦点：开关外 2px 的圆环（行内上下各有 10px 余量，不会被裁） */
+.settings-menu :deep(.day-night-toggle-components:focus) { outline: none; }
+.settings-menu :deep(.day-night-toggle-components:focus-visible) { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 .settings-menu-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--jus-color-global-neutrals-text-secondary); }
 .settings-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-menu-value {
@@ -409,7 +428,7 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 /* 返回行：和 iOS 子菜单的标题一样，字重稍重、颜色次级，下面一条通栏细线 */
 .settings-menu-back { font-weight: 600; color: var(--jus-color-global-neutrals-text-secondary); }
 .settings-menu-back::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: -1px; height: 1px;
   background: var(--jus-color-global-neutrals-text-dividers);
 }
 /* 选项：勾在前面占固定一列，未选中的行留空位，文字始终对齐 */
@@ -429,13 +448,19 @@ el-dropdown-link el-tooltip__trigger el-tooltip__trigger
 .menu-push-enter-from, .menu-pop-leave-to { opacity: 0; transform: translateX(1rem); }
 .menu-push-leave-to, .menu-pop-enter-from { opacity: 0; transform: translateX(-1rem); }
 
-.settings-menu-enter-active { transition: opacity .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1); }
-.settings-menu-leave-active { transition: opacity .15s ease, transform .15s ease; }
-.settings-menu-enter-from, .settings-menu-leave-to { opacity: 0; transform: scale(.92); }
+/* 展开/收起只动 transform：祖先上的 opacity 会让玻璃的 backdrop-filter 在动画期间失效（Chromium/WebKit 都会），
+   所以玻璃层每一帧都是完整的；淡入淡出只作用在玻璃之上的内容页上。 */
+.settings-menu-enter-active { transition: transform .26s cubic-bezier(.2, .9, .25, 1.04); }
+.settings-menu-leave-active { transition: transform .16s cubic-bezier(.4, 0, 1, 1); }
+.settings-menu-enter-from { transform: scale(.55); }
+.settings-menu-leave-to { transform: scale(.4); }
+.settings-menu-enter-active .settings-menu-page { transition: opacity .2s ease .04s; }
+.settings-menu-leave-active .settings-menu-page { transition: opacity .1s ease; }
+.settings-menu-enter-from .settings-menu-page, .settings-menu-leave-to .settings-menu-page { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .settings-trigger-icon, .label-fade-enter-active, .label-fade-leave-active { transition: none; }
-  .settings-menu-enter-from, .settings-menu-leave-to,
+  .settings-menu-enter-from, .settings-menu-leave-to { transform: none; }
   .menu-push-enter-from, .menu-push-leave-to, .menu-pop-enter-from, .menu-pop-leave-to { transform: none; }
 }
 </style>

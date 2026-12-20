@@ -12,6 +12,10 @@
  */
 import {onBeforeUnmount, onMounted, ref, useId} from 'vue'
 
+// vivid：浮层（如设置菜单）用的更明显的液体边缘。不依赖 SVG 折射，Safari 也看得到：
+// 边缘一圈单独做更强的模糊 + 提亮 + 饱和（模拟边缘把背景“弯”进来），再加左上/右下的高光弧和更亮的描边。
+defineProps<{ vivid?: boolean }>()
+
 const filterId = `glass-lens-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const surface = ref<HTMLDivElement>()
 const filter = ref<SVGFilterElement>()
@@ -90,8 +94,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="surface" class="glass-surface" aria-hidden="true">
+  <div ref="surface" class="glass-surface" :class="{ vivid }" aria-hidden="true">
     <div class="glass-base"/>
+    <div v-if="vivid" class="glass-edge"/>
     <div class="glass-lens" :style="{backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})`}"/>
     <div class="glass-rim"/>
     <svg class="glass-filter" focusable="false">
@@ -191,7 +196,68 @@ onBeforeUnmount(() => {
       rgb(255 255 255 / 8%) 74%, rgb(255 255 255 / 3%));
 }
 
+/* ---------- vivid：明显的液体边缘 ---------- */
+.glass-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(6px) saturate(1.5) brightness(1.06);
+  backdrop-filter: blur(6px) saturate(1.5) brightness(1.06);
+  /* 四边各一条 10px 的渐隐遮罩：边缘最强，向里柔和过渡，不出现一刀切的“边框” */
+  --edge-fade: 10px;
+  -webkit-mask:
+      linear-gradient(to right, #000, transparent var(--edge-fade)),
+      linear-gradient(to left, #000, transparent var(--edge-fade)),
+      linear-gradient(to bottom, #000, transparent var(--edge-fade)),
+      linear-gradient(to top, #000, transparent var(--edge-fade));
+  mask:
+      linear-gradient(to right, #000, transparent var(--edge-fade)),
+      linear-gradient(to left, #000, transparent var(--edge-fade)),
+      linear-gradient(to bottom, #000, transparent var(--edge-fade)),
+      linear-gradient(to top, #000, transparent var(--edge-fade));
+}
+/* 边缘带的内侧不是一刀切：再叠一圈柔和的内发光，让光从边缘向里渐隐 */
+.vivid.glass-surface::after {
+  inset: 0;
+  box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 35%),
+      inset 0 1.5px 0 rgb(255 255 255 / 95%),
+      inset 1.5px 0 0 rgb(255 255 255 / 55%),
+      inset 0 -1px 0 rgb(255 255 255 / 45%),
+      inset 0 0 12px rgb(255 255 255 / 22%),
+      inset 0 0 2px rgb(255 255 255 / 45%);
+  background:
+      radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 30%), transparent 35%),
+      radial-gradient(90% 50% at 100% 100%, rgb(255 255 255 / 18%), transparent 38%);
+}
+.vivid .glass-rim {
+  padding: 1.5px;
+  background: conic-gradient(from 200deg, #fff, rgb(255 255 255 / 25%) 18%, rgb(255 255 255 / 10%) 30%,
+      rgb(255 255 255 / 90%) 50%, rgb(255 255 255 / 25%) 68%, rgb(255 255 255 / 10%) 80%, #fff);
+}
+[data-theme="dark"] .glass-edge {
+  -webkit-backdrop-filter: blur(6px) saturate(1.5) brightness(1.25);
+  backdrop-filter: blur(6px) saturate(1.5) brightness(1.25);
+}
+[data-theme="dark"] .vivid.glass-surface::after {
+  box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 6%),
+      inset 0 1px 0 rgb(255 255 255 / 12%),
+      inset 1px 0 0 rgb(255 255 255 / 7%),
+      inset 0 0 14px rgb(255 255 255 / 7%);
+  background:
+      radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 9%), transparent 38%),
+      radial-gradient(90% 50% at 100% 100%, rgb(255 255 255 / 5%), transparent 40%);
+}
+[data-theme="dark"] .vivid .glass-rim {
+  /* 暗色亮边仍不超过 12%（Jian：暗色不要一圈白边） */
+  background: conic-gradient(from 200deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%) 18%, rgb(255 255 255 / 1%) 30%,
+      rgb(255 255 255 / 10%) 50%, rgb(255 255 255 / 3%) 68%, rgb(255 255 255 / 1%) 80%, rgb(255 255 255 / 12%));
+}
+
 @media (prefers-reduced-transparency: reduce) {
+  .glass-edge { display: none; }
   .glass-base { background: var(--jus-color-icarus-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-lens { display: none; }
 }
