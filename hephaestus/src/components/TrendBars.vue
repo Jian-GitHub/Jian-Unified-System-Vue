@@ -1,13 +1,27 @@
 <script setup lang="ts">
-// 最近 12 个月：每月两根细柱，“做了”（按工作月，估算的部分用斜纹叠在顶上）与“收到”（按收款月）。
-// 一根 y 轴；悬停或点按某个月出现数字；读屏与无色觉用户读下面隐藏的表格。配色在两种主题下都过了色觉校验。
+// 趋势柱状图：按日、按周或按月。每段一根“做了”（估算的部分用斜纹叠在顶上）；按月时旁边再一根“收到”（按收款月）。
+// 一根 y 轴；悬停或点按某一段出现数字；读屏与无色觉用户读下面隐藏的表格。配色在两种主题下都过了色觉校验。
+// 段很多（按日 31 段、按周 26 段）时只隔几段标一个刻度，柱子变窄但不小于 3px。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { money, month as monthName, tag } from '@/format'
+import { money, tag } from '@/format'
 
-const props = defineProps<{ months: { month: string; services: string; estimated: string; received: string }[]; current: string }>()
+export interface Bucket {
+  key: string
+  /** 轴上的短标签；空 = 这一段不标 */
+  label: string
+  /** 提示与表格里的完整名字 */
+  long: string
+  services: string
+  estimated: string
+  /** 只有按月时有 */
+  received?: string
+}
+const props = defineProps<{ items: Bucket[]; current?: string; caption: string }>()
 const emit = defineEmits<{ pick: [string] }>()
+const items = computed(() => props.items)
+const paired = computed(() => props.items.some((x) => x.received !== undefined))
 const { t, locale } = useI18n()
 
 const box = ref<HTMLElement | null>(null)
@@ -25,14 +39,16 @@ const bottom = 24
 const left = 40
 
 const max = computed(() => {
-  const m = Math.max(1, ...props.months.flatMap((x) => [Number(x.services), Number(x.received)]))
+  const m = Math.max(1, ...items.value.flatMap((x) => [Number(x.services), Number(x.received ?? 0)]))
   // 取个整：1、2、5 × 10^n
   const p = 10 ** Math.floor(Math.log10(m))
   return [1, 2, 5, 10].map((k) => k * p).find((v) => v >= m)!
 })
 const y = (cents: number) => top + (H - top - bottom) * (1 - cents / max.value)
-const step = computed(() => (width.value - left) / props.months.length)
-const bar = computed(() => Math.max(3, Math.min(12, step.value / 4)))
+const step = computed(() => (width.value - left) / Math.max(1, items.value.length))
+const bar = computed(() => Math.max(3, Math.min(paired.value ? 12 : 16, step.value / (paired.value ? 4 : 1.8))))
+// 标签放不下时隔几段标一个（标签约 2.75rem 宽）
+const every = computed(() => Math.max(1, Math.ceil(44 / step.value)))
 const ticks = computed(() => [0, max.value / 2, max.value])
 const short = (cents: number) =>
   new Intl.NumberFormat(tag(locale.value), { notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100)
@@ -45,13 +61,17 @@ function column(x: number, y0: number, y1: number, rounded: boolean) {
   const r = rounded ? Math.min(2, w / 2, h) : 0
   return `M${x},${y1}V${y0 + r}Q${x},${y0} ${x + r},${y0}H${x + w - r}Q${x + w},${y0} ${x + w},${y0 + r}V${y1}Z`
 }
+const anchor = computed(() => {
+  const i = items.value.findIndex((x) => x.key === props.current)
+  return i >= 0 ? i : items.value.length - 1
+})
 const cols = computed(() =>
-  props.months.map((m, i) => {
+  items.value.map((m, i) => {
     const x0 = left + i * step.value + step.value / 2
     const done = Number(m.services)
     const est = Number(m.estimated)
-    const got = Number(m.received)
-    const xa = x0 - bar.value - 1
+    const got = Number(m.received ?? 0)
+    const xa = paired.value ? x0 - bar.value - 1 : x0 - bar.value / 2
     const xb = x0 + 1
     const base = y(0)
     return {
@@ -59,8 +79,9 @@ const cols = computed(() =>
       x0,
       known: column(xa, y(done - est), base, est === 0),
       estimate: est > 0 ? column(xa, y(done), y(done - est) - (done - est > 0 ? 2 : 0), true) : '',
-      received: column(xb, y(got), base, true),
-      label: monthName(m.month, locale.value, true),
+      got: paired.value ? column(xb, y(got), base, true) : '',
+      // 刻度以“当前”那一段为基准隔段标注（没有当前就从最后一段往回数），当前段一定有标签、不与邻居挤在一起
+      tick: (((i - anchor.value) % every.value) + every.value) % every.value === 0 ? m.label : '',
     }
   }),
 )
@@ -73,7 +94,7 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
     <div class="legend" aria-hidden="true">
       <span><i class="sw done" />{{ t('overview.chart.done') }}</span>
       <span><i class="sw est" />{{ t('overview.chart.estimated') }}</span>
-      <span><i class="sw got" />{{ t('overview.chart.received') }}</span>
+      <span v-if="paired"><i class="sw got" />{{ t('overview.chart.received') }}</span>
     </div>
     <svg :width="width" :height="H" :viewBox="`0 0 ${width} ${H}`" aria-hidden="true" @mouseleave="hover = null">
       <defs>
@@ -86,28 +107,28 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
         <line :x1="left" :x2="width" :y1="y(v)" :y2="y(v)" class="grid" :class="{ base: v === 0 }" />
         <text :x="0" :y="y(v) + 4" class="axis" text-anchor="start">{{ short(v) }}</text>
       </g>
-      <g v-for="(c, i) in cols" :key="c.month">
-        <rect v-if="c.month === current" :x="c.x0 - step / 2 + 2" :y="top - 6" :width="step - 4" :height="H - top - bottom + 6" rx="6" class="current" />
+      <g v-for="(c, i) in cols" :key="c.key">
+        <rect v-if="c.key === current" :x="c.x0 - step / 2 + 1" :y="top - 6" :width="Math.max(2, step - 2)" :height="H - top - bottom + 6" :rx="Math.min(6, step / 3)" class="current" />
         <path :d="c.known" class="done" />
         <path :d="c.estimate" class="est" fill="url(#heph-hatch)" />
-        <path :d="c.received" class="got" />
-        <text :x="c.x0" :y="H - 6" class="axis" :class="{ now: c.month === current }" text-anchor="middle">{{ c.label }}</text>
+        <path v-if="c.got" :d="c.got" class="got" />
+        <text v-if="c.tick" :x="c.x0" :y="H - 6" class="axis" :class="{ now: c.key === current }" text-anchor="middle">{{ c.tick }}</text>
         <!-- 命中区：整列，比柱子大得多 -->
         <rect :x="c.x0 - step / 2" :y="0" :width="step" :height="H" fill="transparent" class="hit"
-              @mouseenter="hover = i" @click="emit('pick', c.month)" />
+              @mouseenter="hover = i" @click="hover = i; emit('pick', c.key)" />
       </g>
     </svg>
     <div v-if="tip" class="tip" :style="{ left: `min(max(0px, ${tip.x0}px - 5.5rem), calc(100% - 11rem))` }">
-      <strong>{{ monthName(tip.month, locale) }}</strong>
+      <strong>{{ tip.long }}</strong>
       <span><i class="sw done" />{{ t('overview.chart.done') }}<b>{{ money(tip.services, locale) }}</b></span>
       <span v-if="tip.estimated !== '0'"><i class="sw est" />{{ t('overview.chart.estimated') }}<b>{{ money(tip.estimated, locale) }}</b></span>
-      <span><i class="sw got" />{{ t('overview.chart.received') }}<b>{{ money(tip.received, locale) }}</b></span>
+      <span v-if="tip.received !== undefined"><i class="sw got" />{{ t('overview.chart.received') }}<b>{{ money(tip.received, locale) }}</b></span>
     </div>
     <table class="visually-hidden">
-      <caption>{{ t('overview.chart.title') }}</caption>
-      <tr><th>{{ t('overview.chart.month') }}</th><th>{{ t('overview.chart.done') }}</th><th>{{ t('overview.chart.estimated') }}</th><th>{{ t('overview.chart.received') }}</th></tr>
-      <tr v-for="m in months" :key="m.month">
-        <td>{{ monthName(m.month, locale) }}</td><td>{{ money(m.services, locale) }}</td><td>{{ money(m.estimated, locale) }}</td><td>{{ money(m.received, locale) }}</td>
+      <caption>{{ caption }}</caption>
+      <tr><th>{{ t('overview.chart.period') }}</th><th>{{ t('overview.chart.done') }}</th><th>{{ t('overview.chart.estimated') }}</th><th v-if="paired">{{ t('overview.chart.received') }}</th></tr>
+      <tr v-for="m in items" :key="m.key">
+        <td>{{ m.long }}</td><td>{{ money(m.services, locale) }}</td><td>{{ money(m.estimated, locale) }}</td><td v-if="paired">{{ money(m.received ?? '0', locale) }}</td>
       </tr>
     </table>
   </div>

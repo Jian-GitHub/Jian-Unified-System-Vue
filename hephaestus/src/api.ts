@@ -143,13 +143,29 @@ export interface Overview {
   figures: Figures
   set_aside: string
   tax_bps: number
+  /** 付款方代扣（这个月服务报酬 × 税率）与到手（服务 − 代扣 + 报销） */
+  withheld?: string
+  take_home?: string
+  /** 所选月份最后一天往前 26 周的第一天；days 只列有工作的日子 */
+  from?: string
+  days?: Day[]
   streams: { stream_id: string; figures: Figures }[]
   unbilled: { entries: number; amount: string }
   outstanding: { invoices: number; amount: string; overdue: number; overdue_amount: string }
   pending: number
   changed: number
   drafts: number
-  months: { month: string; services: string; estimated: string; received: string }[]
+  months: { month: string; services: string; estimated: string; expenses?: string; received: string }[]
+}
+
+export interface Day {
+  date: string
+  services: string
+  estimated: string
+  expenses: string
+  minutes: number
+  entries: number
+  pending: number
 }
 
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void'
@@ -186,6 +202,9 @@ export interface InvoiceDetail extends Invoice {
   earlier?: number
   out_of_sync?: boolean
   replacement_id?: string | null
+  /** 付款方代扣的税（只算服务行）与应到账（合计减代扣）；旧后端没有这两个字段 */
+  withholding?: string
+  expected?: string
 }
 
 export interface Problem {

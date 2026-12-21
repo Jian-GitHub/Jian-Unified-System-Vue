@@ -184,7 +184,7 @@ function openPanel(p: typeof panel.value) {
   failure.value = ''
   panel.value = p
   if (p === 'issue') Object.assign(issue, { imported: false, number: '', date: today() })
-  if (p === 'pay') Object.assign(pay, { unknown: false, date: today(), amount: centsToInput(inv.value!.total) })
+  if (p === 'pay') Object.assign(pay, { unknown: false, date: today(), amount: centsToInput(inv.value!.expected ?? inv.value!.total) })
   if (p === 'void') Object.assign(voiding, { reason: '', replace: true })
 }
 const doIssue = () =>
@@ -200,7 +200,7 @@ const doPay = (paid: boolean) =>
     const i = inv.value!
     const amount = paid ? inputToCents(pay.amount) : null
     if (amount === undefined) throw new ApiError(422, 'INVALID', t('invoice.err.amount'))
-    const body = paid ? { paid: true, paid_on: pay.unknown ? '' : pay.date, amount: amount === i.total ? null : amount } : { paid: false }
+    const body = paid ? { paid: true, paid_on: pay.unknown ? '' : pay.date, amount: amount === (i.expected ?? i.total) ? null : amount } : { paid: false }
     inv.value = await post<InvoiceDetail>(`/v2/invoices/${i.id}/payment`, body, i.version)
     syncForms()
     panel.value = ''
@@ -237,10 +237,17 @@ const subtitle = computed(() => {
   if (!i) return props.invoiceId ? '' : t('invoice.new_hint')
   return `${clientName(i.client_id)} · ${day(i.period_from, locale.value)} – ${day(i.period_to, locale.value, { year: true })}`
 })
+// 付款方代扣服务部分的税：发票照合计开，应到账 = 合计 − 代扣；实收与应到账不同才标差额
+const withheld = computed(() => {
+  const i = inv.value
+  return i && i.status !== 'void' && i.withholding && i.withholding !== '0' ? i.withholding : null
+})
+const pct = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format((book.profile?.tax_bps ?? 0) / 100))
+const expected = computed(() => inv.value?.expected ?? inv.value?.total ?? '0')
 const diff = computed(() => {
   const i = inv.value
   if (!i || i.status !== 'paid' || i.paid === null) return null
-  const d = Number(i.paid) - Number(i.total)
+  const d = Number(i.paid) - Number(expected.value)
   return d === 0 ? null : String(d)
 })
 const overdue = computed(() => inv.value?.status === 'issued' && !!inv.value.due_date && inv.value.due_date < today())
@@ -318,9 +325,22 @@ const overdue = computed(() => inv.value?.status === 'issued' && !!inv.value.due
             <td class="r"><span class="money">{{ money(inv.total, locale) }}</span></td>
             <td v-if="removable" />
           </tr>
-          <tr v-if="inv.status === 'paid' && diff" class="total">
+          <template v-if="withheld">
+            <tr class="sub">
+              <td>{{ t('invoice.withheld', { pct: pct }) }}</td>
+              <td class="r"><span class="money">−{{ money(withheld, locale) }}</span></td>
+              <td v-if="removable" />
+            </tr>
+            <tr class="sub">
+              <td>{{ t('invoice.expected') }}</td>
+              <td class="r"><span class="money">{{ money(expected, locale) }}</span></td>
+              <td v-if="removable" />
+            </tr>
+          </template>
+          <tr v-if="inv.status === 'paid' && (diff || withheld)" class="sub">
             <td>{{ t('invoice.received') }}</td>
-            <td class="r"><span class="money">{{ money(inv.paid, locale) }}</span> <span class="badge amber">{{ money(diff, locale, { sign: true }) }}</span></td>
+            <td class="r"><span class="money">{{ money(inv.paid, locale) }}</span> <span v-if="diff" class="badge amber">{{ money(diff, locale, { sign: true }) }}</span></td>
+            <td v-if="removable" />
           </tr>
         </tbody>
       </table>
@@ -427,6 +447,8 @@ const overdue = computed(() => inv.value?.status === 'issued' && !!inv.value.due
 .lines .expense td:first-child { color: var(--jus-color-global-neutrals-text-secondary); font-size: max(11px, .8125rem); }
 .line-stream { display: block; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
 .lines .total td { font-weight: 600; border-top-width: 1px; }
+.lines .sub td { color: var(--jus-color-global-neutrals-text-secondary); font-size: max(11px, .875rem); }
+.lines .sub + .sub td, .lines .total + .sub td { border-top: 0; }
 .amount { min-width: 7rem; }
 .x { width: 1.75rem; }
 .x .icon-btn { margin: -.75rem -.75rem -.75rem 0; color: var(--jus-color-global-functional-error); }

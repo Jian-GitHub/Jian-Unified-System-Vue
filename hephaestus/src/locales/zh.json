@@ -64,13 +64,22 @@
     "by_stream": "本月按工作线",
     "pending_short": "{n} 条待定价",
     "chart": {
-      "title": "最近 12 个月",
+      "title": "趋势",
       "note": "做了按工作月，收到按收款月",
-      "month": "月份",
+      "month": "月",
       "done": "做了",
       "estimated": "其中估算",
-      "received": "收到"
-    }
+      "received": "收到",
+      "day": "日",
+      "week": "周",
+      "period": "时段",
+      "note_days": "按工作日期；斜纹是估算的部分"
+    },
+    "take_home": "到手（估）",
+    "withheld_sub": "已代扣 {amount}（服务的 {pct}%）",
+    "calendar": "日历",
+    "work_days": "{n} 天有工作",
+    "jobs": "{n} 条"
   },
   "work": {
     "new": "记一笔",
@@ -179,7 +188,7 @@
     "import_toggle": "补录一张已经寄出的历史发票（按原件填写编号与日期）",
     "mark_paid": "记收款",
     "unpay": "撤销收款",
-    "paid_hint": "与合计不同时会显示差额",
+    "paid_hint": "默认是应到账的数；与它不同时会显示差额",
     "paid_date_unknown": "收到了，但不记得哪天",
     "void": "作废",
     "void_replace": "同时生成一张接替它的草稿（可以换抬头）",
@@ -203,7 +212,9 @@
     "err": {
       "period": "期间的结束早于开始",
       "amount": "金额写成 120 或 120.50"
-    }
+    },
+    "withheld": "付款方代扣税（服务的 {pct}%）",
+    "expected": "应到账"
   },
   "invoices": {
     "group": {

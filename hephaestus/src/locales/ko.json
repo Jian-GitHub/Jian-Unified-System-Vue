@@ -64,13 +64,22 @@
     "by_stream": "이번 달 작업 종류별",
     "pending_short": "금액 미정 {n}건",
     "chart": {
-      "title": "최근 12개월",
+      "title": "추이",
       "note": "작업은 작업 월, 입금은 입금 월 기준",
       "month": "월",
       "done": "작업",
       "estimated": "그중 추정",
-      "received": "입금"
-    }
+      "received": "입금",
+      "day": "일",
+      "week": "주",
+      "period": "기간",
+      "note_days": "작업일 기준. 빗금은 추정분"
+    },
+    "take_home": "실수령 (추정)",
+    "withheld_sub": "원천징수 {amount} (서비스의 {pct}%)",
+    "calendar": "달력",
+    "work_days": "근무 {n}일",
+    "jobs": "{n}건"
   },
   "work": {
     "new": "기록하기",
@@ -179,7 +188,7 @@
     "import_toggle": "이미 보낸 과거 청구서 기록(번호와 날짜는 원본대로)",
     "mark_paid": "입금 기록",
     "unpay": "입금 취소",
-    "paid_hint": "합계와 다르면 차액을 표시합니다",
+    "paid_hint": "기본값은 입금 예정액이며, 다르면 차액을 표시합니다",
     "paid_date_unknown": "입금됐지만 날짜를 모름",
     "void": "무효로 하기",
     "void_replace": "대신할 초안도 함께 만들기(받는 곳 변경 가능)",
@@ -203,7 +212,9 @@
     "err": {
       "period": "기간 종료가 시작보다 앞입니다",
       "amount": "금액은 120 또는 120.50처럼 입력하세요"
-    }
+    },
+    "withheld": "지급처 원천징수 (서비스의 {pct}%)",
+    "expected": "입금 예정"
   },
   "invoices": {
     "group": {

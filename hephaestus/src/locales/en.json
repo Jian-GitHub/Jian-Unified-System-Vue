@@ -64,13 +64,22 @@
     "by_stream": "This Month by Work",
     "pending_short": "{n} need price",
     "chart": {
-      "title": "Last 12 Months",
+      "title": "Trend",
       "note": "Done by work month, received by payment month",
       "month": "Month",
       "done": "Done",
       "estimated": "Estimated",
-      "received": "Received"
-    }
+      "received": "Received",
+      "day": "Day",
+      "week": "Week",
+      "period": "Period",
+      "note_days": "By work date; hatching marks estimates"
+    },
+    "take_home": "Take-home (est.)",
+    "withheld_sub": "{amount} withheld ({pct}% of services)",
+    "calendar": "Calendar",
+    "work_days": "{n} day worked | {n} days worked",
+    "jobs": "{n} job | {n} jobs"
   },
   "work": {
     "new": "Add Work",
@@ -179,7 +188,7 @@
     "import_toggle": "Record a past invoice that was already sent (number and date as on the original)",
     "mark_paid": "Mark as Paid",
     "unpay": "Undo Payment",
-    "paid_hint": "A difference from the total is shown",
+    "paid_hint": "Defaults to the expected amount; a difference is shown",
     "paid_date_unknown": "Received, but I don't know the date",
     "void": "Void",
     "void_replace": "Also create a draft that replaces it (you can change the client)",
@@ -203,7 +212,9 @@
     "err": {
       "period": "The period ends before it starts",
       "amount": "Write amounts like 120 or 120.50"
-    }
+    },
+    "withheld": "Tax withheld by the payer ({pct}% of services)",
+    "expected": "Expected to receive"
   },
   "invoices": {
     "group": {

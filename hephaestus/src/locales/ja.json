@@ -64,13 +64,22 @@
     "by_stream": "今月の作業区分別",
     "pending_short": "{n} 件金額未定",
     "chart": {
-      "title": "過去 12 か月",
+      "title": "推移",
       "note": "作業は作業月、入金は入金月で集計",
       "month": "月",
       "done": "作業",
       "estimated": "うち見積",
-      "received": "入金"
-    }
+      "received": "入金",
+      "day": "日",
+      "week": "週",
+      "period": "期間",
+      "note_days": "作業日ごと。斜線は見積もり分"
+    },
+    "take_home": "手取り（見込み）",
+    "withheld_sub": "源泉徴収 {amount}（サービスの {pct}%）",
+    "calendar": "カレンダー",
+    "work_days": "稼働 {n} 日",
+    "jobs": "{n} 件"
   },
   "work": {
     "new": "記録する",
@@ -179,7 +188,7 @@
     "import_toggle": "送付済みの過去の請求書を記録する（番号と日付は原本どおり）",
     "mark_paid": "入金を記録",
     "unpay": "入金を取り消す",
-    "paid_hint": "合計と違う場合は差額を表示します",
+    "paid_hint": "既定は入金予定額。異なる場合は差額を表示します",
     "paid_date_unknown": "入金済みだが日付は不明",
     "void": "無効にする",
     "void_replace": "代わりの下書きを同時に作成（宛先を変更できます）",
@@ -203,7 +212,9 @@
     "err": {
       "period": "期間の終了が開始より前です",
       "amount": "金額は 120 や 120.50 のように入力してください"
-    }
+    },
+    "withheld": "支払者による源泉徴収（サービスの {pct}%）",
+    "expected": "入金予定"
   },
   "invoices": {
     "group": {

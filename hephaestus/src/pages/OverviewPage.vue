@@ -1,15 +1,15 @@
 <script setup lang="ts">
-// 概览：一个月做了多少、估算占多少、工时与有效时薪、建议预留；不分月的待开票、未收款、待定价；
-// “需要处理”；最近 12 个月做了与收到的对比；本月按工作线。数字只来自后端，前端不推算金额。
+// 概览：一个月做了多少、估算占多少、工时与有效时薪、到手（服务减去付款方代扣的税，加报销）；不分月的待开票、未收款；
+// “需要处理”；趋势（按日、按周、按月）；这个月的日历；本月按工作线。金额只来自后端；前端只做按日、按周的加总。
 
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
-import MonthBars from '@/components/MonthBars.vue'
+import TrendBars, { type Bucket } from '@/components/TrendBars.vue'
 import SyncDialog from '@/components/SyncDialog.vue'
 import { ApiError, book, explain, get, streamName, type Overview } from '@/api'
-import { hours, money, month as monthName, shiftMonth, today } from '@/format'
+import { day as dayName, hours, money, month as monthName, monthRange, shiftMonth, today } from '@/format'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -63,6 +63,75 @@ const todo = computed(() => {
   ].filter((x) => x.n > 0)
 })
 const streams = computed(() => (data.value?.streams ?? []).filter((s) => s.figures.entries > 0))
+
+// ── 趋势：按日（这个月每天）、按周（到这个月底的 26 周）、按月（12 个月，旁边是收到的）
+type Grain = 'day' | 'week' | 'month'
+const GRAIN_KEY = 'hephaestus.trend'
+const grain = ref<Grain>((['day', 'week', 'month'] as const).find((g) => g === localStorage.getItem(GRAIN_KEY)) ?? 'week')
+watch(grain, (g) => localStorage.setItem(GRAIN_KEY, g))
+const iso = (d: Date) => today(d)
+const addDays = (ymd: string, n: number) => {
+  const d = new Date(ymd + 'T00:00:00')
+  d.setDate(d.getDate() + n)
+  return iso(d)
+}
+const mondayOf = (ymd: string) => addDays(ymd, -((new Date(ymd + 'T00:00:00').getDay() + 6) % 7))
+const byDay = computed(() => new Map((data.value?.days ?? []).map((d) => [d.date, d])))
+const plus = (a: string, b: string) => String(Number(a) + Number(b))
+const buckets = computed<Bucket[]>(() => {
+  const d = data.value
+  if (!d) return []
+  const [first, last] = monthRange(month.value)
+  if (grain.value === 'month') {
+    return d.months.map((m) => ({ key: m.month, label: monthName(m.month, locale.value, true), long: monthName(m.month, locale.value), services: m.services, estimated: m.estimated, received: m.received }))
+  }
+  if (grain.value === 'day') {
+    const out: Bucket[] = []
+    for (let x = first; x <= last; x = addDays(x, 1)) {
+      const f = byDay.value.get(x)
+      out.push({ key: x, label: String(Number(x.slice(8))), long: dayName(x, locale.value, { weekday: true, year: true }), services: f?.services ?? '0', estimated: f?.estimated ?? '0' })
+    }
+    return out
+  }
+  const out: Bucket[] = []
+  const end = mondayOf(last)
+  for (let w = addDays(end, -7 * 25); w <= end; w = addDays(w, 7)) {
+    let services = '0'
+    let estimated = '0'
+    for (let i = 0; i < 7; i++) {
+      const f = byDay.value.get(addDays(w, i))
+      if (f) {
+        services = plus(services, f.services)
+        estimated = plus(estimated, f.estimated)
+      }
+    }
+    out.push({ key: w, label: dayName(w, locale.value), long: `${dayName(w, locale.value)} – ${dayName(addDays(w, 6), locale.value, { year: true })}`, services, estimated })
+  }
+  return out
+})
+const trendCurrent = computed(() => {
+  if (grain.value === 'month') return month.value
+  const now = today()
+  return grain.value === 'day' ? now : mondayOf(now)
+})
+function pickTrend(key: string) {
+  if (grain.value === 'month') go(key)
+}
+
+// ── 日历：这个月，周一开头；每天做了多少、几条
+const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale.value === 'en' ? 'en-NZ' : locale.value, { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))))
+const calendar = computed(() => {
+  const [first, last] = monthRange(month.value)
+  const start = mondayOf(first)
+  const cells: { date: string; inMonth: boolean; services: string; entries: number; estimated: boolean }[] = []
+  for (let x = start; x <= last || cells.length % 7 !== 0; x = addDays(x, 1)) {
+    const f = byDay.value.get(x)
+    cells.push({ date: x, inMonth: x >= first && x <= last, services: f ? plus(f.services, f.expenses) : '0', entries: f?.entries ?? 0, estimated: !!f && (f.estimated !== '0' || f.pending > 0) })
+  }
+  return cells
+})
+const workDays = computed(() => calendar.value.filter((c) => c.inMonth && c.entries > 0).length)
+const short = (cents: string) => new Intl.NumberFormat(locale.value === 'en' ? 'en-NZ' : locale.value, { maximumFractionDigits: 0 }).format(Math.round(Number(cents) / 100))
 
 const syncing = ref(false)
 const empty = computed(() => book.streams.length === 0)
@@ -134,10 +203,10 @@ const empty = computed(() => book.streams.length === 0)
             </div>
           </router-link>
           <div class="card">
-            <div class="card-head"><span class="card-title">{{ t('overview.set_aside') }}</span></div>
-            <div v-if="data" class="card-value">{{ money(data.set_aside, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 40%" />
+            <div class="card-head"><span class="card-title">{{ t('overview.take_home') }}</span></div>
+            <div v-if="data" class="card-value">{{ money(data.take_home ?? data.set_aside, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 40%" />
             <div v-if="data" class="card-sub">
-              {{ data.tax_bps > 0 ? t('overview.set_aside_sub', { pct: pct(data.tax_bps) }) : t('overview.set_aside_off') }}
+              {{ data.tax_bps > 0 ? t('overview.withheld_sub', { amount: money(data.withheld ?? data.set_aside, locale), pct: pct(data.tax_bps) }) : t('overview.set_aside_off') }}
             </div>
           </div>
         </div>
@@ -158,9 +227,39 @@ const empty = computed(() => book.streams.length === 0)
       <section v-if="data" class="section">
         <div class="section-head">
           <h2 class="section-title">{{ t('overview.chart.title') }}</h2>
-          <span class="section-note">{{ t('overview.chart.note') }}</span>
+          <div class="seg" role="radiogroup" :aria-label="t('overview.chart.title')" :style="{ '--i': ['day', 'week', 'month'].indexOf(grain) }">
+            <span class="seg-thumb" aria-hidden="true" />
+            <button v-for="g in (['day', 'week', 'month'] as const)" :key="g" type="button" role="radio" :aria-checked="grain === g" :class="{ on: grain === g }" @click="grain = g">
+              {{ t(`overview.chart.${g}`) }}
+            </button>
+          </div>
         </div>
-        <div class="list"><MonthBars :months="data.months" :current="month" @pick="go" /></div>
+        <div class="list">
+          <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" @pick="pickTrend" />
+        </div>
+        <p class="section-note foot">{{ grain === 'month' ? t('overview.chart.note') : t('overview.chart.note_days') }}</p>
+      </section>
+
+      <section v-if="data" class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ t('overview.calendar') }}</h2>
+          <span class="section-note">{{ t('overview.work_days', { n: workDays }, workDays) }}</span>
+        </div>
+        <div class="list cal">
+          <div class="cal-grid" role="grid" :aria-label="t('overview.calendar')">
+            <div v-for="(w, i) in weekdays" :key="'h' + i" class="cal-head" role="columnheader">{{ w }}</div>
+            <router-link v-for="c in calendar" :key="c.date" role="gridcell" class="cal-day"
+                         :class="{ out: !c.inMonth, has: c.entries > 0, today: c.date === today() }"
+                         :to="{ path: '/work', query: { month: c.date.slice(0, 7) } }" :tabindex="c.inMonth && c.entries ? 0 : -1"
+                         :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.services, locale) : ''}`">
+              <span class="cal-n">{{ Number(c.date.slice(8)) }}</span>
+              <template v-if="c.entries && c.inMonth">
+                <span class="cal-amt">{{ short(c.services) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /></span>
+                <span class="cal-count">{{ t('overview.jobs', { n: c.entries }, c.entries) }}</span>
+              </template>
+            </router-link>
+          </div>
+        </div>
       </section>
 
       <section v-if="data && streams.length > 0" class="section">
@@ -193,4 +292,36 @@ const empty = computed(() => book.streams.length === 0)
 .dot.overdue { background: var(--jus-color-global-functional-error); }
 .dot.drafts { background: var(--jus-color-global-neutrals-text-secondary); }
 .empty .btn { text-decoration: none; }
+.foot { display: block; margin-top: .625rem; padding: 0 1.25rem; }
+
+/* iOS 分段控件：选中段是浮起的胶囊，滑动过去 */
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; border-radius: .5rem; background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 14%, transparent); min-width: 10.5rem; }
+.seg button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: max(11px, .8125rem); padding: .3rem .75rem; min-height: 1.75rem; color: var(--jus-color-global-neutrals-text-primary); cursor: pointer; border-radius: .375rem; }
+.seg button.on { font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; }
+.seg button::before { content: ''; position: absolute; inset: -8px 0; }
+.seg-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: .375rem; background: var(--jus-color-global-neutrals-pure-white); box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04); transform: translateX(calc(var(--i) * 100%)); transition: transform .25s cubic-bezier(.3, .7, .4, 1); }
+[data-theme="dark"] .seg-thumb { background: #636366; }
+@media (prefers-reduced-motion: reduce) { .seg-thumb { transition: none; } }
+
+/* 日历：七列，格子随宽度缩放；金额取整，估算的打个小点 */
+.cal { padding: .75rem calc(1.25rem - 1px) 1rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.cal-head { text-align: center; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); padding: .25rem 0 .375rem; }
+.cal-day { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; min-height: 4rem; padding: .375rem .5rem; border-radius: .5rem; text-decoration: none; color: var(--jus-color-global-neutrals-text-secondary); pointer-events: none; font-variant-numeric: tabular-nums; min-width: 0; }
+.cal-day.has { pointer-events: auto; background: color-mix(in srgb, var(--jus-color-global-icon-blue) calc(8% + 0%), transparent); color: var(--jus-color-global-neutrals-text-primary); }
+.cal-day.has:hover { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 14%, transparent); }
+.cal-day.out { opacity: .35; background: none; }
+.cal-day.today .cal-n { color: #fff; background: var(--jus-color-global-icon-blue); border-radius: 999px; min-width: 1.375rem; text-align: center; }
+.cal-n { font-size: max(11px, .8125rem); line-height: 1.375rem; padding: 0 .25rem; margin-left: -.25rem; }
+.cal-amt { font-size: max(11px, .875rem); font-weight: 600; display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-est { width: .375rem; height: .375rem; border-radius: 50%; background: var(--jus-color-global-functional-warning); flex: none; }
+.cal-count { font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (max-width: 767px) {
+  .cal { padding: .625rem calc(1rem - 1px) .75rem; }
+  .cal-day { min-height: 3.25rem; padding: .25rem .25rem; align-items: center; }
+  .cal-n { margin-left: 0; }
+  .cal-count { display: none; }
+  .foot { padding: 0; }
+}
 </style>
