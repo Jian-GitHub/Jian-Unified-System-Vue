@@ -147,17 +147,17 @@ function pickTrend(key: string) {
 const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale.value === 'en' ? 'en-NZ' : locale.value, { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))))
 const weeks = computed(() => {
   const [first, last] = monthRange(month.value)
-  const out: { start: string; pay: string; expenses: string; days: { date: string; inMonth: boolean; pay: string; expenses: string; entries: number; estimated: boolean }[] }[] = []
+  const out: { start: string; pay: string; expenses: string; pending: number; days: { date: string; inMonth: boolean; pay: string; expenses: string; entries: number; estimated: boolean; pending: number }[] }[] = []
   for (let w = mondayOf(first); w <= last; w = addDays(w, 7)) {
     const days = Array.from({ length: 7 }, (_, i) => {
       const x = addDays(w, i)
       const f = byDay.value.get(x)
       const inMonth = x >= first && x <= last
-      return { date: x, inMonth, pay: f?.services ?? '0', expenses: f?.expenses ?? '0', entries: f?.entries ?? 0, estimated: !!f && (f.estimated !== '0' || f.pending > 0) }
+      return { date: x, inMonth, pay: f?.services ?? '0', expenses: f?.expenses ?? '0', entries: f?.entries ?? 0, estimated: !!f && f.estimated !== '0', pending: f?.pending ?? 0 }
     })
     // 周合计只算这个月里的日子，与上面这个月的账对得上
     const inside = days.filter((d) => d.inMonth)
-    out.push({ start: w, days, pay: inside.reduce((a, d) => plus(a, d.pay), '0'), expenses: inside.reduce((a, d) => plus(a, d.expenses), '0') })
+    out.push({ start: w, days, pay: inside.reduce((a, d) => plus(a, d.pay), '0'), expenses: inside.reduce((a, d) => plus(a, d.expenses), '0'), pending: inside.reduce((a, d) => a + d.pending, 0) })
   }
   return out
 })
@@ -285,15 +285,18 @@ const empty = computed(() => book.streams.length === 0)
                            :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.pay, locale) : ''}`">
                 <span class="cal-n">{{ Number(c.date.slice(8)) }}</span>
                 <template v-if="c.entries && c.inMonth">
-                  <span class="cal-amt">{{ short(c.pay) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /></span>
+                  <!-- 报酬还没定（没核对、也估不出来）的日子不写 0：写“待定”；有一部分已定的，数字后面也标上 -->
+                  <span v-if="c.pay === '0' && c.pending" class="cal-amt cal-tbd">{{ t('overview.cal_pending') }}</span>
+                  <span v-else class="cal-amt">{{ short(c.pay) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /><i v-if="c.pending" class="cal-q" :title="t('overview.cal_pending')">+?</i></span>
                   <span v-if="c.expenses !== '0'" class="cal-count">+{{ short(c.expenses) }}</span>
                 </template>
               </router-link>
               <div class="wk" role="gridcell">
-                <template v-if="w.pay !== '0' || w.expenses !== '0'">
+                <template v-if="w.pay !== '0' || w.expenses !== '0' || w.pending">
                   <span class="wk-label">{{ t('overview.week_total') }}</span>
-                  <span class="wk-pay money">{{ money(w.pay, locale) }}</span>
+                  <span v-if="w.pay !== '0' || !w.pending" class="wk-pay money">{{ money(w.pay, locale) }}</span>
                   <span v-if="w.expenses !== '0'" class="wk-exp money">+{{ money(w.expenses, locale) }}</span>
+                  <span v-if="w.pending" class="wk-tbd">{{ t('overview.cal_pending_n', { n: w.pending }, w.pending) }}</span>
                 </template>
               </div>
             </template>
@@ -370,6 +373,9 @@ const empty = computed(() => book.streams.length === 0)
 .cal-day.today .cal-n { color: #fff; background: var(--jus-color-global-icon-blue); border-radius: 999px; min-width: 1.375rem; text-align: center; }
 .cal-n { font-size: max(11px, .8125rem); line-height: 1.375rem; padding: 0 .25rem; margin-left: -.25rem; }
 .cal-amt { font-size: max(11px, .875rem); font-weight: 600; display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-tbd, .wk-tbd { font-weight: 500; color: color-mix(in srgb, var(--jus-color-global-functional-warning) 45%, var(--jus-color-global-neutrals-text-primary)); }
+.wk-tbd { font-size: max(11px, .75rem); }
+.cal-q { font-style: normal; font-weight: 500; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
 .cal-est { width: .375rem; height: .375rem; border-radius: 50%; background: var(--jus-color-global-functional-warning); flex: none; }
 .cal-count { font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 @media (max-width: 767px) {

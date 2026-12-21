@@ -88,8 +88,10 @@
     "withheld_off": "源泉徴収（率が未設定）",
     "net": "税引後の報酬",
     "received_est": "税引後の入金",
-    "calendar_note": "マスは税引前の報酬、+ は経費、点は見積もりを含む日",
-    "week_total": "週計"
+    "calendar_note": "マスは税引前の報酬、+ は経費。点は見積もりを含み、「未定」はまだ金額がない日",
+    "week_total": "週計",
+    "cal_pending": "未定",
+    "cal_pending_n": "{n} 件未定"
   },
   "work": {
     "new": "記録する",

@@ -88,8 +88,10 @@
     "withheld_off": "预扣税（未设置比例）",
     "net": "税后工资",
     "received_est": "税后到账",
-    "calendar_note": "格子里是税前工资，+ 是报销，橙点表示含估算",
-    "week_total": "周合计"
+    "calendar_note": "格子里是税前工资，+ 是报销；橙点含估算，“待定”是还没核对也估不出来",
+    "week_total": "周合计",
+    "cal_pending": "待定",
+    "cal_pending_n": "{n} 条待定"
   },
   "work": {
     "new": "记一笔",

@@ -88,8 +88,10 @@
     "withheld_off": "Withholding tax (rate not set)",
     "net": "Pay after tax",
     "received_est": "Received after tax",
-    "calendar_note": "Days show pay before tax; + is expenses; a dot means estimated",
-    "week_total": "Week"
+    "calendar_note": "Days show pay before tax; + is expenses; a dot means estimated, TBD means not yet priced",
+    "week_total": "Week",
+    "cal_pending": "TBD",
+    "cal_pending_n": "{n} TBD"
   },
   "work": {
     "new": "Add Work",
