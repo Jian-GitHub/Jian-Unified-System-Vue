@@ -115,7 +115,8 @@ async function load() {
   try {
     const lastMonth = (end < now ? end : now).slice(0, 7)
     const ov = get<Overview>('/v2/overview', { month: lastMonth, today: now })
-    const rc = get<Receipt[]>('/v2/receipts')
+    // 每月实收取不到（例如后端还没升级）不拖垮整页：当作还没填
+    const rc = get<Receipt[]>('/v2/receipts').catch(() => [] as Receipt[])
     const all: Entry[] = []
     let cursor: string | null = null
     do {
