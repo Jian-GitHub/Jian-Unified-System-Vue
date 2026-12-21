@@ -131,13 +131,22 @@
       "rate_net": "税后 {amount}/小时",
       "where": "钱去了哪里",
       "ring_caption": "工资到手",
-      "ring_aria": "税前工资到手 {pct}"
+      "ring_aria": "税前工资到手 {pct}",
+      "vs_week": "比上周",
+      "vs_month": "比上月",
+      "vs_quarter": "比上季",
+      "vs_year": "比去年",
+      "untaxed": "随发票付，不扣税",
+      "per_day": "每个工作日 {amount}",
+      "best_day": "最多：{day} {amount}",
+      "estimated": "其中估算 {amount}"
     },
     "bill_ready": "可以开票",
     "bill_ready_sub": "{n} 条以前的工作已填实际",
     "bill_current": "本月 {n} 条 {amount} 进行中，月初核对后开",
     "bill_none": "没有要开的发票",
-    "todo_waiting": "{n} 条以前的工作还是预估，表里填了实际再开票"
+    "todo_waiting": "{n} 条以前的工作还是预估，表里填了实际再开票",
+    "take_home_short": "税后到账"
   },
   "work": {
     "new": "记一笔",
@@ -505,5 +514,32 @@
     "unavailable_body": "账户服务暂时没有响应，稍后再试。",
     "signed_out_title": "已退出",
     "signed_out_body": "你已退出赫淮斯托斯。Apollo 账户仍然登录着；要退出所有应用，请在 Apollo 里退出。"
+  },
+  "receipt": {
+    "section": "每月实收",
+    "title": "{month}的实收",
+    "hint": "这个月的工作实际到账多少（付款方已代扣过税），和账本算的税后应收对一下。",
+    "expected": "账本算的税后应收 {amount}",
+    "matches": "和税后应收正好对上",
+    "more": "比税后应收 {expected} 多 {amount}",
+    "less": "比税后应收 {expected} 少 {amount}",
+    "err": {
+      "amount": "填实际到账的金额，例如 1635.70"
+    },
+    "f": {
+      "amount": "实际到账",
+      "on": "到账日期",
+      "note": "备注"
+    },
+    "delete": "删除",
+    "confirm_delete": "确认删除",
+    "expected_short": "应收 {amount}",
+    "current": "进行中",
+    "fill": "填写",
+    "matches_short": "已对上",
+    "diff": "差 {amount}",
+    "total": "合计（{n} 个月）",
+    "card": "实收 {amount}",
+    "card_ok": "实收已对上"
   }
 }

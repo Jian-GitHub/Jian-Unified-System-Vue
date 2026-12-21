@@ -131,13 +131,22 @@
       "rate_net": "After tax {amount}/h",
       "where": "Where it went",
       "ring_caption": "of pay kept",
-      "ring_aria": "{pct} of pre-tax pay kept"
+      "ring_aria": "{pct} of pre-tax pay kept",
+      "vs_week": "vs last week",
+      "vs_month": "vs last month",
+      "vs_quarter": "vs last quarter",
+      "vs_year": "vs last year",
+      "untaxed": "Not taxed",
+      "per_day": "{amount} per workday",
+      "best_day": "Best: {day} {amount}",
+      "estimated": "{amount} estimated"
     },
     "bill_ready": "Ready to invoice",
     "bill_ready_sub": "{n} earlier entry has actual pay | {n} earlier entries have actual pay",
     "bill_current": "{n} entry this month, {amount}, invoiced at month start | {n} entries this month, {amount}, invoiced at month start",
     "bill_none": "Nothing to invoice",
-    "todo_waiting": "{n} earlier entry is still estimated; fill in the actual in the sheet first | {n} earlier entries are still estimated; fill in the actuals in the sheet first"
+    "todo_waiting": "{n} earlier entry is still estimated; fill in the actual in the sheet first | {n} earlier entries are still estimated; fill in the actuals in the sheet first",
+    "take_home_short": "Take-home"
   },
   "work": {
     "new": "Add Work",
@@ -505,5 +514,32 @@
     "unavailable_body": "The account service isn't responding. Try again shortly.",
     "signed_out_title": "Signed out",
     "signed_out_body": "You've signed out of Hephaestus. Your Apollo account is still signed in; sign out there to leave every app."
+  },
+  "receipt": {
+    "section": "Received each month",
+    "title": "Received for {month}",
+    "hint": "What actually reached your bank for this month's work (tax already withheld by the payer), checked against the take-home the ledger works out.",
+    "expected": "Ledger take-home {amount}",
+    "matches": "Matches the take-home exactly",
+    "more": "{amount} more than the take-home of {expected}",
+    "less": "{amount} less than the take-home of {expected}",
+    "err": {
+      "amount": "Enter the amount received, e.g. 1635.70"
+    },
+    "f": {
+      "amount": "Amount received",
+      "on": "Date received",
+      "note": "Note"
+    },
+    "delete": "Delete",
+    "confirm_delete": "Confirm delete",
+    "expected_short": "Expected {amount}",
+    "current": "In progress",
+    "fill": "Add",
+    "matches_short": "Matches",
+    "diff": "Off by {amount}",
+    "total": "Total, {n} months",
+    "card": "Received {amount}",
+    "card_ok": "Matches what was received"
   }
 }

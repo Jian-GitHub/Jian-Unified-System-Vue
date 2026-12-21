@@ -399,9 +399,9 @@ button.row:focus-visible, a.row:focus-visible { outline: 2px solid var(--jus-col
 }
 .spotlight > * { position: relative; z-index: 1; }
 .spotlight.lit::after { opacity: 1; }
-.spotlight.lit { transform: translateY(-1px); }
+a.spotlight.lit, button.spotlight.lit { transform: translateY(-1px); }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal > * { translate: none; opacity: 1; transition: none; }
   .spotlight::after { display: none; }
-  .spotlight.lit { transform: none; }
+  a.spotlight.lit, button.spotlight.lit { transform: none; }
 }

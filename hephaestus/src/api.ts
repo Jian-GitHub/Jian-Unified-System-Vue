@@ -161,6 +161,15 @@ export interface Overview {
   months: { month: string; services: string; estimated: string; expenses?: string; received: string }[]
 }
 
+/** 每月实收：某个工作月（YYYY-MM）实际到账多少（已被代扣过税），由所有者手填。 */
+export interface Receipt {
+  month: string
+  received_cents: number
+  received_on: string | null
+  note: string
+  version: string
+}
+
 export interface Day {
   date: string
   services: string

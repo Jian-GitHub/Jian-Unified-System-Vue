@@ -45,9 +45,9 @@ const left = 40
 const hasAvg = computed(() => items.value.some((x) => x.avg !== undefined))
 const max = computed(() => {
   const m = Math.max(1, ...items.value.flatMap((x) => [Number(x.services), Number(x.received ?? 0), Number(x.avg ?? 0)]))
-  // 取个整：1、2、5 × 10^n
+  // 取个整（细一些的台阶，最高的柱子占到图高的 2/3 以上）
   const p = 10 ** Math.floor(Math.log10(m))
-  return [1, 2, 5, 10].map((k) => k * p).find((v) => v >= m)!
+  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((k) => k * p).find((v) => v >= m)!
 })
 const y = (cents: number) => top + (H.value - top - bottom) * (1 - cents / max.value)
 const step = computed(() => (width.value - left) / Math.max(1, items.value.length))

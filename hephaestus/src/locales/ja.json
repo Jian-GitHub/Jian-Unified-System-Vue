@@ -131,13 +131,22 @@
       "rate_net": "税引後 {amount}/時間",
       "where": "お金の行き先",
       "ring_caption": "手取り",
-      "ring_aria": "税引前報酬の手取り {pct}"
+      "ring_aria": "税引前報酬の手取り {pct}",
+      "vs_week": "先週比",
+      "vs_month": "先月比",
+      "vs_quarter": "前四半期比",
+      "vs_year": "前年比",
+      "untaxed": "請求書で精算、非課税",
+      "per_day": "稼働日あたり {amount}",
+      "best_day": "最高：{day} {amount}",
+      "estimated": "うち見積 {amount}"
     },
     "bill_ready": "請求できます",
     "bill_ready_sub": "以前の作業 {n} 件に実額あり",
     "bill_current": "今月 {n} 件 {amount} 進行中、月初に確認して請求",
     "bill_none": "請求するものはありません",
-    "todo_waiting": "以前の作業 {n} 件がまだ見積り。表に実額を入れてから請求"
+    "todo_waiting": "以前の作業 {n} 件がまだ見積り。表に実額を入れてから請求",
+    "take_home_short": "手取り"
   },
   "work": {
     "new": "記録する",
@@ -505,5 +514,32 @@
     "unavailable_body": "アカウントサービスが応答していません。しばらくしてからお試しください。",
     "signed_out_title": "サインアウトしました",
     "signed_out_body": "Hephaestus からサインアウトしました。Apollo アカウントはサインインしたままです。すべてのアプリから出るには Apollo でサインアウトしてください。"
+  },
+  "receipt": {
+    "section": "毎月の入金",
+    "title": "{month}の入金",
+    "hint": "この月の仕事で実際に振り込まれた額（源泉徴収済み）を記録し、帳簿の手取り見込みと照合します。",
+    "expected": "帳簿の手取り見込み {amount}",
+    "matches": "手取り見込みとぴったり一致",
+    "more": "手取り見込み {expected} より {amount} 多い",
+    "less": "手取り見込み {expected} より {amount} 少ない",
+    "err": {
+      "amount": "入金額を入力してください（例：1635.70）"
+    },
+    "f": {
+      "amount": "入金額",
+      "on": "入金日",
+      "note": "メモ"
+    },
+    "delete": "削除",
+    "confirm_delete": "削除する",
+    "expected_short": "見込み {amount}",
+    "current": "進行中",
+    "fill": "入力",
+    "matches_short": "一致",
+    "diff": "差 {amount}",
+    "total": "合計（{n}か月）",
+    "card": "入金 {amount}",
+    "card_ok": "入金と一致"
   }
 }

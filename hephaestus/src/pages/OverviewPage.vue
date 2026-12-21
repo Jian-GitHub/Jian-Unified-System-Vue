@@ -16,7 +16,8 @@ import EntryDialog from '@/components/EntryDialog.vue'
 import EntryRow from '@/components/EntryRow.vue'
 import CountUp from '@/components/CountUp.vue'
 import IncomeRing from '@/components/IncomeRing.vue'
-import { ApiError, book, explain, get, streamName, type Entry, type Overview } from '@/api'
+import ReceiptDialog from '@/components/ReceiptDialog.vue'
+import { ApiError, book, explain, get, streamName, type Entry, type Overview, type Receipt } from '@/api'
 import { day as dayName, hours, money, month as monthName, monthRange, tag, today } from '@/format'
 
 const { t, locale } = useI18n()
@@ -89,13 +90,19 @@ const back = computed(() => t(`overview.back_${kind.value}`))
 // ── 数据：/v2/overview（跨时段的事、税率、每月收到的）与这段时间（连同平均线往前看的那一截）的全部条目
 const WINDOW = { day: 7, week: 4, month: 3 } as const
 const grain = computed<'day' | 'week' | 'month'>(() => (kind.value === 'week' || kind.value === 'month' ? 'day' : kind.value === 'quarter' ? 'week' : 'month'))
+const prevStart = computed(() => startOf(kind.value, shift(-1)))
 const fetchFrom = computed(() => {
+  const lead = leadFrom.value
+  return lead < prevStart.value ? lead : prevStart.value
+})
+const leadFrom = computed(() => {
   const s = range.value[0]
   if (grain.value === 'day') return addDays(s, -(WINDOW.day - 1))
   if (grain.value === 'week') return addDays(mondayOf(s), -7 * (WINDOW.week - 1))
   return addMonths(s, -(WINDOW.month - 1))
 })
 const data = ref<Overview | null>(null)
+const receipts = ref(new Map<string, Receipt>())
 const entries = ref<Entry[] | null>(null)
 const error = ref<ApiError | null>(null)
 const loading = ref(false)
@@ -108,6 +115,7 @@ async function load() {
   try {
     const lastMonth = (end < now ? end : now).slice(0, 7)
     const ov = get<Overview>('/v2/overview', { month: lastMonth, today: now })
+    const rc = get<Receipt[]>('/v2/receipts')
     const all: Entry[] = []
     let cursor: string | null = null
     do {
@@ -115,9 +123,10 @@ async function load() {
       all.push(...page.items)
       cursor = page.next_cursor
     } while (cursor && mine === seq)
-    const d = await ov
+    const [d, r] = await Promise.all([ov, rc])
     if (mine === seq) {
       data.value = d
+      receipts.value = new Map(r.map((x) => [x.month, x]))
       entries.value = all
     }
   } catch (e) {
@@ -159,6 +168,23 @@ const totals = computed(() => {
   }
   return x
 })
+// 上一段（上周、上月、上季、去年）同样加总，卡片上比一比
+const prevTotals = computed(() => {
+  const s = prevStart.value
+  const e = addDays(range.value[0], -1)
+  let services = 0
+  let minutes = 0
+  for (const x of entries.value ?? []) if (x.date >= s && x.date <= e) { services += n(x.pay); minutes += x.minutes }
+  return { services, minutes }
+})
+const delta = (now: number, before: number) => (before > 0 ? Math.round(((now - before) / before) * 100) : null)
+const grossDelta = computed(() => delta(totals.value.services, prevTotals.value.services))
+const perDay = computed(() => (totals.value.days.size ? Math.round(totals.value.services / totals.value.days.size) : 0))
+const bestDay = computed(() => {
+  let best: { date: string; pay: number } | null = null
+  for (const [d, f] of byDay.value) if (d >= range.value[0] && d <= range.value[1] && (!best || f.services > best.pay)) best = { date: d, pay: f.services }
+  return best
+})
 const bps = computed(() => data.value?.tax_bps ?? 0)
 // 付款方按服务报酬代扣（报销不扣）；与发票上的算法一致：四舍五入到分
 const tax = (cents: number) => Math.round((cents * bps.value) / 10000)
@@ -170,7 +196,7 @@ const netRate = computed(() => (rate.value === null ? null : rate.value - tax(ra
 const m = (cents: number) => money(cents, locale.value)
 const ringParts = computed(() => [
   { key: 'net', value: net.value, label: t('overview.net') },
-  { key: 'tax', value: withheld.value, label: t('overview.withheld_off') },
+  { key: 'tax', value: withheld.value, label: bps.value > 0 ? t('overview.withheld', { pct: pct(bps.value) }) : t('overview.withheld_off') },
   { key: 'exp', value: totals.value.expenses, label: t('overview.expenses') },
 ])
 const netShare = computed(() => (totals.value.services > 0 ? `${Math.round((net.value / totals.value.services) * 100)}%` : '—'))
@@ -189,19 +215,22 @@ onBeforeUnmount(() => whereRo?.disconnect())
 const pct = (b: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(b / 100)
 const short = (cents: number | string) => new Intl.NumberFormat(tag(locale.value), { maximumFractionDigits: 0 }).format(Math.round(Number(cents) / 100))
 
-const todo = computed(() => {
+// 需要处理：每一行都是一件要动手的事，数为 0 的不列
+const actions = computed(() => {
   const d = data.value
   if (!d) return []
-  return [
-    { n: d.unbilled.waiting ?? 0, key: 'waiting', to: { path: '/work', query: { state: 'unbilled' } } },
-    { n: d.pending, key: 'pending', to: { path: '/work', query: { state: 'pending' } } },
-    { n: d.changed, key: 'changed', to: { path: '/work', query: { state: 'changed' } } },
-    { n: d.outstanding.overdue, key: 'overdue', to: { path: '/invoices' } },
-    { n: d.drafts, key: 'drafts', to: { path: '/invoices' } },
-  ].filter((x) => x.n > 0)
+  const out: { key: string; title: string; sub?: string; amount?: string; to: string | { path: string; query?: Record<string, string> } }[] = []
+  const u = d.unbilled
+  if (u.ready) out.push({ key: 'ready', title: t('overview.bill_ready'), sub: t('overview.bill_ready_sub', { n: u.ready }, u.ready), amount: money(u.ready_amount, locale.value), to: '/invoices' })
+  if (u.waiting) out.push({ key: 'waiting', title: t('overview.todo_waiting', { n: u.waiting }, u.waiting), to: { path: '/work', query: { state: 'unbilled' } } })
+  if (d.outstanding.invoices) out.push({ key: d.outstanding.overdue ? 'overdue' : 'outstanding', title: t('overview.outstanding'), sub: d.outstanding.overdue ? t('overview.overdue_amount', { amount: money(d.outstanding.overdue_amount, locale.value) }) : t('overview.invoices', { n: d.outstanding.invoices }, d.outstanding.invoices), amount: money(d.outstanding.amount, locale.value), to: '/invoices' })
+  if (d.pending) out.push({ key: 'pending', title: t('overview.todo_pending', { n: d.pending }, d.pending), to: { path: '/work', query: { state: 'pending' } } })
+  if (d.changed) out.push({ key: 'changed', title: t('overview.todo_changed', { n: d.changed }, d.changed), to: { path: '/work', query: { state: 'changed' } } })
+  if (d.drafts) out.push({ key: 'drafts', title: t('overview.todo_drafts', { n: d.drafts }, d.drafts), to: '/invoices' })
+  return out
 })
 
-// ── 走势：周、月按日；季按周；年按月（年时旁边是每月收到的）
+// ── 走势：周、月按日；季按周；年按月。实际到账不画在这里（税前对税后没法比），在“每月实收”里对账
 function rolling(values: (number | null)[], w: number, upto: number) {
   return values.map((_, i) => {
     if (i < w - 1 || i > upto) return undefined
@@ -231,14 +260,14 @@ const buckets = computed<Bucket[]>(() => {
   // 平均线往前看的那一截不画柱子，只进序列
   const lead = (x: string) => x < s
   if (grain.value === 'day') {
-    for (let x = fetchFrom.value; x <= e; x = addDays(x, 1)) {
+    for (let x = leadFrom.value; x <= e; x = addDays(x, 1)) {
       const f = sum(x, x)
       series.push(f.services)
       keys.push(x)
       if (!lead(x)) out.push({ key: x, label: kind.value === 'week' ? new Intl.DateTimeFormat(tag(locale.value), { weekday: 'short' }).format(asDate(x)) : String(Number(x.slice(8))), long: dayName(x, locale.value, { weekday: true, year: true }), services: String(f.services), estimated: String(f.estimated) })
     }
   } else if (grain.value === 'week') {
-    for (let x = fetchFrom.value; x <= e; x = addDays(x, 7)) {
+    for (let x = leadFrom.value; x <= e; x = addDays(x, 7)) {
       const end = addDays(x, 6)
       // 落在时段两端的周只算时段里的日子，柱子加起来与上面的账对得上
       const a = x < s ? s : x
@@ -250,13 +279,12 @@ const buckets = computed<Bucket[]>(() => {
       if (shown) out.push({ key: x, label: dayName(a, locale.value), long: `${dayName(a, locale.value)} – ${dayName(b, locale.value, { year: true })}`, services: String(f.services), estimated: String(f.estimated) })
     }
   } else {
-    const received = new Map((data.value?.months ?? []).map((m) => [m.month, m.received]))
-    for (let x = fetchFrom.value; x <= e; x = addMonths(x, 1)) {
+    for (let x = leadFrom.value; x <= e; x = addMonths(x, 1)) {
       const ym = x.slice(0, 7)
       const f = sum(x, monthRange(ym)[1])
       series.push(f.services)
       keys.push(ym)
-      if (!lead(x)) out.push({ key: ym, label: monthName(ym, locale.value, true), long: monthName(ym, locale.value), services: String(f.services), estimated: String(f.estimated), received: received.get(ym) ?? '0' })
+      if (!lead(x)) out.push({ key: ym, label: monthName(ym, locale.value, true), long: monthName(ym, locale.value), services: String(f.services), estimated: String(f.estimated) })
     }
   }
   const cur = trendCurrent.value
@@ -341,6 +369,49 @@ const byStream = computed(() => {
   return [...m.entries()].map(([id, x]) => ({ id, ...x })).sort((a, b) => b.pay - a.pay)
 })
 
+// ── 每月实收（月、季、年）：每个工作月一行，账本算的税后应收对上手填的实际到账；本月还在进行，不催
+const thisMonth = now.slice(0, 7)
+const receiptRows = computed(() => {
+  if (!entries.value || kind.value === 'week') return []
+  const out: { ym: string; expected: number; receipt: Receipt | null; diff: number | null; current: boolean }[] = []
+  for (let x = range.value[0]; x <= range.value[1] && x.slice(0, 7) <= thisMonth; x = addMonths(x, 1)) {
+    const ym = x.slice(0, 7)
+    const [a, b] = monthRange(ym)
+    let services = 0
+    let expenses = 0
+    for (const [d, f] of byDay.value) if (d >= a && d <= b) { services += f.services; expenses += f.expenses }
+    const expected = services - tax(services) + expenses
+    const receipt = receipts.value.get(ym) ?? null
+    // 没工作也没填的月份不列
+    if (!receipt && expected === 0) continue
+    out.push({ ym, expected, receipt, diff: receipt ? receipt.received_cents - expected : null, current: ym === thisMonth })
+  }
+  return out.reverse()
+})
+// 合计只算填了实收的月份：两个以上才有意义（例如一笔钱付了两个月，分开看各差一截，合起来对得上）
+const receiptTotal = computed(() => {
+  const done = receiptRows.value.filter((r) => r.receipt)
+  if (done.length < 2) return null
+  const expected = done.reduce((a, r) => a + r.expected, 0)
+  const received = done.reduce((a, r) => a + (r.receipt?.received_cents ?? 0), 0)
+  return { n: done.length, expected, received, diff: received - expected }
+})
+const receiptOpen = ref(false)
+const receiptAt = ref<(typeof receiptRows.value)[number] | null>(null)
+function openReceipt(r: (typeof receiptRows.value)[number]) {
+  receiptAt.value = r
+  receiptOpen.value = true
+}
+function receiptSaved(ym: string, r: Receipt | null) {
+  const next = new Map(receipts.value)
+  if (r) next.set(ym, r)
+  else next.delete(ym)
+  receipts.value = next
+}
+// 月视图：这个月填了实收，税后到账卡片下面直接对照
+const monthReceipt = computed(() => (kind.value === 'month' ? receipts.value.get(range.value[0].slice(0, 7)) ?? null : null))
+const signed = (c: number) => money(c, locale.value, { sign: true })
+
 const syncing = ref(false)
 const empty = computed(() => book.streams.length === 0)
 // ── 点某一天：弹出当天的工作（不跳走）；点一条再打开编辑
@@ -406,64 +477,53 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
     </div>
 
     <template v-if="!error">
-      <!-- 这段时间的账（最初版仪表）：四张数字卡，数字滚动进来；税后到账下面小字写税前与扣了多少税 -->
-      <section class="section stats" :aria-busy="loading">
-        <article v-reveal="0" v-spotlight class="list stat featured">
-          <span class="stat-label">{{ t('overview.take_home', { month: label }) }}</span>
-          <CountUp v-if="entries" class="stat-value" :value="takeHome" :text="m" /><span v-else class="skeleton stat-skel" />
-          <span v-if="entries" class="stat-sub">{{ t('overview.stat.pre_tax', { amount: m(totals.services) }) }}</span>
-          <span v-if="entries" class="stat-note"><span class="nw">{{ t('overview.stat.taxed', { amount: m(withheld) }) }}</span><template v-if="totals.expenses"> · <span class="nw">{{ t('overview.stat.plus_expenses', { amount: m(totals.expenses) }) }}</span></template></span>
-        </article>
-        <article v-reveal="70" v-spotlight class="list stat">
-          <span class="stat-label">{{ t('overview.gross') }}</span>
-          <CountUp v-if="entries" class="stat-value" :value="totals.services" :text="m" /><span v-else class="skeleton stat-skel" />
-          <span v-if="entries" class="stat-sub">{{ t('overview.stat.after_tax', { amount: m(net) }) }}</span>
-          <span v-if="entries" class="stat-note">{{ totals.estimated ? t('overview.of_which_estimated', { amount: m(totals.estimated) }) : t('overview.entries', { n: totals.entries }, totals.entries) }}</span>
-        </article>
-        <article v-reveal="140" v-spotlight class="list stat">
-          <span class="stat-label">{{ bps > 0 ? t('overview.stat.tax_title', { pct: pct(bps) }) : t('overview.withheld_off') }}</span>
-          <CountUp v-if="entries" class="stat-value" :value="withheld" :text="m" /><span v-else class="skeleton stat-skel" />
-          <span v-if="entries" class="stat-sub">{{ t('overview.stat.tax_sub') }}</span>
-          <span v-if="entries" class="stat-note">{{ t('overview.stat.tax_note') }}</span>
-        </article>
-        <article v-reveal="210" v-spotlight class="list stat">
-          <span class="stat-label">{{ t('overview.stat.rate_title') }}</span>
-          <CountUp v-if="entries && rate" class="stat-value" :value="rate" :text="m" /><span v-else-if="entries" class="stat-value muted">—</span><span v-else class="skeleton stat-skel" />
-          <span v-if="entries && rate" class="stat-sub">{{ t('overview.stat.rate_net', { amount: m(netRate ?? 0) }) }}</span>
-          <span v-if="entries" class="stat-note">{{ hours(totals.minutes, locale) }} · {{ t('overview.work_days', { n: totals.days.size }, totals.days.size) }}</span>
-        </article>
+      <!-- 这段时间的账：设计稿的卡片（315×130，标题左上、图标右上、摘要在底），一卡一个数；数字滚动进来 -->
+      <section class="section" :aria-busy="loading" :aria-label="label">
+        <div class="cards">
+          <article v-reveal="0" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ t('overview.take_home_short') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15V5.5A1.5 1.5 0 0 1 4.5 4H14"/><circle cx="13.5" cy="11.5" r="1"/></svg></span></div>
+            <CountUp v-if="entries" class="card-value" :value="takeHome" :text="m" /><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub"><template v-if="monthReceipt">{{ monthReceipt.received_cents === takeHome ? t('receipt.card_ok') : t('receipt.card', { amount: m(monthReceipt.received_cents) }) }}</template><template v-else>{{ t('overview.stat.pre_tax', { amount: m(totals.services) }) }}</template></span>
+          </article>
+          <article v-reveal="60" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ t('overview.gross') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h14"/><path d="M5.5 13.5v-3M9 13.5V7M12.5 13.5v-5M16 13.5V4.5"/></svg></span></div>
+            <CountUp v-if="entries" class="card-value" :value="totals.services" :text="m" /><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub"><template v-if="totals.estimated">{{ t('overview.stat.estimated', { amount: m(totals.estimated) }) }}</template><template v-else-if="grossDelta !== null"><span :class="grossDelta >= 0 ? 'up' : 'down'">{{ grossDelta >= 0 ? '▲' : '▼' }} {{ Math.abs(grossDelta) }}%</span> {{ t(`overview.stat.vs_${kind}`) }}</template><template v-else>{{ t('overview.entries', { n: totals.entries }, totals.entries) }}</template></span>
+          </article>
+          <article v-reveal="120" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ bps > 0 ? t('overview.stat.tax_title', { pct: pct(bps) }) : t('overview.withheld_off') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M7.5 12.5l5-5"/><circle cx="7.75" cy="7.75" r=".75"/><circle cx="12.25" cy="12.25" r=".75"/></svg></span></div>
+            <CountUp v-if="entries" class="card-value" :value="withheld" :text="m" /><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub">{{ t('overview.stat.after_tax', { amount: m(net) }) }}</span>
+          </article>
+          <article v-reveal="180" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ t('overview.expenses') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10v14l-2-1.25L11 17l-2-1.25L7 17l-2-1.25z"/><path d="M7.5 7h5M7.5 10h5"/></svg></span></div>
+            <CountUp v-if="entries" class="card-value" :value="totals.expenses" :text="m" /><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub">{{ t('overview.stat.untaxed') }}</span>
+          </article>
+          <article v-reveal="240" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ t('overview.hours') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg></span></div>
+            <span v-if="entries" class="card-value">{{ hours(totals.minutes, locale) }}</span><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub">{{ t('overview.work_days', { n: totals.days.size }, totals.days.size) }}</span>
+          </article>
+          <article v-reveal="300" v-spotlight class="card">
+            <div class="card-head"><h3 class="card-title">{{ t('overview.stat.rate_title') }}</h3><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l4.5-4.5 3 3L17 6"/><path d="M13 6h4v4"/></svg></span></div>
+            <CountUp v-if="entries && rate" class="card-value" :value="rate" :text="m" /><span v-else-if="entries" class="card-value muted">—</span><span v-else class="skeleton card-skel" />
+            <span v-if="entries" class="card-sub">{{ rate ? t('overview.stat.rate_net', { amount: m(netRate ?? 0) }) : '' }}</span>
+          </article>
+        </div>
       </section>
 
-      <!-- 跨时段的：待开票、未收款，以及需要处理的事 -->
-      <section v-if="data" class="section">
+      <!-- 需要处理：只列真要动手的事；什么都没有，整节不出现。开票在月初：以前的工作填了实际才提示 -->
+      <section v-if="data && actions.length" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('overview.todo') }}</h2></div>
-        <div class="list">
-          <!-- 开票在月初：以前的工作填了实际才算“可以开”；本月的只是进行中 -->
-          <router-link class="row" :to="data.unbilled.ready ? '/invoices' : { path: '/work', query: { state: 'unbilled' } }">
-            <div class="row-main">
-              <div class="row-title">{{ data.unbilled.ready ? t('overview.bill_ready') : t('overview.unbilled') }}</div>
-              <div class="row-sub">
-                <template v-if="data.unbilled.ready">{{ t('overview.bill_ready_sub', { n: data.unbilled.ready }, data.unbilled.ready) }}</template>
-                <template v-else-if="data.unbilled.current">{{ t('overview.bill_current', { n: data.unbilled.current, amount: money(data.unbilled.current_amount, locale) }, data.unbilled.current) }}</template>
-                <template v-else>{{ t('overview.bill_none') }}</template>
-              </div>
-            </div>
-            <span class="money">{{ money(data.unbilled.ready ? data.unbilled.ready_amount : '0', locale) }}</span>
-            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </router-link>
-          <router-link class="row" to="/invoices">
-            <div class="row-main">
-              <div class="row-title">{{ t('overview.outstanding') }}</div>
-              <div class="row-sub">
-                {{ t('overview.invoices', { n: data.outstanding.invoices }, data.outstanding.invoices) }}<template v-if="data.outstanding.overdue > 0"> · <span class="warn">{{ t('overview.overdue_amount', { amount: money(data.outstanding.overdue_amount, locale) }) }}</span></template>
-              </div>
-            </div>
-            <span class="money">{{ money(data.outstanding.amount, locale) }}</span>
-            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </router-link>
-          <router-link v-for="x in todo" :key="x.key" :to="x.to" class="row">
+        <div v-reveal="0" class="list">
+          <router-link v-for="x in actions" :key="x.key" :to="x.to" class="row">
             <span class="dot" :class="x.key" aria-hidden="true" />
-            <div class="row-main"><div class="row-title">{{ t(`overview.todo_${x.key}`, { n: x.n }, x.n) }}</div></div>
+            <div class="row-main">
+              <div class="row-title">{{ x.title }}</div>
+              <div v-if="x.sub" class="row-sub">{{ x.sub }}</div>
+            </div>
+            <span v-if="x.amount" class="money">{{ x.amount }}</span>
             <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </router-link>
         </div>
@@ -471,11 +531,10 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
 
       <!-- 走势在左，钱去了哪里在右（手机上上下排） -->
       <div v-if="entries" class="section pair">
-      <!-- 走势：柱子是每段税前工资（斜纹是估算的部分），折线是滚动平均；年时旁边是每月收到的 -->
+      <!-- 走势：柱子是每段税前工资（斜纹是估算的部分），折线是滚动平均 -->
         <section class="trend-col">
           <div class="section-head">
             <h2 class="section-title">{{ t('overview.chart.title') }}</h2>
-            <span class="section-note">{{ t(`overview.chart.by_${grain}`) }}</span>
           </div>
           <div v-reveal="0" v-spotlight class="list">
             <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" :avg-label="t(`overview.chart.avg_${grain}`)" :height="chartH" @pick="pickTrend" />
@@ -487,31 +546,46 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
           <div ref="whereBox" v-reveal="90" v-spotlight class="list where">
             <IncomeRing :parts="ringParts" :center="netShare" :caption="t('overview.stat.ring_caption')"
                         :aria="t('overview.stat.ring_aria', { pct: netShare })" />
-            <dl class="ledger">
-              <div>
-                <dt>{{ t('overview.gross') }}</dt>
-                <dd class="money">{{ m(totals.services) }}</dd>
-              </div>
-              <div>
-                <dt><i class="key tax" aria-hidden="true" />{{ bps > 0 ? t('overview.withheld', { pct: pct(bps) }) : t('overview.withheld_off') }}</dt>
-                <dd class="money neg">−{{ m(withheld) }}</dd>
-              </div>
-              <div>
-                <dt><i class="key net" aria-hidden="true" />{{ t('overview.net') }}</dt>
-                <dd class="money">{{ m(net) }}</dd>
-              </div>
-              <div>
-                <dt><i class="key exp" aria-hidden="true" />{{ t('overview.expenses') }}<small>{{ t('overview.expenses_sub') }}</small></dt>
-                <dd class="money">+{{ m(totals.expenses) }}</dd>
-              </div>
-              <div class="sum">
-                <dt>{{ t('overview.received_est') }}</dt>
-                <dd class="money">{{ m(takeHome) }}</dd>
-              </div>
-            </dl>
+            <ul class="legend">
+              <li v-for="p in ringParts" :key="p.key"><i class="key" :class="p.key" aria-hidden="true" /><span>{{ p.label }}</span><b class="money">{{ m(p.value) }}</b></li>
+            </ul>
+            <p class="where-foot">
+              <span>{{ t('overview.stat.per_day', { amount: m(perDay) }) }}</span>
+              <button v-if="bestDay && bestDay.pay" type="button" class="link" @click="openDay(bestDay.date)">{{ t('overview.stat.best_day', { day: dayName(bestDay.date, locale), amount: m(bestDay.pay) }) }}</button>
+            </p>
           </div>
         </section>
       </div>
+
+      <!-- 每月实收：一行一个工作月；左边是账本算的税后应收，右边是手填的实际到账与差额。点一行填写或修改 -->
+      <section v-if="receiptRows.length" class="section">
+        <div class="section-head"><h2 class="section-title">{{ t('receipt.section') }}</h2></div>
+        <div v-reveal="0" class="list receipts">
+          <button v-for="r in receiptRows" :key="r.ym" type="button" class="row" @click="openReceipt(r)">
+            <div class="row-main">
+              <div class="row-title">{{ kind === 'month' ? monthName(r.ym, locale) : monthName(r.ym, locale, true) }}</div>
+              <div class="row-sub">{{ t('receipt.expected_short', { amount: m(r.expected) }) }}</div>
+            </div>
+            <div class="row-end">
+              <span v-if="r.receipt" class="money">{{ m(r.receipt.received_cents) }}</span>
+              <span v-else class="muted">{{ r.current ? t('receipt.current') : t('receipt.fill') }}</span>
+              <span v-if="r.diff !== null" class="row-sub" :class="{ ok: r.diff === 0 }">{{ r.diff === 0 ? t('receipt.matches_short') : t('receipt.diff', { amount: signed(r.diff) }) }}</span>
+            </div>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div v-if="receiptTotal" class="row total">
+            <div class="row-main">
+              <div class="row-title">{{ t('receipt.total', { n: receiptTotal.n }) }}</div>
+              <div class="row-sub">{{ t('receipt.expected_short', { amount: m(receiptTotal.expected) }) }}</div>
+            </div>
+            <div class="row-end">
+              <span class="money">{{ m(receiptTotal.received) }}</span>
+              <span class="row-sub" :class="{ ok: receiptTotal.diff === 0 }">{{ receiptTotal.diff === 0 ? t('receipt.matches_short') : t('receipt.diff', { amount: signed(receiptTotal.diff) }) }}</span>
+            </div>
+            <span class="row-chevron" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
 
       <!-- 日历（周、月）：周一到周日一行，右边（手机上是下面）是这一周的合计；格子里是税前工资，报销另列 -->
       <section v-if="entries && (kind === 'month' || kind === 'week')" class="section">
@@ -628,12 +702,15 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
     </div>
   </HDialog>
   <EntryDialog v-model="editOpen" :entry="editing" @saved="load" @stale="load" />
+  <ReceiptDialog v-if="receiptAt" v-model="receiptOpen" :month="receiptAt.ym" :receipt="receiptAt.receipt" :expected="receiptAt.expected" @saved="receiptSaved" />
   <SyncDialog v-model="syncing" @done="load" />
 </template>
 
 <style scoped>
 .dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; background: var(--jus-color-global-icon-blue); }
 .dot.pending, .dot.waiting { background: var(--jus-color-global-functional-warning); }
+.dot.ready { background: var(--money-exp); }
+.dot.outstanding { background: var(--money-net); }
 .dot.overdue { background: var(--jus-color-global-functional-error); }
 .dot.drafts { background: var(--jus-color-global-neutrals-text-secondary); }
 .empty .btn { text-decoration: none; }
@@ -676,52 +753,45 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
   .cal-count { display: none; }
   .foot { padding: 0; }
 }
-/* 这段时间的账：四张数字卡（桌面一排四张，中屏与手机两两一排） */
+/* 卡片：沿用设计稿的 .card；这里只补图标、骨架、涨跌色 */
 .page { --money-net: #3B68C8; --money-tax: #D46F2E; --money-exp: #00A080; }
 [data-theme="dark"] .page { --money-net: #5B8CF0; --money-tax: #F0904A; --money-exp: #00A888; }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-.stat { display: flex; flex-direction: column; gap: .125rem; padding: .875rem calc(1.25rem - 1px) 1rem; min-width: 0; overflow: hidden; }
-.stat-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stat-label { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
-.stat-value { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; margin-top: .125rem; }
-.stat.featured .stat-value { color: var(--money-net); }
-.stat-sub { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-primary); font-variant-numeric: tabular-nums; }
-.stat-note { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; margin-top: auto; padding-top: .375rem; }
-.nw { white-space: nowrap; }
-.stat-skel { height: 2.25rem; width: 70%; margin-top: .125rem; }
+.card-title { margin: 0; }
+.card-icon { display: flex; align-items: center; justify-content: flex-end; width: 2.5rem; height: 2.5rem; flex: none; color: var(--jus-color-global-icon-blue); }
+.card-icon svg { width: 1.25rem; height: 1.25rem; }
+.card-skel { display: block; height: 2.25rem; width: 60%; }
+.card-sub .up { color: var(--money-exp); }
+.card-sub .down { color: var(--money-tax); }
+.card .card-value { color: var(--jus-color-global-neutrals-text-primary); }
+.cards > .card:first-child .card-value { color: var(--money-net); }
+@media (max-width: 767px) {
+  .card-head { align-items: flex-start; }
+  .card-icon { width: 1.25rem; height: 1.25rem; }
+}
 /* 走势与“钱去了哪里”并排；中屏以下上下排 */
 .pair { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .pair > section { min-width: 0; }
 .where { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 1rem calc(1.25rem - 1px) .75rem; }
-.where .ledger { align-self: stretch; }
+.legend { list-style: none; margin: 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; font-size: max(11px, .875rem); }
+.legend li { white-space: nowrap; display: flex; align-items: baseline; gap: .5rem; padding: .4375rem 0; }
+.legend li + li { border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
+.legend b { margin-left: auto; font-weight: 500; }
+.where-foot { align-self: stretch; margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); border-top: 1px solid var(--jus-color-global-neutrals-text-dividers); padding-top: .625rem; }
+.where-foot .link { font-size: inherit; padding: 0; }
 .key { display: inline-block; width: .5rem; height: .5rem; border-radius: 2px; margin-right: .4375rem; vertical-align: .0625rem; }
 .key.net { background: var(--money-net); }
 .key.tax { background: var(--money-tax); }
 .key.exp { background: var(--money-exp); }
 @media (max-width: 979px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-  .where { flex-direction: row; align-items: center; gap: 1.5rem; }
+  .where { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.5rem; }
+  .where .ring { grid-row: span 2; }
 }
-@media (max-width: 767px) {
-  .stats { gap: .75rem; }
-  .stat { padding: .75rem calc(.875rem - 1px) .875rem; }
-  .stat-value { font-size: 1.375rem; line-height: 1.875rem; }
-  .where { flex-direction: column; padding: 1rem calc(1rem - 1px) .5rem; }
+/* 手机：环在上，图例与脚注在下，各占一整行，不挤成两行字 */
+@media (max-width: 559px) {
+  .where { display: flex; flex-direction: column; }
+  .where-foot { flex-direction: column; align-items: flex-start; }
 }
-@media (max-width: 359px) {
-  .stats { grid-template-columns: minmax(0, 1fr); }
-}
-.ledger { margin: 0; display: flex; flex-direction: column; font-size: max(11px, .9375rem); }
-.ledger > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .5rem 0; }
-.ledger > div + div { border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
-.ledger dt { min-width: 0; }
-.ledger dt small { display: block; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-top: .0625rem; }
-.ledger dd { margin: 0; flex: none; }
-.ledger dt .key ~ small { padding-left: .9375rem; }
-.ledger .neg { color: var(--jus-color-global-neutrals-text-secondary); }
-.ledger > .sum { border-top: 1px solid var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
-.ledger > .sum dd { font-weight: 600; }
 
 /* 周合计：桌面上是第八列；手机上占满一行，在这一周下面 */
 .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(5.5rem, 1.15fr); }
@@ -731,8 +801,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
 .wk-exp { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-weight: 400; }
 .wk-head { text-align: right; padding-right: .25rem; }
 @media (max-width: 767px) {
-  .ledger { font-size: max(11px, .875rem); }
-  .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .wk-head { display: none; }
   .wk { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-end; gap: .5rem; border-left: 0; padding: 0 .25rem .25rem; margin-top: -.125rem; }
   .wk:empty { display: none; }
@@ -785,4 +854,10 @@ i.hc.l1 { background: #c6d5f5; } i.hc.l2 { background: #8fadeb; } i.hc.l3 { back
   .wd { padding: .875rem calc(1rem - 1px) .75rem; }
   .wd-chart { height: 10rem; }
 }
+/* 每月实收：沿用列表行；合计一行不可点，字重压一点，右边留出箭头的位置保持对齐 */
+.receipts .row-end .row-sub { margin: 0; }
+.receipts .ok { color: var(--money-net); }
+.receipts .total { cursor: default; }
+.receipts .total .row-chevron { visibility: hidden; }
+.receipts .total .row-title { font-weight: 600; }
 </style>

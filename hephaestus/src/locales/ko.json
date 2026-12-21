@@ -131,13 +131,22 @@
       "rate_net": "세후 {amount}/시간",
       "where": "돈의 흐름",
       "ring_caption": "실수령",
-      "ring_aria": "세전 보수 중 실수령 {pct}"
+      "ring_aria": "세전 보수 중 실수령 {pct}",
+      "vs_week": "지난주 대비",
+      "vs_month": "지난달 대비",
+      "vs_quarter": "지난 분기 대비",
+      "vs_year": "작년 대비",
+      "untaxed": "청구서로 정산, 비과세",
+      "per_day": "근무일당 {amount}",
+      "best_day": "최고: {day} {amount}",
+      "estimated": "추정 {amount} 포함"
     },
     "bill_ready": "청구 가능",
     "bill_ready_sub": "이전 작업 {n}건 실제 금액 입력됨",
     "bill_current": "이번 달 {n}건 {amount} 진행 중, 월초 확인 후 청구",
     "bill_none": "청구할 것이 없습니다",
-    "todo_waiting": "이전 작업 {n}건이 아직 추정. 표에 실제 금액을 넣은 뒤 청구"
+    "todo_waiting": "이전 작업 {n}건이 아직 추정. 표에 실제 금액을 넣은 뒤 청구",
+    "take_home_short": "실수령"
   },
   "work": {
     "new": "기록하기",
@@ -505,5 +514,32 @@
     "unavailable_body": "계정 서비스가 응답하지 않습니다. 잠시 후 다시 시도하세요.",
     "signed_out_title": "로그아웃됨",
     "signed_out_body": "Hephaestus에서 로그아웃했습니다. Apollo 계정은 계속 로그인되어 있습니다. 모든 앱에서 나가려면 Apollo에서 로그아웃하세요."
+  },
+  "receipt": {
+    "section": "월별 입금",
+    "title": "{month} 입금",
+    "hint": "이 달 작업으로 실제 입금된 금액(지급처가 원천징수한 뒤)을 적고, 장부가 계산한 세후 예상액과 맞춰 봅니다.",
+    "expected": "장부 세후 예상 {amount}",
+    "matches": "세후 예상액과 정확히 일치",
+    "more": "세후 예상 {expected}보다 {amount} 많음",
+    "less": "세후 예상 {expected}보다 {amount} 적음",
+    "err": {
+      "amount": "입금액을 입력하세요 (예: 1635.70)"
+    },
+    "f": {
+      "amount": "입금액",
+      "on": "입금일",
+      "note": "메모"
+    },
+    "delete": "삭제",
+    "confirm_delete": "삭제 확인",
+    "expected_short": "예상 {amount}",
+    "current": "진행 중",
+    "fill": "입력",
+    "matches_short": "일치",
+    "diff": "차이 {amount}",
+    "total": "합계 ({n}개월)",
+    "card": "입금 {amount}",
+    "card_ok": "입금액과 일치"
   }
 }
