@@ -88,10 +88,8 @@
     "withheld_off": "원천징수 (비율 미설정)",
     "net": "세후 급여",
     "received_est": "세후 입금",
-    "calendar_note": "칸은 세전 급여, + 는 경비. 점은 추정 포함, \"미정\"은 아직 금액이 없는 날",
-    "week_total": "주 합계",
-    "cal_pending": "미정",
-    "cal_pending_n": "{n}건 미정"
+    "calendar_note": "칸은 세전 급여, + 는 경비, 점은 추정이 포함된 날",
+    "week_total": "주 합계"
   },
   "work": {
     "new": "기록하기",
