@@ -114,10 +114,7 @@
       "less": "적음",
       "more": "많음"
     },
-    "by_job": "작업 유형별",
     "by_weekday": "요일별",
-    "fewer": "접기",
-    "all_jobs": "전체 {n}종",
     "days_short": "{n}일"
   },
   "work": {

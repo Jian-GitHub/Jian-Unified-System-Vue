@@ -114,10 +114,7 @@
       "less": "少",
       "more": "多"
     },
-    "by_job": "按工作类型",
     "by_weekday": "按星期",
-    "fewer": "收起",
-    "all_jobs": "全部 {n} 种",
     "days_short": "{n} 天"
   },
   "work": {

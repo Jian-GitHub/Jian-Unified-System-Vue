@@ -2,7 +2,7 @@
 // 概览：按周、月、季、年看一段时间。数字与图都由这段时间里的工作条目在前端加总（一个人的账，几百条）；
 // 跨时段的待开票、未收款、需要处理，以及每月收到的钱，来自后端的 /v2/overview。
 // 一张小票（税前 → 预扣 → 税后 → 报销 → 到账）；走势（柱子 + 滚动平均线）；
-// 月与周：周一开头的日历带周合计；年：全年每天的热力图；再加按工作类型、按星期、按工作线。
+// 月与周：周一开头的日历带周合计；年：全年每天的热力图；再加按星期、按工作线。
 
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -282,37 +282,12 @@ const heat = computed(() => {
   return cols
 })
 
-// ── 按工作类型、按星期、按工作线
-const byJob = computed(() => {
-  const m = new Map<string, { names: Map<string, number>; count: number; minutes: number; priced: number; pay: number }>()
-  for (const e of inRange.value) {
-    const k = e.job.trim().replace(/\s+/g, ' ').toLowerCase() || '—'
-    const x = m.get(k) ?? { names: new Map(), count: 0, minutes: 0, priced: 0, pay: 0 }
-    x.names.set(e.job.trim() || '—', (x.names.get(e.job.trim() || '—') ?? 0) + 1)
-    x.count += 1
-    x.minutes += e.minutes
-    if (e.pay !== null) x.priced += e.minutes
-    x.pay += n(e.pay)
-    m.set(k, x)
-  }
-  const rows = [...m.entries()].map(([k, x]) => ({
-    key: k,
-    name: [...x.names.entries()].sort((a, b) => b[1] - a[1])[0][0],
-    count: x.count,
-    minutes: x.minutes,
-    pay: x.pay,
-    rate: x.priced ? Math.round((x.pay * 60) / x.priced) : null,
-  }))
-  rows.sort((a, b) => b.pay - a.pay || b.count - a.count)
-  return rows
-})
 const HEAT_C = 11 // 格子边长
 const HEAT_S = 14 // 格子 + 间隙
 const HEAT_L = 30 // 左边星期标签
 const HEAT_T = 16 // 上面月份标签
-const JOBS_SHOWN = 6
-const showAllJobs = ref(false)
-const jobMax = computed(() => Math.max(1, ...byJob.value.map((j) => j.pay)))
+
+// ── 按星期、按工作线
 const byWeekday = computed(() => {
   const out = Array.from({ length: 7 }, () => ({ pay: 0, days: new Set<string>() }))
   for (const e of inRange.value) {
@@ -516,29 +491,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
         </div>
       </section>
 
-      <div v-if="entries && inRange.length" class="duo">
-        <!-- 按工作类型：金额长条；下面一行是条数、工时、时薪 -->
-        <section class="section">
-          <div class="section-head"><h2 class="section-title">{{ t('overview.by_job') }}</h2></div>
-          <div class="list">
-            <div v-for="j in (showAllJobs ? byJob : byJob.slice(0, JOBS_SHOWN))" :key="j.key" class="row job">
-              <div class="row-main">
-                <div class="job-top">
-                  <span class="row-title">{{ j.name }}</span>
-                  <span class="money">{{ money(j.pay, locale) }}</span>
-                </div>
-                <div class="meter" aria-hidden="true"><i :style="{ width: `${Math.max(1.5, (j.pay / jobMax) * 100)}%` }" /></div>
-                <div class="row-sub">
-                  {{ t('overview.entries', { n: j.count }, j.count) }} · {{ hours(j.minutes, locale) }}<template v-if="j.rate"> · {{ t('overview.rate', { rate: money(j.rate, locale) }) }}</template>
-                </div>
-              </div>
-            </div>
-            <button v-if="byJob.length > JOBS_SHOWN" type="button" class="row more" @click="showAllJobs = !showAllJobs">
-              {{ showAllJobs ? t('overview.fewer') : t('overview.all_jobs', { n: byJob.length }) }}
-            </button>
-          </div>
-        </section>
-
+      <template v-if="entries && inRange.length">
         <!-- 按星期：七根柱子，上面是金额，下面是星期几与几天 -->
         <section class="section">
           <div class="section-head"><h2 class="section-title">{{ t('overview.by_weekday') }}</h2></div>
@@ -553,7 +506,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
             </div>
           </div>
         </section>
-      </div>
+      </template>
 
       <section v-if="byStream.length > 1" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('overview.by_stream') }}</h2></div>
@@ -679,16 +632,6 @@ i.hc.l1 { background: #c6d5f5; } i.hc.l2 { background: #8fadeb; } i.hc.l3 { back
 .heat-legend .hc:first-of-type { margin-left: .25rem; }
 .heat-legend .hc:last-of-type { margin-right: .25rem; }
 
-/* 两张并排的卡：按工作类型、按星期；窄屏上下排 */
-.duo { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 1.5rem; align-items: start; margin-top: 2.25rem; }
-.duo > .section { margin-top: 0; }
-.job { align-items: stretch; }
-.job-top { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
-.job-top .row-title { font-size: max(11px, .9375rem); }
-.meter { height: 4px; border-radius: 2px; margin: .375rem 0 .3125rem; background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 12%, transparent); overflow: hidden; }
-.meter i { display: block; height: 100%; border-radius: 2px; background: #3B68C8; }
-[data-theme="dark"] .meter i { background: #5b8cf0; }
-.row.more { justify-content: center; color: var(--jus-color-global-icon-blue); min-height: 2.75rem; font-size: max(11px, .875rem); }
 .wd { padding: 1rem calc(1.25rem - 1px) .875rem; }
 .wd-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .375rem; height: 12rem; }
 .wd-col { display: grid; grid-template-rows: 1rem 1fr auto auto; justify-items: center; gap: .25rem; min-width: 0; }
@@ -698,10 +641,6 @@ i.hc.l1 { background: #c6d5f5; } i.hc.l2 { background: #8fadeb; } i.hc.l3 { back
 [data-theme="dark"] .wd-track i { background: #5b8cf0; }
 .wd-name { font-size: max(11px, .8125rem); }
 .wd-days { font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; min-height: 1em; }
-@media (max-width: 979px) {
-  .duo { grid-template-columns: minmax(0, 1fr); }
-  .duo > .section + .section { margin-top: 2.25rem; }
-}
 @media (max-width: 767px) {
   .period-bar { gap: .5rem; }
   .kinds { width: 100%; }

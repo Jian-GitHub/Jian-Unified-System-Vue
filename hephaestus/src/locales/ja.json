@@ -114,10 +114,7 @@
       "less": "少",
       "more": "多"
     },
-    "by_job": "作業の種類別",
     "by_weekday": "曜日別",
-    "fewer": "閉じる",
-    "all_jobs": "全 {n} 種類",
     "days_short": "{n} 日"
   },
   "work": {

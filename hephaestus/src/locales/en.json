@@ -114,10 +114,7 @@
       "less": "Less",
       "more": "More"
     },
-    "by_job": "By Job Type",
     "by_weekday": "By Weekday",
-    "fewer": "Show Fewer",
-    "all_jobs": "All {n} Types",
     "days_short": "{n}d"
   },
   "work": {
