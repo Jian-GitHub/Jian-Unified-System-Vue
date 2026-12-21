@@ -62,6 +62,20 @@ export interface Mapping {
   date_format: 'dmy' | 'mdy' | 'iso'
   hours: boolean
   columns: Record<string, number[]>
+  /** 只导入满足这些条件的行（界面暂不编辑，原样保留） */
+  filters?: { column: number; op: 'is' | 'is_not' | 'filled' | 'empty'; value: string }[]
+  /** 没有类型列时每行的类型 */
+  job_label?: string
+  /** 金额后备列：pay / expense 的主列（核对后的值）全空时改用这些列 */
+  fallback?: Record<string, number[]>
+}
+
+/** 表格里读出的一行；date_guessed 表示这一行没写日期，取自同一块里的邻行。 */
+export interface ParsedRow {
+  row: number
+  key: string
+  facts: Facts
+  date_guessed: boolean
 }
 
 export interface Sheet {
@@ -184,12 +198,12 @@ export interface Peek {
   rows: string[][]
   total_rows: number
   mapping: Mapping
-  parsed: { row: number; key: string; facts: Facts }[]
+  parsed: ParsedRow[]
   problems: Problem[]
 }
 
 export interface Plan {
-  added: { row: number; key: string; facts: Facts }[]
+  added: ParsedRow[]
   updated: { id: string; row: number; title: string; date: string; diffs: { field: string; before: string; after: string }[]; returned: boolean }[]
   gone: { id: string; title: string; date: string }[]
   unchanged: number

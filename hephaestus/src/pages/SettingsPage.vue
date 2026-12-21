@@ -12,10 +12,14 @@ import StreamDialog from '@/components/StreamDialog.vue'
 import SheetDialog from '@/components/SheetDialog.vue'
 import SyncDialog from '@/components/SyncDialog.vue'
 import { apolloUrl, explain, book, clientName, get, me, patch, post, signOut, streamName, type Client, type Connection, type Sheet, type Stream } from '@/api'
-import { day, localDay } from '@/format'
+import { day, localDay, today } from '@/format'
+import { useSessionStore, type DateFormat } from '@/appearance'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const look = useSessionStore()
+const dateFormats = computed(() => (['', 'dmy', 'mdy', 'ymd'] as const).map((f) => ({ value: f, label: f ? t(`settings.df.${f}`) : t('settings.df.auto') })))
+const dateSample = computed(() => day(today(), locale.value, { year: true }))
 const router = useRouter()
 
 // ── Google
@@ -215,6 +219,24 @@ async function logout() {
         </div>
       </div>
       <p class="section-note foot">{{ t('settings.google_note') }}</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">{{ t('settings.display') }}</h2></div>
+      <div class="list">
+        <label class="row">
+          <div class="row-main">
+            <div class="row-title">{{ t('settings.date_format') }}</div>
+            <div class="row-sub">{{ t('settings.date_sample', { d: dateSample }) }}</div>
+          </div>
+          <span class="popup">
+            <select :value="look.dateFormat" @change="look.dateFormat = ($event.target as HTMLSelectElement).value as DateFormat">
+              <option v-for="o in dateFormats" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
+          </span>
+        </label>
+      </div>
+      <p class="section-note foot">{{ t('settings.display_note') }}</p>
     </section>
 
     <section class="section">

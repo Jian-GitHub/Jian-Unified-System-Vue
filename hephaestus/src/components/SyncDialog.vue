@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // 同步：先预览（读表格、与账本比较，不写入），看清新增、变更（逐字段前后值）、消失与读不懂的行，再应用。
 // 应用时带回预览的哈希；表格或账本在中间变了，后端拒绝，这里自动重新预览一次请所有者再看。
+// 每一项都能取消勾选（不照表格改）：新增的进回收站、以后不再提；变更保留现在的值；消失的改为手工记录。
 
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HDialog from '@/components/HDialog.vue'
 import { ApiError, book, explain, loadBook, post, streamName, type Plan, type Sheet } from '@/api'
-import { day, hours, localDay, money } from '@/format'
+import { day, hours, localDay, money, today } from '@/format'
 
 const props = defineProps<{ modelValue: boolean; sheetId?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [boolean]; done: [] }>()
@@ -19,6 +20,8 @@ interface Item {
   state: 'loading' | 'ready' | 'applying' | 'applied' | 'failed'
   result: string
   open: boolean
+  /** 取消勾选的项：a:<行键>、u:<条目 id>、g:<条目 id> */
+  skip: Record<string, boolean>
 }
 const items = ref<Item[]>([])
 const targets = computed(() => book.sheets.filter((s) => !props.sheetId || s.id === props.sheetId))
@@ -31,7 +34,7 @@ async function preview(it: Item) {
   it.state = 'loading'
   it.error = ''
   try {
-    it.plan = await post<Plan>(`/v2/sheets/${it.sheet.id}/preview`)
+    it.plan = await post<Plan>(`/v2/sheets/${it.sheet.id}/preview?today=${today()}`)
     it.state = 'ready'
   } catch (e) {
     it.error = describe(e)
@@ -42,7 +45,7 @@ watch(
   () => props.modelValue,
   (open) => {
     if (!open) return
-    items.value = targets.value.map((sheet) => reactive<Item>({ sheet, plan: null, error: '', state: 'loading', result: '', open: false }))
+    items.value = targets.value.map((sheet) => reactive<Item>({ sheet, plan: null, error: '', state: 'loading', result: '', open: false, skip: {} }))
     items.value.forEach(preview)
   },
   { immediate: true },
@@ -50,14 +53,33 @@ watch(
 
 const changes = (p: Plan | null) => (p ? p.added.length + p.updated.length + p.gone.length : 0)
 const pending = computed(() => items.value.filter((i) => i.state === 'ready' && changes(i.plan) > 0))
+// 只算当前计划里还在的项（重新预览后，旧的取消可能已不对应任何一项）
+function skipped(it: Item) {
+  const p = it.plan
+  if (!p) return []
+  const keys = [...p.added.map((a) => 'a:' + a.key), ...p.updated.map((u) => 'u:' + u.id), ...p.gone.map((g) => 'g:' + g.id)]
+  return keys.filter((k) => it.skip[k])
+}
+function toggle(it: Item, k: string) {
+  it.skip[k] = !it.skip[k]
+}
+function toggleAll(it: Item) {
+  const p = it.plan!
+  const keys = [...p.added.map((a) => 'a:' + a.key), ...p.updated.map((u) => 'u:' + u.id), ...p.gone.map((g) => 'g:' + g.id)]
+  const none = skipped(it).length === 0
+  for (const k of keys) it.skip[k] = none
+}
 const busy = computed(() => items.value.some((i) => i.state === 'loading' || i.state === 'applying'))
 
 async function apply() {
   for (const it of pending.value) {
     it.state = 'applying'
     try {
-      const r = await post<{ added: number; updated: number; gone: number }>(`/v2/sheets/${it.sheet.id}/apply`, { hash: it.plan!.hash })
-      it.result = t('sync.applied', { added: r.added, updated: r.updated, gone: r.gone })
+      const r = await post<{ added: number; updated: number; gone: number; skipped: number }>(`/v2/sheets/${it.sheet.id}/apply?today=${today()}`, {
+        hash: it.plan!.hash,
+        skip: skipped(it),
+      })
+      it.result = t('sync.applied', { added: r.added, updated: r.updated, gone: r.gone }) + (r.skipped ? t('sync.applied_skipped', { n: r.skipped }) : '')
       it.state = 'applied'
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
@@ -110,31 +132,46 @@ const synced = (s: Sheet) => (s.synced_at ? t('sync.last', { when: day(localDay(
             <span>{{ t('sync.updated', { n: it.plan.updated.length }) }}</span>
             <span>{{ t('sync.gone', { n: it.plan.gone.length }) }}</span>
             <span class="muted">{{ t('sync.unchanged', { n: it.plan.unchanged }) }}</span>
+            <span v-if="skipped(it).length" class="muted">{{ t('sync.skipped', { n: skipped(it).length }) }}</span>
             <span v-if="it.plan.problems.length" class="warn">{{ t('sync.problems', { n: it.plan.problems.length }, it.plan.problems.length) }}</span>
           </p>
           <button v-if="changes(it.plan) + it.plan.problems.length > 0" type="button" class="link" :aria-expanded="it.open" @click="it.open = !it.open">
             {{ it.open ? t('sync.hide') : t('sync.show') }}
           </button>
           <div v-if="it.open" class="detail">
-            <div v-for="a in it.plan.added" :key="'a' + a.key" class="line">
-              <span class="badge green">{{ t('sync.new') }}</span>
-              <span class="what">{{ day(a.facts.date, locale) }} · {{ a.facts.title || a.facts.job }}</span>
-              <span class="meta">{{ [hours(a.facts.minutes, locale), a.facts.pay ? money(a.facts.pay, locale) : '', a.facts.expense ? '+' + money(a.facts.expense, locale) : ''].filter(Boolean).join(' · ') }}</span>
+            <div v-if="changes(it.plan) > 0" class="detail-head">
+              <span class="h-hint">{{ t('sync.uncheck_hint') }}</span>
+              <button type="button" class="link" @click="toggleAll(it)">{{ skipped(it).length ? t('sync.check_all') : t('sync.uncheck_all') }}</button>
             </div>
-            <div v-for="u in it.plan.updated" :key="'u' + u.id" class="line">
+            <label v-for="a in it.plan.added" :key="'a' + a.key" class="line pick" :class="{ off: it.skip['a:' + a.key] }">
+              <input type="checkbox" :checked="!it.skip['a:' + a.key]" @change="toggle(it, 'a:' + a.key)" />
+              <span class="badge green">{{ t('sync.new') }}</span>
+              <span class="what">
+                {{ day(a.facts.date, locale) }}<span v-if="a.date_guessed" class="muted">{{ t('sync.guessed') }}</span> · {{ a.facts.title || a.facts.job }}
+                <span v-if="it.skip['a:' + a.key]" class="diff">{{ t('sync.skip_added') }}</span>
+              </span>
+              <span class="meta">{{ [hours(a.facts.minutes, locale), a.facts.pay ? money(a.facts.pay, locale) : '', a.facts.expense ? '+' + money(a.facts.expense, locale) : ''].filter(Boolean).join(' · ') }}</span>
+            </label>
+            <label v-for="u in it.plan.updated" :key="'u' + u.id" class="line pick" :class="{ off: it.skip['u:' + u.id] }">
+              <input type="checkbox" :checked="!it.skip['u:' + u.id]" @change="toggle(it, 'u:' + u.id)" />
               <span class="badge blue">{{ u.returned ? t('sync.returned') : t('sync.changed') }}</span>
               <span class="what">
                 {{ day(u.date, locale) }} · {{ u.title }}
                 <span v-for="d in u.diffs" :key="d.field" class="diff">
                   {{ t(`entry.f.${d.field}`) }}: <s>{{ show(d.field, d.before) }}</s> → {{ show(d.field, d.after) }}
                 </span>
+                <span v-if="it.skip['u:' + u.id]" class="diff">{{ u.diffs.length ? t('sync.skip_updated') : t('sync.skip_returned') }}</span>
               </span>
-            </div>
-            <div v-for="g in it.plan.gone" :key="'g' + g.id" class="line">
+            </label>
+            <label v-for="g in it.plan.gone" :key="'g' + g.id" class="line pick" :class="{ off: it.skip['g:' + g.id] }">
+              <input type="checkbox" :checked="!it.skip['g:' + g.id]" @change="toggle(it, 'g:' + g.id)" />
               <span class="badge amber">{{ t('sync.missing') }}</span>
-              <span class="what">{{ day(g.date, locale) }} · {{ g.title }}</span>
-            </div>
-            <div v-for="p in it.plan.problems" :key="'p' + p.row" class="line">
+              <span class="what">
+                {{ day(g.date, locale) }} · {{ g.title }}
+                <span v-if="it.skip['g:' + g.id]" class="diff">{{ t('sync.skip_gone') }}</span>
+              </span>
+            </label>
+            <div v-for="p in it.plan.problems" :key="'p' + p.row" class="line problem">
               <span class="badge red">{{ t('sync.row', { n: p.row }) }}</span>
               <span class="what">{{ p.label }} — {{ p.message }}</span>
             </div>
@@ -171,4 +208,16 @@ const synced = (s: Sheet) => (s.synced_at ? t('sync.last', { when: day(localDay(
 .diff s { opacity: .7; }
 .meta { flex: none; color: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gone-note { margin-top: 1rem; }
+.detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+/* 整行可点；勾选框与 HDialog 的 .check 同一套样子 */
+.pick { cursor: pointer; }
+.pick input { width: 1rem; height: 1rem; margin: .125rem 0 0; flex: none; accent-color: var(--jus-color-global-icon-blue); }
+.pick.off .badge, .pick.off .meta, .pick.off .what > :not(.diff:last-child) { opacity: .5; }
+.pick.off .what { color: var(--jus-color-global-neutrals-text-secondary); }
+.problem { padding-left: 1.625rem; }
+/* 手机上金额排到标题下面，不挤标题 */
+@media (max-width: 767px) {
+  .pick { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: .625rem; row-gap: .125rem; }
+  .pick .meta { grid-column: 3; white-space: normal; }
+}
 </style>

@@ -249,7 +249,17 @@
     "google_failed": "Couldn't connect Google Sheets. Please try again.",
     "google_note": "The authorisation lives in your Apollo account. Hephaestus only reads sheets and never writes to them.",
     "account": "Account",
-    "account_note": "Manage your name, password and sign-in methods in Apollo"
+    "account_note": "Manage your name, password and sign-in methods in Apollo",
+    "display": "Display",
+    "date_format": "Date format",
+    "date_sample": "Today shows as {d}",
+    "display_note": "Saved on this device only, like language and appearance.",
+    "df": {
+      "auto": "Follow language",
+      "dmy": "Day/Month/Year",
+      "mdy": "Month/Day/Year",
+      "ymd": "Year-Month-Day"
+    }
   },
   "party": {
     "profile": "Your Details",
@@ -329,7 +339,7 @@
     "reread_mapping": "Preview with New Mapping",
     "rows": "{n} rows",
     "mapping": "Which Column Is What",
-    "mapping_hint": "Guessed from the header; check it against the preview below. Details can join several columns; pay and expenses can add several up.",
+    "mapping_hint": "Guessed from the header row — check it against the preview below. Details can join several columns; pay and expenses can add several up. For amounts filled in only after a check, add estimate columns used while the checked column is empty.",
     "no_header": "No header",
     "row_n": "Row {n}",
     "unit_hours": "Hours",
@@ -346,7 +356,9 @@
       "team": "People",
       "pay": "Pay",
       "expense": "Expense",
-      "expense_note": "Expense note"
+      "expense_note": "Expense note",
+      "estimate": "{name} (estimate)",
+      "confirmed": "{name} (checked)"
     },
     "preview": "The First Rows Read As",
     "preview_stale": "The mapping changed. Choose “Preview with New Mapping” to refresh.",
@@ -354,6 +366,14 @@
     "connect_first": "Connect Google Sheets in Settings first.",
     "err": {
       "link": "Paste the spreadsheet link"
+    },
+    "add_estimate": "Use another column until checked",
+    "guessed": "inferred",
+    "guessed_hint": "Rows marked “inferred” have no date; they take the date of a nearby row in the same block.",
+    "df": {
+      "dmy": "Day/Month/Year (31/12/2026)",
+      "mdy": "Month/Day/Year (12/31/2026)",
+      "iso": "Year-Month-Day (2026-12-31)"
     }
   },
   "sync": {
@@ -382,7 +402,17 @@
     "apply": "Apply | Apply to {n} Sheets",
     "applied": "{added} new, {updated} changed, {gone} marked gone",
     "changed_meanwhile": "The sheet just changed again. It was previewed again; please take another look.",
-    "note": "Fields you edited are never overwritten; work gone from a sheet is only marked, never deleted."
+    "note": "Fields you edited are never overwritten; work gone from a sheet is only marked, never deleted.",
+    "skipped": "{n} skipped",
+    "uncheck_hint": "Unchecked items won’t follow the sheet.",
+    "check_all": "Check all",
+    "uncheck_all": "Uncheck all",
+    "skip_added": "Not imported: goes to the trash and won’t be offered again",
+    "skip_updated": "Keep the current values",
+    "skip_returned": "Stays marked as gone",
+    "skip_gone": "Keep it as a manual entry",
+    "applied_skipped": ", {n} skipped",
+    "guessed": " (date inferred)"
   },
   "auth": {
     "again": "Sign In Again",

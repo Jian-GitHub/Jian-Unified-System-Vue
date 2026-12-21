@@ -249,7 +249,17 @@
     "google_failed": "没能连接 Google 表格，请再试一次",
     "google_note": "授权保存在 Apollo 账户里，Hephaestus 只读取表格内容，从不写入。",
     "account": "账户",
-    "account_note": "在 Apollo 里管理姓名、密码与登录方式"
+    "account_note": "在 Apollo 里管理姓名、密码与登录方式",
+    "display": "显示",
+    "date_format": "日期写法",
+    "date_sample": "今天显示为 {d}",
+    "display_note": "只保存在这台设备上，与语言、外观一样。",
+    "df": {
+      "auto": "跟随语言",
+      "dmy": "日/月/年",
+      "mdy": "月/日/年",
+      "ymd": "年-月-日"
+    }
   },
   "party": {
     "profile": "开票人",
@@ -329,7 +339,7 @@
     "reread_mapping": "按新的映射再看一眼",
     "rows": "共 {n} 行",
     "mapping": "哪一列是什么",
-    "mapping_hint": "已经按表头猜好了，对照下面的预览检查。明细可以连起几列，报酬与报销可以把几列相加。",
+    "mapping_hint": "已经按表头猜好了，对照下面的预览检查。明细可以连起几列，报酬与报销可以把几列相加；核对后才填的金额，可以再给一组核对前的列，核对后的列空着时用它。",
     "no_header": "没有表头",
     "row_n": "第 {n} 行",
     "unit_hours": "小时",
@@ -346,7 +356,9 @@
       "team": "人数",
       "pay": "报酬",
       "expense": "报销",
-      "expense_note": "报销说明"
+      "expense_note": "报销说明",
+      "estimate": "{name}（核对前）",
+      "confirmed": "{name}（核对后）"
     },
     "preview": "前几行读出来是这样",
     "preview_stale": "映射改过了，点“按新的映射再看一眼”刷新预览。",
@@ -354,6 +366,14 @@
     "connect_first": "先在设置里连上 Google 表格。",
     "err": {
       "link": "贴上表格链接"
+    },
+    "add_estimate": "核对前用另一列",
+    "guessed": "推断",
+    "guessed_hint": "标“推断”的行没写日期，按同一段里相邻行的日期记。",
+    "df": {
+      "dmy": "日/月/年（31/12/2026）",
+      "mdy": "月/日/年（12/31/2026）",
+      "iso": "年-月-日（2026-12-31）"
     }
   },
   "sync": {
@@ -382,7 +402,17 @@
     "apply": "应用 | 应用（{n} 张表）",
     "applied": "新增 {added}，变更 {updated}，标记消失 {gone}",
     "changed_meanwhile": "表格刚刚又变了，已重新预览，请再看一眼。",
-    "note": "你改过的字段不会被覆盖；表格里消失的工作只做标记，不会删除。"
+    "note": "你改过的字段不会被覆盖；表格里消失的工作只做标记，不会删除。",
+    "skipped": "取消 {n}",
+    "uncheck_hint": "取消勾选的项不照表格改。",
+    "check_all": "全部勾选",
+    "uncheck_all": "全部取消",
+    "skip_added": "不导入：放进回收站，以后不再提",
+    "skip_updated": "保留现在的值",
+    "skip_returned": "仍标为已不存在",
+    "skip_gone": "留下，改为手工记录",
+    "applied_skipped": "，取消 {n} 项",
+    "guessed": "（日期推断）"
   },
   "auth": {
     "again": "重新登录",

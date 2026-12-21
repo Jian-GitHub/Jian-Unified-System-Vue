@@ -1,6 +1,7 @@
 // 显示与输入：金额、时长、日期按界面语言格式化；输入的金额、时长换回后端的“分”“分钟”。
 
 import { currency } from '@/api'
+import { useSessionStore } from '@/appearance'
 
 const tags: Record<string, string> = { zh: 'zh-CN', en: 'en-NZ', ja: 'ja-JP', ko: 'ko-KR' }
 export const tag = (locale: string) => tags[locale] ?? locale
@@ -58,8 +59,20 @@ export function hoursToMinutes(raw: string): number | undefined {
 
 const asDate = (ymd: string) => new Date(ymd + 'T00:00:00')
 
-/** `2026-11-03` → `11月3日 周二` / `Tue 3 Nov`。 */
+/**
+ * `2026-11-03` → `11月3日 周二` / `Tue 3 Nov`（跟随语言）；
+ * 设置里选了日期写法时是数字：`03/11/2026`、`11/03/2026`、`2026-11-03`（不带年时省去年份），星期仍按语言。
+ */
 export function day(ymd: string, locale: string, opts: { year?: boolean; weekday?: boolean } = {}) {
+  const order = useSessionStore().dateFormat
+  if (order && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+    const [y, m, d] = ymd.split('-')
+    const text =
+      order === 'ymd' ? (opts.year ? `${y}-${m}-${d}` : `${m}-${d}`) : [...(order === 'dmy' ? [d, m] : [m, d]), ...(opts.year ? [y] : [])].join('/')
+    if (!opts.weekday) return text
+    const wd = new Intl.DateTimeFormat(tag(locale), { weekday: 'short' }).format(asDate(ymd))
+    return `${wd} ${text}`
+  }
   return new Intl.DateTimeFormat(tag(locale), {
     year: opts.year ? 'numeric' : undefined,
     month: 'short',
