@@ -11,7 +11,7 @@ import PartyDialog from '@/components/PartyDialog.vue'
 import StreamDialog from '@/components/StreamDialog.vue'
 import SheetDialog from '@/components/SheetDialog.vue'
 import SyncDialog from '@/components/SyncDialog.vue'
-import { apolloUrl, explain, book, clientName, get, me, patch, post, signOut, streamName, type Client, type Connection, type Sheet, type Stream } from '@/api'
+import { apolloUrl, explain, book, clientName, get, me, patch, personName, post, signOut, streamName, type Client, type Connection, type Sheet, type Stream } from '@/api'
 import { day, localDay, today } from '@/format'
 import { useSessionStore, type DateFormat } from '@/appearance'
 
@@ -127,7 +127,7 @@ async function logout() {
       <div class="list">
         <button type="button" class="row" @click="party = { open: true, kind: 'profile', client: null }">
           <div class="row-main">
-            <div class="row-title">{{ book.profile?.name || me?.display_name || t('settings.profile') }}</div>
+            <div class="row-title">{{ book.profile?.name || personName(me, locale) || t('settings.profile') }}</div>
             <div class="row-sub">{{ profileLine }}</div>
           </div>
           <span class="row-sub">{{ book.profile?.currency }} · {{ t('settings.terms', { n: book.profile?.terms_days ?? 15 }) }}</span>
@@ -259,7 +259,7 @@ async function logout() {
       <div class="list">
         <a class="row" :href="apolloUrl()">
           <div class="row-main">
-            <div class="row-title">{{ me?.display_name || 'Apollo' }}</div>
+            <div class="row-title">{{ personName(me, locale) || 'Apollo' }}</div>
             <div class="row-sub">{{ t('settings.account_note') }}</div>
           </div>
           <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>

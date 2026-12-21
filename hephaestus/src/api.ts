@@ -10,6 +10,8 @@ export type Cents = string | null
 export interface Session {
   owner_id: string
   display_name: string
+  /** 名字三段（旧后端没有）。 */
+  name?: { given: string; middle: string; family: string }
   csrf_token: string
   expires_at: string
 }
@@ -339,6 +341,17 @@ export const post = <T>(path: string, body: unknown = {}, version?: string) => c
 export const patch = <T>(path: string, body: unknown, version?: string) => call<T>('PATCH', path, { body, version })
 export const put = <T>(path: string, body: unknown, version?: string) => call<T>('PUT', path, { body, version })
 export const del = <T>(path: string, version?: string) => call<T>('DELETE', path, { version })
+
+const CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+$/u
+
+/** 按界面语言排名字（与 Apollo 一致）：中日韩姓在前，都是汉字/假名/谚文时不加空格；其他语言名在前。 */
+export function personName(s: Session | null, locale: string) {
+  const n = s?.name
+  if (!n || !(n.given || n.middle || n.family)) return s?.display_name ?? ''
+  const east = ['zh', 'ja', 'ko'].includes(locale)
+  const parts = (east ? [n.family, n.middle, n.given] : [n.given, n.middle, n.family]).map((x) => x.trim()).filter(Boolean)
+  return parts.join(east && parts.every((x) => CJK.test(x)) ? '' : ' ')
+}
 
 /** 当前登录的人（设置页显示名字）。 */
 export const me = ref<Session | null>(null)
