@@ -491,7 +491,8 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
         </div>
       </section>
 
-      <template v-if="entries && inRange.length">
+      <!-- 按星期只在季、年时看：周和月已经有日历 -->
+      <template v-if="entries && inRange.length && (kind === 'quarter' || kind === 'year')">
         <!-- 按星期：七根柱子，上面是金额，下面是星期几与几天 -->
         <section class="section">
           <div class="section-head"><h2 class="section-title">{{ t('overview.by_weekday') }}</h2></div>
