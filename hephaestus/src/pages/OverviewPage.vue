@@ -193,6 +193,7 @@ const todo = computed(() => {
   const d = data.value
   if (!d) return []
   return [
+    { n: d.unbilled.waiting ?? 0, key: 'waiting', to: { path: '/work', query: { state: 'unbilled' } } },
     { n: d.pending, key: 'pending', to: { path: '/work', query: { state: 'pending' } } },
     { n: d.changed, key: 'changed', to: { path: '/work', query: { state: 'changed' } } },
     { n: d.outstanding.overdue, key: 'overdue', to: { path: '/invoices' } },
@@ -437,12 +438,17 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
       <section v-if="data" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('overview.todo') }}</h2></div>
         <div class="list">
-          <router-link class="row" :to="{ path: '/work', query: { state: 'unbilled' } }">
+          <!-- 开票在月初：以前的工作填了实际才算“可以开”；本月的只是进行中 -->
+          <router-link class="row" :to="data.unbilled.ready ? '/invoices' : { path: '/work', query: { state: 'unbilled' } }">
             <div class="row-main">
-              <div class="row-title">{{ t('overview.unbilled') }}</div>
-              <div class="row-sub">{{ t('overview.entries', { n: data.unbilled.entries }, data.unbilled.entries) }}</div>
+              <div class="row-title">{{ data.unbilled.ready ? t('overview.bill_ready') : t('overview.unbilled') }}</div>
+              <div class="row-sub">
+                <template v-if="data.unbilled.ready">{{ t('overview.bill_ready_sub', { n: data.unbilled.ready }, data.unbilled.ready) }}</template>
+                <template v-else-if="data.unbilled.current">{{ t('overview.bill_current', { n: data.unbilled.current, amount: money(data.unbilled.current_amount, locale) }, data.unbilled.current) }}</template>
+                <template v-else>{{ t('overview.bill_none') }}</template>
+              </div>
             </div>
-            <span class="money">{{ money(data.unbilled.amount, locale) }}</span>
+            <span class="money">{{ money(data.unbilled.ready ? data.unbilled.ready_amount : '0', locale) }}</span>
             <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </router-link>
           <router-link class="row" to="/invoices">
@@ -627,7 +633,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
 
 <style scoped>
 .dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; background: var(--jus-color-global-icon-blue); }
-.dot.pending { background: var(--jus-color-global-functional-warning); }
+.dot.pending, .dot.waiting { background: var(--jus-color-global-functional-warning); }
 .dot.overdue { background: var(--jus-color-global-functional-error); }
 .dot.drafts { background: var(--jus-color-global-neutrals-text-secondary); }
 .empty .btn { text-decoration: none; }

@@ -69,7 +69,7 @@ onMounted(() => {
 })
 
 // ── 对话框
-const party = ref<{ open: boolean; kind: 'profile' | 'client'; client: Client | null }>({ open: false, kind: 'profile', client: null })
+const party = ref<{ open: boolean; kind: 'profile' | 'client' | 'tax'; client: Client | null }>({ open: false, kind: 'profile', client: null })
 const streamDlg = ref<{ open: boolean; stream: Stream | null }>({ open: false, stream: null })
 const sheetDlg = ref<{ open: boolean; sheet: Sheet | null }>({ open: false, sheet: null })
 const syncFor = ref<string | null>(null)
@@ -131,6 +131,21 @@ async function logout() {
             <div class="row-sub">{{ profileLine }}</div>
           </div>
           <span class="row-sub">{{ book.profile?.currency }} · {{ t('settings.terms', { n: book.profile?.terms_days ?? 15 }) }}</span>
+          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 预扣税：单独一节，一眼能找到；概览的税后到账与发票的应收都按它算 -->
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">{{ t('settings.tax') }}</h2><span class="section-note">{{ t('settings.tax_note') }}</span></div>
+      <div class="list">
+        <button type="button" class="row" @click="party = { open: true, kind: book.profile ? 'tax' : 'profile', client: null }">
+          <div class="row-main">
+            <div class="row-title">{{ t('settings.tax_row') }}</div>
+            <div class="row-sub">{{ t('settings.tax_sub') }}</div>
+          </div>
+          <span class="money">{{ (book.profile?.tax_bps ?? 0) / 100 }}%</span>
           <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>

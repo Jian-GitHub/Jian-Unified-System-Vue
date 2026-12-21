@@ -152,7 +152,8 @@ export interface Overview {
   from?: string
   days?: Day[]
   streams: { stream_id: string; figures: Figures }[]
-  unbilled: { entries: number; amount: string }
+  /** ready：本月以前、已填实际，可以开票；waiting：本月以前、还是估算；current：本月进行中（月初再开） */
+  unbilled: { entries: number; amount: string; ready: number; ready_amount: string; waiting: number; current: number; current_amount: string }
   outstanding: { invoices: number; amount: string; overdue: number; overdue_amount: string }
   pending: number
   changed: number

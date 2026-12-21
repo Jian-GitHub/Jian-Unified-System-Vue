@@ -132,7 +132,12 @@
       "where": "Where it went",
       "ring_caption": "of pay kept",
       "ring_aria": "{pct} of pre-tax pay kept"
-    }
+    },
+    "bill_ready": "Ready to invoice",
+    "bill_ready_sub": "{n} earlier entry has actual pay | {n} earlier entries have actual pay",
+    "bill_current": "{n} entry this month, {amount}, invoiced at month start | {n} entries this month, {amount}, invoiced at month start",
+    "bill_none": "Nothing to invoice",
+    "todo_waiting": "{n} earlier entry is still estimated; fill in the actual in the sheet first | {n} earlier entries are still estimated; fill in the actuals in the sheet first"
   },
   "work": {
     "new": "Add Work",
@@ -323,7 +328,11 @@
       "dmy": "Day/Month/Year",
       "mdy": "Month/Day/Year",
       "ymd": "Year-Month-Day"
-    }
+    },
+    "tax": "Withholding tax",
+    "tax_note": "The rate the payer takes from your pay",
+    "tax_row": "Withholding rate",
+    "tax_sub": "Pay only, expenses untaxed; the overview's take-home and invoice amounts due use it"
   },
   "party": {
     "profile": "Your Details",
@@ -333,7 +342,7 @@
     "client_hint": "The legal entity you invoice; two entities of one customer are two clients",
     "archived": "Archive (no longer offered for new invoices)",
     "currency_hint": "Only sets the symbol shown; no conversion",
-    "tax_hint": "Only for the set-aside on the overview; changes no amount",
+    "tax_hint": "The share of your pay the payer withholds.",
     "terms_default": "Blank uses your default of {n} days",
     "f": {
       "your_name": "Your name",
@@ -343,13 +352,15 @@
       "email": "Email",
       "terms": "Payment terms (days)",
       "currency": "Currency",
-      "tax": "Tax set-aside (%)"
+      "tax": "Withholding rate (%)"
     },
     "err": {
       "name": "Fill in a name",
       "terms": "Terms are 0–365 days",
       "tax": "The rate is between 0 and 100"
-    }
+    },
+    "tax_title": "Withholding rate",
+    "tax_example": "E.g. pay $100, ${pct} withheld; expenses paid in full."
   },
   "stream": {
     "new": "New Kind of Work",
