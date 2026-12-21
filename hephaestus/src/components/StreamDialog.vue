@@ -13,7 +13,7 @@ const props = defineProps<{ modelValue: boolean; stream?: Stream | null }>()
 const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
 const { t, locale } = useI18n()
 
-interface RuleForm { match: string; since: string; flat: string; hourly: string; included: string; min: string; note: string; key: number }
+interface RuleForm { match: string; since: string; flat: string; hourly: string; included: string; min: string; max: string; note: string; key: number }
 const form = reactive({ name: '', client_id: '', service: '', expense: '', billable: true, archived: false })
 const rules = ref<RuleForm[]>([])
 const errors = reactive<Record<string, string>>({})
@@ -24,7 +24,7 @@ let seq = 0
 const h = (minutes: number) => (minutes ? String(Math.round((minutes / 60) * 100) / 100) : '')
 const toRule = (r: Rule): RuleForm => ({
   match: r.match.join(', '), since: r.since ?? '', flat: centsToInput(r.flat), hourly: centsToInput(r.hourly),
-  included: h(r.included), min: h(r.min), note: r.note, key: seq++,
+  included: h(r.included), min: h(r.min), max: r.max ? h(r.max) : '', note: r.note, key: seq++,
 })
 watch(
   () => props.modelValue,
@@ -47,7 +47,7 @@ const clients = computed(() => [
   { value: '', label: t('stream.no_client') },
   ...book.clients.filter((c) => !c.archived || c.id === form.client_id).map((c) => ({ value: c.id, label: c.name })),
 ])
-const addRule = () => rules.value.push({ match: '', since: '', flat: '', hourly: '', included: '', min: '', note: '', key: seq++ })
+const addRule = () => rules.value.push({ match: '', since: '', flat: '', hourly: '', included: '', min: '', max: '', note: '', key: seq++ })
 
 function minutes(v: string) {
   const t2 = v.trim()
@@ -65,14 +65,16 @@ async function save() {
     const hourly = inputToCents(r.hourly)
     const included = minutes(r.included)
     const min = minutes(r.min)
+    const max = minutes(r.max)
     if (flat === undefined || hourly === undefined) errors[`r${i}`] = t('entry.err.money')
-    else if (included === undefined || min === undefined) errors[`r${i}`] = t('entry.err.hours')
+    else if (included === undefined || min === undefined || max === undefined) errors[`r${i}`] = t('entry.err.hours')
+    else if (max! > 0 && max! < min!) errors[`r${i}`] = t('stream.err.max_below_min')
     else if (flat === null && hourly === null) errors[`r${i}`] = t('stream.err.rule_empty')
     else if (r.since && !/^\d{4}-\d{2}-\d{2}$/.test(r.since)) errors[`r${i}`] = t('entry.err.date')
     else
       out.push({
         match: r.match.split(/[,，、;；]/).map((x) => x.trim()).filter(Boolean),
-        since: r.since || null, flat, hourly, included: included!, min: min!, note: r.note.trim(),
+        since: r.since || null, flat, hourly, included: included!, min: min!, max: max!, note: r.note.trim(),
       })
   })
   if (Object.keys(errors).length) return
@@ -129,6 +131,7 @@ async function save() {
             <Field v-model="r.hourly" type="money" :label="t('stream.f.hourly')" />
             <Field v-model="r.included" type="number" :label="t('stream.f.included')" />
             <Field v-model="r.min" type="number" :label="t('stream.f.min')" />
+            <Field v-model="r.max" type="number" :label="t('stream.f.max')" :hint="t('stream.max_hint')" />
             <Field v-model="r.note" class="wide" :label="t('stream.f.note')" :maxlength="200" />
           </div>
           <p v-if="errors[`r${i}`]" class="h-error">{{ errors[`r${i}`] }}</p>

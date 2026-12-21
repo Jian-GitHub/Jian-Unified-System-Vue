@@ -75,11 +75,18 @@
       "period": "기간",
       "note_days": "작업일 기준. 빗금은 추정분"
     },
-    "take_home": "실수령 (추정)",
+    "take_home": "{month} 세후 입금",
     "withheld_sub": "원천징수 {amount} (서비스의 {pct}%)",
     "calendar": "달력",
     "work_days": "근무 {n}일",
-    "jobs": "{n}건"
+    "jobs": "{n}건",
+    "gross": "세전 급여",
+    "withheld": "원천징수 {pct}%",
+    "withheld_off": "원천징수 (비율 미설정)",
+    "net": "세후 급여",
+    "received_est": "세후 입금",
+    "calendar_note": "칸은 세전 급여, + 는 경비, 점은 추정이 포함된 날",
+    "week_total": "주 합계"
   },
   "work": {
     "new": "기록하기",
@@ -308,7 +315,7 @@
     "archived": "보관",
     "service_hint": "청구서의 서비스 항목. 예: Installation services",
     "rates": "요금표",
-    "rates_hint": "보수가 없는 작업만 추정합니다. 종류가 맞고 작업일 이전에 시작한 규칙 중 가장 최근 것을 씁니다. 보수 = 건당 고정 + 시급 × (포함 시간을 넘은 부분), 인원수로 나눔.",
+    "rates_hint": "보수가 없는 작업만 추정합니다. 종류가 맞고 시작일이 작업일 이전인 규칙 중 가장 최근 것(같은 날이면 종류를 지정한 규칙이 전체 규칙보다 우선). 보수 = 고정액 + 시급 × (포함 시간 초과분, 최소·최대로 제한)을 인원수로 나눕니다.",
     "rule": "규칙 {n}",
     "add_rule": "규칙 추가",
     "remove_rule": "삭제",
@@ -323,13 +330,16 @@
       "flat": "건당 고정",
       "hourly": "시간당",
       "included": "포함 시간(시간)",
-      "min": "최소 시간(시간)",
-      "note": "근거(나만 보기)"
+      "min": "최소(시간)",
+      "note": "근거(나만 보기)",
+      "max": "최대(시간)"
     },
     "err": {
       "name": "이름을 입력하세요",
-      "rule_empty": "건당 고정이나 시간당 중 하나를 입력하세요"
-    }
+      "rule_empty": "건당 고정이나 시간당 중 하나를 입력하세요",
+      "max_below_min": "최대 시간은 최소 시간보다 짧을 수 없습니다"
+    },
+    "max_hint": "비우면 상한 없음"
   },
   "sheet": {
     "new": "시트 연결",
@@ -423,7 +433,10 @@
     "skip_returned": "계속 “없음”으로 표시",
     "skip_gone": "남겨서 수동 기록으로",
     "applied_skipped": ", 취소 {n}건",
-    "guessed": " (날짜 추정)"
+    "guessed": " (날짜 추정)",
+    "advice_title": "이 시트의 금액 열을 고쳐야 합니다",
+    "advice_body": "규칙에 따라 급여는 {pay} 열만, 경비는 확인된 {expense} 열을, 확인 전에는 직접 적은 {estimate} 열을 씁니다. 지금 저장된 설정은 급여 {was_pay}, 경비 {was_expense}입니다.",
+    "advice_action": "제안한 열 사용"
   },
   "auth": {
     "again": "다시 로그인",

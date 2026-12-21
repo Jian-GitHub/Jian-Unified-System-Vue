@@ -41,6 +41,8 @@ export interface Rule {
   hourly: Cents
   included: number
   min: number
+  /** 最多计多少分钟；0 = 不封顶（旧后端没有这个字段） */
+  max?: number
   note: string
 }
 
@@ -228,6 +230,8 @@ export interface Plan {
   unchanged: number
   problems: Problem[]
   hash: string
+  /** 保存的金额列不合先估后核的规则时，后端给出改好的映射（只动金额列）。 */
+  advice?: Mapping | null
 }
 
 export interface Connection {

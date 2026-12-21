@@ -75,11 +75,18 @@
       "period": "Period",
       "note_days": "By work date; hatching marks estimates"
     },
-    "take_home": "Take-home (est.)",
+    "take_home": "Received After Tax, {month}",
     "withheld_sub": "{amount} withheld ({pct}% of services)",
     "calendar": "Calendar",
     "work_days": "{n} day worked | {n} days worked",
-    "jobs": "{n} job | {n} jobs"
+    "jobs": "{n} job | {n} jobs",
+    "gross": "Pay before tax",
+    "withheld": "Withholding tax {pct}%",
+    "withheld_off": "Withholding tax (rate not set)",
+    "net": "Pay after tax",
+    "received_est": "Received after tax",
+    "calendar_note": "Days show pay before tax; + is expenses; a dot means estimated",
+    "week_total": "Week"
   },
   "work": {
     "new": "Add Work",
@@ -308,7 +315,7 @@
     "archived": "Archive",
     "service_hint": "The service line on invoices, such as Installation services",
     "rates": "Rate Card",
-    "rates_hint": "Only prices work without pay: of the rules whose type matches and that started on or before the work date, the newest wins. Pay = flat + hourly × (time beyond the included time), split between people.",
+    "rates_hint": "Only prices work with no pay: among rules matching the job whose start date is on or before the work date, the newest wins (on the same date, a rule naming the job beats a catch-all); pay = flat + hourly × (time beyond what’s included, clamped to the minimum and maximum), split by team size.",
     "rule": "Rule {n}",
     "add_rule": "Add Rule",
     "remove_rule": "Remove",
@@ -323,13 +330,16 @@
       "flat": "Flat per job",
       "hourly": "Per hour",
       "included": "Included (hours)",
-      "min": "Minimum (hours)",
-      "note": "Where it comes from (just for you)"
+      "min": "Min hours",
+      "note": "Where it comes from (just for you)",
+      "max": "Max hours"
     },
     "err": {
       "name": "Fill in a name",
-      "rule_empty": "Fill in a flat amount or an hourly rate"
-    }
+      "rule_empty": "Fill in a flat amount or an hourly rate",
+      "max_below_min": "The maximum hours can’t be below the minimum"
+    },
+    "max_hint": "Leave empty for no cap"
   },
   "sheet": {
     "new": "Connect Sheet",
@@ -423,7 +433,10 @@
     "skip_returned": "Stays marked as gone",
     "skip_gone": "Keep it as a manual entry",
     "applied_skipped": ", {n} skipped",
-    "guessed": " (date inferred)"
+    "guessed": " (date inferred)",
+    "advice_title": "This sheet’s money columns need a fix",
+    "advice_body": "By your rules, pay comes from column {pay} only, and expenses from the checked column {expense}, or your own figure in {estimate} until it’s checked. The saved mapping uses {was_pay} for pay and {was_expense} for expenses.",
+    "advice_action": "Use Suggested Columns"
   },
   "auth": {
     "again": "Sign In Again",

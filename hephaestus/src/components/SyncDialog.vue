@@ -6,7 +6,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HDialog from '@/components/HDialog.vue'
-import { ApiError, book, explain, loadBook, post, streamName, type Plan, type Sheet } from '@/api'
+import { ApiError, book, explain, loadBook, patch, post, streamName, type Mapping, type Plan, type Sheet } from '@/api'
 import { day, hours, localDay, money, today } from '@/format'
 
 const props = defineProps<{ modelValue: boolean; sheetId?: string }>()
@@ -103,6 +103,26 @@ function show(field: string, v: string) {
   if (field === 'date') return day(v, locale.value, { year: true })
   return v
 }
+// 建议的金额列：工资、报销（核对后），以及没核对时用的估计列；用列字母说给人听
+const letter = (i: number): string => (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26))
+const colsOf = (m: Mapping, k: string, fb = false) => ((fb ? m.fallback : m.columns)?.[k] ?? []).map(letter).join('+') || '—'
+async function adopt(it: Item) {
+  const m = it.plan?.advice
+  if (!m) return
+  it.state = 'applying'
+  it.error = ''
+  try {
+    const s = it.sheet
+    const saved = await patch<Sheet>(`/v2/sheets/${s.id}`, { stream_id: s.stream_id, spreadsheet: s.spreadsheet, tab: s.tab, mapping: m }, s.version)
+    book.sheets = book.sheets.map((x) => (x.id === saved.id ? saved : x))
+    it.sheet = saved
+    it.skip = {}
+    await preview(it)
+  } catch (e) {
+    it.error = describe(e)
+    it.state = 'ready'
+  }
+}
 const synced = (s: Sheet) => (s.synced_at ? t('sync.last', { when: day(localDay(s.synced_at), locale.value, { year: true }) }) : t('sync.never'))
 </script>
 
@@ -120,13 +140,20 @@ const synced = (s: Sheet) => (s.synced_at ? t('sync.last', { when: day(localDay(
           <span v-else-if="it.state === 'applying'" class="badge blue">{{ t('sync.applying') }}</span>
           <span v-else-if="it.state === 'applied'" class="badge green">{{ t('sync.done') }}</span>
           <span v-else-if="it.state === 'failed'" class="badge red">{{ t('common.failed') }}</span>
-          <span v-else-if="changes(it.plan) === 0" class="badge green">{{ t('sync.up_to_date') }}</span>
+          <span v-else-if="changes(it.plan) === 0 && !it.plan?.advice" class="badge green">{{ t('sync.up_to_date') }}</span>
         </header>
         <p v-if="it.error" class="h-error" role="alert">
           {{ it.error }} <button v-if="it.state === 'failed'" type="button" class="link" @click="preview(it)">{{ t('common.retry') }}</button>
         </p>
         <p v-if="it.state === 'applied'" class="h-hint">{{ it.result }}</p>
         <template v-if="it.plan && it.state === 'ready'">
+          <div v-if="it.plan.advice" class="notice info advice" role="status">
+            <span>
+              <strong>{{ t('sync.advice_title') }}</strong>
+              {{ t('sync.advice_body', { pay: colsOf(it.plan.advice, 'pay'), expense: colsOf(it.plan.advice, 'expense'), estimate: colsOf(it.plan.advice, 'expense', true), was_pay: colsOf(it.sheet.mapping, 'pay'), was_expense: colsOf(it.sheet.mapping, 'expense') }) }}
+            </span>
+            <button type="button" class="btn primary" @click="adopt(it)">{{ t('sync.advice_action') }}</button>
+          </div>
           <p class="counts">
             <span>{{ t('sync.added', { n: it.plan.added.length }) }}</span>
             <span>{{ t('sync.updated', { n: it.plan.updated.length }) }}</span>
@@ -193,6 +220,8 @@ const synced = (s: Sheet) => (s.synced_at ? t('sync.last', { when: day(localDay(
 </template>
 
 <style scoped>
+.advice { margin-top: .75rem; font-size: max(11px, .8125rem); line-height: 1.5; }
+.advice strong { display: block; font-weight: 600; margin-bottom: .125rem; }
 .sync-list { max-height: min(26rem, 55dvh); display: flex; flex-direction: column; gap: 1.25rem; }
 .sheet + .sheet { border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); padding-top: 1.25rem; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }

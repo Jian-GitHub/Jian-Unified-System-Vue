@@ -120,17 +120,27 @@ function pickTrend(key: string) {
 
 // ── 日历：这个月，周一开头；每天做了多少、几条
 const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale.value === 'en' ? 'en-NZ' : locale.value, { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i))))
-const calendar = computed(() => {
+const weeks = computed(() => {
   const [first, last] = monthRange(month.value)
-  const start = mondayOf(first)
-  const cells: { date: string; inMonth: boolean; services: string; entries: number; estimated: boolean }[] = []
-  for (let x = start; x <= last || cells.length % 7 !== 0; x = addDays(x, 1)) {
-    const f = byDay.value.get(x)
-    cells.push({ date: x, inMonth: x >= first && x <= last, services: f ? plus(f.services, f.expenses) : '0', entries: f?.entries ?? 0, estimated: !!f && (f.estimated !== '0' || f.pending > 0) })
+  const out: { start: string; pay: string; expenses: string; days: { date: string; inMonth: boolean; pay: string; expenses: string; entries: number; estimated: boolean }[] }[] = []
+  for (let w = mondayOf(first); w <= last; w = addDays(w, 7)) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const x = addDays(w, i)
+      const f = byDay.value.get(x)
+      const inMonth = x >= first && x <= last
+      return { date: x, inMonth, pay: f?.services ?? '0', expenses: f?.expenses ?? '0', entries: f?.entries ?? 0, estimated: !!f && (f.estimated !== '0' || f.pending > 0) }
+    })
+    // 周合计只算这个月里的日子，与上面这个月的账对得上
+    const inside = days.filter((d) => d.inMonth)
+    out.push({ start: w, days, pay: inside.reduce((a, d) => plus(a, d.pay), '0'), expenses: inside.reduce((a, d) => plus(a, d.expenses), '0') })
   }
-  return cells
+  return out
 })
-const workDays = computed(() => calendar.value.filter((c) => c.inMonth && c.entries > 0).length)
+const workDays = computed(() => weeks.value.flatMap((w) => w.days).filter((c) => c.inMonth && c.entries > 0).length)
+// 这个月的账：旧后端没有 withheld / take_home 时用 set_aside 兜底
+const withheld = computed(() => data.value?.withheld ?? data.value?.set_aside ?? '0')
+const net = computed(() => String(Number(f.value?.services ?? 0) - Number(withheld.value)))
+const takeHome = computed(() => data.value?.take_home ?? String(Number(net.value) + Number(f.value?.expenses ?? 0)))
 const short = (cents: string) => new Intl.NumberFormat(locale.value === 'en' ? 'en-NZ' : locale.value, { maximumFractionDigits: 0 }).format(Math.round(Number(cents) / 100))
 
 const syncing = ref(false)
@@ -168,59 +178,101 @@ const empty = computed(() => book.streams.length === 0)
     </div>
 
     <template v-if="!error">
+      <!-- 这个月的账：一个大数（税后到账），右边是它怎么来的；口径与所有者自己的仪表盘一致 -->
       <section class="section" :aria-busy="loading">
-        <div class="cards">
-          <div class="card">
-            <div class="card-head"><span class="card-title">{{ t('overview.services') }}</span></div>
-            <div v-if="f" class="card-value">{{ money(f.services, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 60%" />
-            <div v-if="f" class="card-sub">
-              {{ f.estimated !== '0' ? t('overview.of_which_estimated', { amount: money(f.estimated, locale) }) : t('overview.entries', { n: f.entries }, f.entries) }}
-            </div>
+        <div class="list summary">
+          <div class="hero">
+            <span class="hero-label">{{ t('overview.take_home', { month: monthName(month, locale) }) }}</span>
+            <span v-if="data" class="hero-value money">{{ money(takeHome, locale) }}</span><span v-else class="skeleton" style="height: 2.75rem; width: 70%" />
+            <span v-if="f" class="hero-sub">
+              <span>{{ t('overview.entries', { n: f.entries }, f.entries) }}</span> · <span>{{ t('overview.work_days', { n: workDays }, workDays) }}</span> · <span>{{ hours(f.minutes, locale) }}</span><template v-if="rate"> · <span>{{ t('overview.rate', { rate: money(rate, locale) }) }}</span></template>
+            </span>
           </div>
-          <div class="card">
-            <div class="card-head"><span class="card-title">{{ t('overview.expenses') }}</span></div>
-            <div v-if="f" class="card-value">{{ money(f.expenses, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 50%" />
-            <div v-if="f" class="card-sub">{{ t('overview.expenses_sub') }}</div>
-          </div>
-          <div class="card">
-            <div class="card-head"><span class="card-title">{{ t('overview.hours') }}</span></div>
-            <div v-if="f" class="card-value">{{ hours(f.minutes, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 40%" />
-            <div v-if="f" class="card-sub">
-              <template v-if="rate">{{ t('overview.rate', { rate: money(rate, locale) }) }}<template v-if="coverage !== null && coverage < 100"> · {{ t('overview.coverage', { pct: coverage }) }}</template></template>
-              <template v-else>{{ t('overview.no_rate') }}</template>
+          <dl v-if="f && data" class="ledger">
+            <div>
+              <dt>{{ t('overview.gross') }}<small v-if="f.estimated !== '0'">{{ t('overview.of_which_estimated', { amount: money(f.estimated, locale) }) }}</small></dt>
+              <dd class="money">{{ money(f.services, locale) }}</dd>
             </div>
-          </div>
-          <router-link class="card" :to="{ path: '/work', query: { state: 'unbilled' } }">
-            <div class="card-head"><span class="card-title">{{ t('overview.unbilled') }}</span></div>
-            <div v-if="data" class="card-value">{{ money(data.unbilled.amount, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 50%" />
-            <div v-if="data" class="card-sub">{{ t('overview.entries', { n: data.unbilled.entries }, data.unbilled.entries) }}</div>
-          </router-link>
-          <router-link class="card" to="/invoices">
-            <div class="card-head"><span class="card-title">{{ t('overview.outstanding') }}</span></div>
-            <div v-if="data" class="card-value">{{ money(data.outstanding.amount, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 50%" />
-            <div v-if="data" class="card-sub">
-              {{ t('overview.invoices', { n: data.outstanding.invoices }, data.outstanding.invoices) }}<template v-if="data.outstanding.overdue > 0"> · <span class="warn">{{ t('overview.overdue_amount', { amount: money(data.outstanding.overdue_amount, locale) }) }}</span></template>
+            <div>
+              <dt>{{ data.tax_bps > 0 ? t('overview.withheld', { pct: pct(data.tax_bps) }) : t('overview.withheld_off') }}</dt>
+              <dd class="money neg">−{{ money(withheld, locale) }}</dd>
             </div>
-          </router-link>
-          <div class="card">
-            <div class="card-head"><span class="card-title">{{ t('overview.take_home') }}</span></div>
-            <div v-if="data" class="card-value">{{ money(data.take_home ?? data.set_aside, locale) }}</div><span v-else class="skeleton" style="height: 2rem; width: 40%" />
-            <div v-if="data" class="card-sub">
-              {{ data.tax_bps > 0 ? t('overview.withheld_sub', { amount: money(data.withheld ?? data.set_aside, locale), pct: pct(data.tax_bps) }) : t('overview.set_aside_off') }}
+            <div>
+              <dt>{{ t('overview.net') }}</dt>
+              <dd class="money">{{ money(net, locale) }}</dd>
             </div>
-          </div>
+            <div>
+              <dt>{{ t('overview.expenses') }}<small>{{ t('overview.expenses_sub') }}</small></dt>
+              <dd class="money">+{{ money(f.expenses, locale) }}</dd>
+            </div>
+            <div class="sum">
+              <dt>{{ t('overview.received_est') }}</dt>
+              <dd class="money">{{ money(takeHome, locale) }}</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
+      <!-- 跨月的：待开票、未收款，以及需要处理的事 -->
       <section v-if="data" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('overview.todo') }}</h2></div>
         <div class="list">
+          <router-link class="row" :to="{ path: '/work', query: { state: 'unbilled' } }">
+            <div class="row-main">
+              <div class="row-title">{{ t('overview.unbilled') }}</div>
+              <div class="row-sub">{{ t('overview.entries', { n: data.unbilled.entries }, data.unbilled.entries) }}</div>
+            </div>
+            <span class="money">{{ money(data.unbilled.amount, locale) }}</span>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </router-link>
+          <router-link class="row" to="/invoices">
+            <div class="row-main">
+              <div class="row-title">{{ t('overview.outstanding') }}</div>
+              <div class="row-sub">
+                {{ t('overview.invoices', { n: data.outstanding.invoices }, data.outstanding.invoices) }}<template v-if="data.outstanding.overdue > 0"> · <span class="warn">{{ t('overview.overdue_amount', { amount: money(data.outstanding.overdue_amount, locale) }) }}</span></template>
+              </div>
+            </div>
+            <span class="money">{{ money(data.outstanding.amount, locale) }}</span>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </router-link>
           <router-link v-for="x in todo" :key="x.key" :to="x.to" class="row">
             <span class="dot" :class="x.key" aria-hidden="true" />
             <div class="row-main"><div class="row-title">{{ t(`overview.todo_${x.key}`, { n: x.n }, x.n) }}</div></div>
             <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </router-link>
-          <div v-if="todo.length === 0" class="list-empty">{{ t('overview.todo_none') }}</div>
+        </div>
+      </section>
+
+      <!-- 日历：周一到周日一行，右边（手机上是下面）是这一周的合计；格子里是税前工资，报销另列 -->
+      <section v-if="data" class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ t('overview.calendar') }}</h2>
+          <span class="section-note">{{ t('overview.calendar_note') }}</span>
+        </div>
+        <div class="list cal">
+          <div class="cal-grid" role="grid" :aria-label="t('overview.calendar')">
+            <div v-for="(w, i) in weekdays" :key="'h' + i" class="cal-head" role="columnheader">{{ w }}</div>
+            <div class="cal-head wk-head" role="columnheader">{{ t('overview.week_total') }}</div>
+            <template v-for="w in weeks" :key="w.start">
+              <router-link v-for="c in w.days" :key="c.date" role="gridcell" class="cal-day"
+                           :class="{ out: !c.inMonth, has: c.entries > 0 && c.inMonth, today: c.date === today() }"
+                           :to="{ path: '/work', query: { month: c.date.slice(0, 7) } }" :tabindex="c.inMonth && c.entries ? 0 : -1"
+                           :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.pay, locale) : ''}`">
+                <span class="cal-n">{{ Number(c.date.slice(8)) }}</span>
+                <template v-if="c.entries && c.inMonth">
+                  <span class="cal-amt">{{ short(c.pay) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /></span>
+                  <span v-if="c.expenses !== '0'" class="cal-count">+{{ short(c.expenses) }}</span>
+                </template>
+              </router-link>
+              <div class="wk" role="gridcell">
+                <template v-if="w.pay !== '0' || w.expenses !== '0'">
+                  <span class="wk-label">{{ t('overview.week_total') }}</span>
+                  <span class="wk-pay money">{{ money(w.pay, locale) }}</span>
+                  <span v-if="w.expenses !== '0'" class="wk-exp money">+{{ money(w.expenses, locale) }}</span>
+                </template>
+              </div>
+            </template>
+          </div>
         </div>
       </section>
 
@@ -238,28 +290,6 @@ const empty = computed(() => book.streams.length === 0)
           <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" @pick="pickTrend" />
         </div>
         <p class="section-note foot">{{ grain === 'month' ? t('overview.chart.note') : t('overview.chart.note_days') }}</p>
-      </section>
-
-      <section v-if="data" class="section">
-        <div class="section-head">
-          <h2 class="section-title">{{ t('overview.calendar') }}</h2>
-          <span class="section-note">{{ t('overview.work_days', { n: workDays }, workDays) }}</span>
-        </div>
-        <div class="list cal">
-          <div class="cal-grid" role="grid" :aria-label="t('overview.calendar')">
-            <div v-for="(w, i) in weekdays" :key="'h' + i" class="cal-head" role="columnheader">{{ w }}</div>
-            <router-link v-for="c in calendar" :key="c.date" role="gridcell" class="cal-day"
-                         :class="{ out: !c.inMonth, has: c.entries > 0, today: c.date === today() }"
-                         :to="{ path: '/work', query: { month: c.date.slice(0, 7) } }" :tabindex="c.inMonth && c.entries ? 0 : -1"
-                         :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.services, locale) : ''}`">
-              <span class="cal-n">{{ Number(c.date.slice(8)) }}</span>
-              <template v-if="c.entries && c.inMonth">
-                <span class="cal-amt">{{ short(c.services) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /></span>
-                <span class="cal-count">{{ t('overview.jobs', { n: c.entries }, c.entries) }}</span>
-              </template>
-            </router-link>
-          </div>
-        </div>
       </section>
 
       <section v-if="data && streams.length > 0" class="section">
@@ -323,5 +353,39 @@ const empty = computed(() => book.streams.length === 0)
   .cal-n { margin-left: 0; }
   .cal-count { display: none; }
   .foot { padding: 0; }
+}
+/* 这个月的账：左边一个大数（税后到账），右边一张小票，从税前工资一路算到它 */
+.summary { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; padding: 1.25rem calc(1.25rem - 1px); align-items: center; }
+.hero { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.hero-label { font-size: max(11px, .875rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.hero-value { font-size: 2.5rem; line-height: 2.875rem; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; }
+.hero-sub { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); line-height: 1.4; }
+.hero-sub > span { white-space: nowrap; }
+.ledger { margin: 0; display: flex; flex-direction: column; font-size: max(11px, .9375rem); }
+.ledger > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .5rem 0; }
+.ledger > div + div { border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
+.ledger dt { min-width: 0; }
+.ledger dt small { display: block; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-top: .0625rem; }
+.ledger dd { margin: 0; flex: none; }
+.ledger .neg { color: var(--jus-color-global-neutrals-text-secondary); }
+.ledger > .sum { border-top: 1px solid var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
+.ledger > .sum dd { font-weight: 600; }
+
+/* 周合计：桌面上是第八列；手机上占满一行，在这一周下面 */
+.cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(5.5rem, 1.15fr); }
+.wk { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: .125rem; padding: .375rem .25rem; font-variant-numeric: tabular-nums; min-width: 0; border-left: .5px solid var(--jus-color-global-neutrals-text-dividers); }
+.wk-label { display: none; }
+.wk-pay { font-size: max(11px, .875rem); font-weight: 600; }
+.wk-exp { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-weight: 400; }
+.wk-head { text-align: right; padding-right: .25rem; }
+@media (max-width: 767px) {
+  .summary { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 1rem calc(1rem - 1px) .5rem; }
+  .hero-value { font-size: 2.125rem; line-height: 2.5rem; }
+  .ledger { font-size: max(11px, .875rem); }
+  .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .wk-head { display: none; }
+  .wk { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-end; gap: .5rem; border-left: 0; padding: 0 .25rem .25rem; margin-top: -.125rem; }
+  .wk:empty { display: none; }
+  .wk-label { display: inline; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-right: auto; }
 }
 </style>
