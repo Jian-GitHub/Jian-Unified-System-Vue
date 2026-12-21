@@ -78,36 +78,61 @@ const addDays = (ymd: string, n: number) => {
 const mondayOf = (ymd: string) => addDays(ymd, -((new Date(ymd + 'T00:00:00').getDay() + 6) % 7))
 const byDay = computed(() => new Map((data.value?.days ?? []).map((d) => [d.date, d])))
 const plus = (a: string, b: string) => String(Number(a) + Number(b))
+// 折线是滚动平均（按日 7 天、按周 4 周、按月 3 个月），与柱子同一根轴、同一个单位；
+// 窗口里有一段落在数据范围之前就不画，也不画到今天之后（没发生的日子不是 0）
+const WINDOW: Record<Grain, number> = { day: 7, week: 4, month: 3 }
+function rolling(values: (number | null)[], n: number, upto: number) {
+  return values.map((_, i) => {
+    if (i < n - 1 || i > upto) return undefined
+    const w = values.slice(i - n + 1, i + 1)
+    return w.some((v) => v === null) ? undefined : String(Math.round(w.reduce<number>((x, v) => x + (v ?? 0), 0) / n))
+  })
+}
+const weekSum = (w: string) => {
+  let services = '0'
+  let estimated = '0'
+  for (let i = 0; i < 7; i++) {
+    const f = byDay.value.get(addDays(w, i))
+    if (f) {
+      services = plus(services, f.services)
+      estimated = plus(estimated, f.estimated)
+    }
+  }
+  return { services, estimated }
+}
 const buckets = computed<Bucket[]>(() => {
   const d = data.value
   if (!d) return []
   const [first, last] = monthRange(month.value)
+  const now = today()
+  const from = d.from ?? ''
+  const n = WINDOW[grain.value]
+  let out: Bucket[] = []
+  let series: (number | null)[] = []
+  let lead = 0
   if (grain.value === 'month') {
-    return d.months.map((m) => ({ key: m.month, label: monthName(m.month, locale.value, true), long: monthName(m.month, locale.value), services: m.services, estimated: m.estimated, received: m.received }))
-  }
-  if (grain.value === 'day') {
-    const out: Bucket[] = []
-    for (let x = first; x <= last; x = addDays(x, 1)) {
+    out = d.months.map((m) => ({ key: m.month, label: monthName(m.month, locale.value, true), long: monthName(m.month, locale.value), services: m.services, estimated: m.estimated, received: m.received }))
+    series = out.map((b) => Number(b.services))
+  } else if (grain.value === 'day') {
+    lead = n - 1
+    for (let x = addDays(first, -lead); x <= last; x = addDays(x, 1)) {
       const f = byDay.value.get(x)
-      out.push({ key: x, label: String(Number(x.slice(8))), long: dayName(x, locale.value, { weekday: true, year: true }), services: f?.services ?? '0', estimated: f?.estimated ?? '0' })
+      series.push(x < from ? null : Number(f?.services ?? 0))
+      if (x >= first) out.push({ key: x, label: String(Number(x.slice(8))), long: dayName(x, locale.value, { weekday: true, year: true }), services: f?.services ?? '0', estimated: f?.estimated ?? '0' })
     }
-    return out
-  }
-  const out: Bucket[] = []
-  const end = mondayOf(last)
-  for (let w = addDays(end, -7 * 25); w <= end; w = addDays(w, 7)) {
-    let services = '0'
-    let estimated = '0'
-    for (let i = 0; i < 7; i++) {
-      const f = byDay.value.get(addDays(w, i))
-      if (f) {
-        services = plus(services, f.services)
-        estimated = plus(estimated, f.estimated)
-      }
+  } else {
+    lead = n - 1
+    const end = mondayOf(last)
+    for (let w = addDays(end, -7 * (25 + lead)); w <= end; w = addDays(w, 7)) {
+      const sum = weekSum(w)
+      series.push(w < from ? null : Number(sum.services))
+      if (w >= addDays(end, -7 * 25)) out.push({ key: w, label: dayName(w, locale.value), long: `${dayName(w, locale.value)} – ${dayName(addDays(w, 6), locale.value, { year: true })}`, ...sum })
     }
-    out.push({ key: w, label: dayName(w, locale.value), long: `${dayName(w, locale.value)} – ${dayName(addDays(w, 6), locale.value, { year: true })}`, services, estimated })
   }
-  return out
+  const current = grain.value === 'month' ? now.slice(0, 7) : grain.value === 'day' ? now : mondayOf(now)
+  const upto = out.reduce((k, b, i) => (b.key <= current ? i : k), -1) + lead
+  const avg = rolling(series, n, upto).slice(lead)
+  return out.map((b, i) => ({ ...b, avg: avg[i] }))
 })
 const trendCurrent = computed(() => {
   if (grain.value === 'month') return month.value
@@ -287,7 +312,7 @@ const empty = computed(() => book.streams.length === 0)
           </div>
         </div>
         <div class="list">
-          <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" @pick="pickTrend" />
+          <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" :avg-label="t(`overview.chart.avg_${grain}`)" @pick="pickTrend" />
         </div>
         <p class="section-note foot">{{ grain === 'month' ? t('overview.chart.note') : t('overview.chart.note_days') }}</p>
       </section>

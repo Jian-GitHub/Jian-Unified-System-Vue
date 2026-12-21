@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// 趋势柱状图：按日、按周或按月。每段一根“做了”（估算的部分用斜纹叠在顶上）；按月时旁边再一根“收到”（按收款月）。
+// 趋势图：按日、按周或按月。每段一根“做了”（估算的部分用斜纹叠在顶上）；按月时旁边再一根“收到”（按收款月）。
+// 一条折线是滚动平均：看走势，不看单段的起伏。同一根轴、同一个单位（不做双轴）；中性墨色，不与柱子的颜色争。
 // 一根 y 轴；悬停或点按某一段出现数字；读屏与无色觉用户读下面隐藏的表格。配色在两种主题下都过了色觉校验。
 // 段很多（按日 31 段、按周 26 段）时只隔几段标一个刻度，柱子变窄但不小于 3px。
 
@@ -17,8 +18,10 @@ export interface Bucket {
   estimated: string
   /** 只有按月时有 */
   received?: string
+  /** 滚动平均（与 services 同单位）；空 = 这一段不画折线 */
+  avg?: string
 }
-const props = defineProps<{ items: Bucket[]; current?: string; caption: string }>()
+const props = defineProps<{ items: Bucket[]; current?: string; caption: string; avgLabel?: string }>()
 const emit = defineEmits<{ pick: [string] }>()
 const items = computed(() => props.items)
 const paired = computed(() => props.items.some((x) => x.received !== undefined))
@@ -38,8 +41,9 @@ const top = 12
 const bottom = 24
 const left = 40
 
+const hasAvg = computed(() => items.value.some((x) => x.avg !== undefined))
 const max = computed(() => {
-  const m = Math.max(1, ...items.value.flatMap((x) => [Number(x.services), Number(x.received ?? 0)]))
+  const m = Math.max(1, ...items.value.flatMap((x) => [Number(x.services), Number(x.received ?? 0), Number(x.avg ?? 0)]))
   // 取个整：1、2、5 × 10^n
   const p = 10 ** Math.floor(Math.log10(m))
   return [1, 2, 5, 10].map((k) => k * p).find((v) => v >= m)!
@@ -85,6 +89,23 @@ const cols = computed(() =>
     }
   }),
 )
+// 折线：相邻两段都有平均值才连起来；只有一个点的孤段画成一个小圆点
+const line = computed(() => {
+  let d = ''
+  let open = false
+  cols.value.forEach((c) => {
+    if (c.avg === undefined) {
+      open = false
+      return
+    }
+    d += `${open ? 'L' : 'M'}${c.x0.toFixed(1)},${y(Number(c.avg)).toFixed(1)}`
+    open = true
+  })
+  return d
+})
+const lone = computed(() =>
+  cols.value.filter((c, i) => c.avg !== undefined && cols.value[i - 1]?.avg === undefined && cols.value[i + 1]?.avg === undefined),
+)
 const hover = ref<number | null>(null)
 const tip = computed(() => (hover.value === null ? null : cols.value[hover.value]))
 </script>
@@ -95,6 +116,7 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
       <span><i class="sw done" />{{ t('overview.chart.done') }}</span>
       <span><i class="sw est" />{{ t('overview.chart.estimated') }}</span>
       <span v-if="paired"><i class="sw got" />{{ t('overview.chart.received') }}</span>
+      <span v-if="hasAvg && avgLabel"><i class="sw avg" />{{ avgLabel }}</span>
     </div>
     <svg :width="width" :height="H" :viewBox="`0 0 ${width} ${H}`" aria-hidden="true" @mouseleave="hover = null">
       <defs>
@@ -113,22 +135,30 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
         <path :d="c.estimate" class="est" fill="url(#heph-hatch)" />
         <path v-if="c.got" :d="c.got" class="got" />
         <text v-if="c.tick" :x="c.x0" :y="H - 6" class="axis" :class="{ now: c.key === current }" text-anchor="middle">{{ c.tick }}</text>
+        <line v-if="hover === i" :x1="c.x0" :x2="c.x0" :y1="top - 6" :y2="y(0)" class="cross" />
         <!-- 命中区：整列，比柱子大得多 -->
         <rect :x="c.x0 - step / 2" :y="0" :width="step" :height="H" fill="transparent" class="hit"
               @mouseenter="hover = i" @click="hover = i; emit('pick', c.key)" />
       </g>
+      <g v-if="line" class="trend" pointer-events="none">
+        <path :d="line" class="avg-halo" />
+        <path :d="line" class="avg" />
+        <circle v-for="c in lone" :key="'l' + c.key" :cx="c.x0" :cy="y(Number(c.avg))" r="2.5" class="avg-dot" />
+        <circle v-if="tip && tip.avg !== undefined" :cx="tip.x0" :cy="y(Number(tip.avg))" r="4" class="avg-mark" />
+      </g>
     </svg>
-    <div v-if="tip" class="tip" :style="{ left: `min(max(0px, ${tip.x0}px - 5.5rem), calc(100% - 11rem))` }">
+    <div v-if="tip" class="tip" :style="{ left: `min(max(0px, ${tip.x0}px - 6.5rem), calc(100% - 13rem))` }">
       <strong>{{ tip.long }}</strong>
       <span><i class="sw done" />{{ t('overview.chart.done') }}<b>{{ money(tip.services, locale) }}</b></span>
       <span v-if="tip.estimated !== '0'"><i class="sw est" />{{ t('overview.chart.estimated') }}<b>{{ money(tip.estimated, locale) }}</b></span>
       <span v-if="tip.received !== undefined"><i class="sw got" />{{ t('overview.chart.received') }}<b>{{ money(tip.received, locale) }}</b></span>
+      <span v-if="tip.avg !== undefined && avgLabel"><i class="sw avg" />{{ avgLabel }}<b>{{ money(tip.avg, locale) }}</b></span>
     </div>
     <table class="visually-hidden">
       <caption>{{ caption }}</caption>
-      <tr><th>{{ t('overview.chart.period') }}</th><th>{{ t('overview.chart.done') }}</th><th>{{ t('overview.chart.estimated') }}</th><th v-if="paired">{{ t('overview.chart.received') }}</th></tr>
+      <tr><th>{{ t('overview.chart.period') }}</th><th>{{ t('overview.chart.done') }}</th><th>{{ t('overview.chart.estimated') }}</th><th v-if="paired">{{ t('overview.chart.received') }}</th><th v-if="hasAvg">{{ avgLabel }}</th></tr>
       <tr v-for="m in items" :key="m.key">
-        <td>{{ m.long }}</td><td>{{ money(m.services, locale) }}</td><td>{{ money(m.estimated, locale) }}</td><td v-if="paired">{{ money(m.received ?? '0', locale) }}</td>
+        <td>{{ m.long }}</td><td>{{ money(m.services, locale) }}</td><td>{{ money(m.estimated, locale) }}</td><td v-if="paired">{{ money(m.received ?? '0', locale) }}</td><td v-if="hasAvg">{{ m.avg === undefined ? '—' : money(m.avg, locale) }}</td>
       </tr>
     </table>
   </div>
@@ -141,8 +171,10 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
   --s-done: #3B68C8;
   --s-got: #00a080;
   --hatch-bg: color-mix(in srgb, #3B68C8 28%, transparent);
+  --s-avg: #1d1d1f;
+  --s-surface: #fff;
 }
-[data-theme="dark"] .bars { --s-done: #5b8cf0; --s-got: #00a888; --hatch-bg: color-mix(in srgb, #5b8cf0 30%, transparent); }
+[data-theme="dark"] .bars { --s-done: #5b8cf0; --s-got: #00a888; --hatch-bg: color-mix(in srgb, #5b8cf0 30%, transparent); --s-avg: #f5f5f7; --s-surface: #2c2c2e; }
 svg { display: block; overflow: visible; width: 100%; }
 .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-bottom: .5rem; }
 .legend span { display: inline-flex; align-items: center; gap: .375rem; }
@@ -160,10 +192,17 @@ svg { display: block; overflow: visible; width: 100%; }
 .axis.now { fill: var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
 .current { fill: var(--jus-color-global-icon-blue); fill-opacity: .08; }
 .hit { cursor: pointer; }
+/* 折线：2px 墨色，底下一圈 3px 的面色描边，从柱子上穿过时仍分得清；悬停时一条竖线和 8px 的点 */
+.sw.avg { height: 2px; width: .875rem; border-radius: 1px; background: var(--s-avg); }
+.avg { fill: none; stroke: var(--s-avg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.avg-halo { fill: none; stroke: var(--s-surface); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.avg-dot { fill: var(--s-avg); }
+.avg-mark { fill: var(--s-avg); stroke: var(--s-surface); stroke-width: 2; }
+.cross { stroke: var(--jus-color-global-neutrals-text-secondary); stroke-width: 1; opacity: .45; }
 .tip {
   position: absolute;
   top: 2.25rem;
-  width: 11rem;
+  width: 13rem;
   box-sizing: border-box;
   padding: .625rem .75rem;
   border-radius: .625rem;
@@ -179,7 +218,7 @@ svg { display: block; overflow: visible; width: 100%; }
   pointer-events: none;
   z-index: 2;
 }
-.tip span { display: flex; align-items: center; gap: .375rem; color: var(--jus-color-global-neutrals-text-secondary); }
+.tip span { display: flex; align-items: center; gap: .375rem; color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; }
 .tip b { margin-left: auto; font-weight: 600; color: var(--jus-color-global-neutrals-text-primary); font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) { .bars { padding: .875rem calc(1rem - 1px) .625rem; } }
 </style>

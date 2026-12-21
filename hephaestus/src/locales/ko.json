@@ -65,7 +65,7 @@
     "pending_short": "금액 미정 {n}건",
     "chart": {
       "title": "추이",
-      "note": "작업은 작업 월, 입금은 입금 월 기준",
+      "note": "작업은 작업 월, 입금은 입금 월 기준, 선은 최근 3개월 평균",
       "month": "월",
       "done": "작업",
       "estimated": "그중 추정",
@@ -73,7 +73,10 @@
       "day": "일",
       "week": "주",
       "period": "기간",
-      "note_days": "작업일 기준. 빗금은 추정분"
+      "note_days": "작업일 기준, 빗금은 추정, 선은 이동 평균",
+      "avg_day": "최근 7일 평균",
+      "avg_week": "최근 4주 평균",
+      "avg_month": "최근 3개월 평균"
     },
     "take_home": "{month} 세후 입금",
     "withheld_sub": "원천징수 {amount} (서비스의 {pct}%)",

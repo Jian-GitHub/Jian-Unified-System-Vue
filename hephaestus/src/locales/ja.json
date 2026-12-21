@@ -65,7 +65,7 @@
     "pending_short": "{n} 件金額未定",
     "chart": {
       "title": "推移",
-      "note": "作業は作業月、入金は入金月で集計",
+      "note": "作業は作業月、入金は入金月。線は直近 3 か月の平均",
       "month": "月",
       "done": "作業",
       "estimated": "うち見積",
@@ -73,7 +73,10 @@
       "day": "日",
       "week": "週",
       "period": "期間",
-      "note_days": "作業日ごと。斜線は見積もり分"
+      "note_days": "作業日ごと。斜線は見積もり、線は移動平均",
+      "avg_day": "直近 7 日の平均",
+      "avg_week": "直近 4 週の平均",
+      "avg_month": "直近 3 か月の平均"
     },
     "take_home": "{month}の税引後入金",
     "withheld_sub": "源泉徴収 {amount}（サービスの {pct}%）",

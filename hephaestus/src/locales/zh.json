@@ -65,7 +65,7 @@
     "pending_short": "{n} 条待定价",
     "chart": {
       "title": "趋势",
-      "note": "做了按工作月，收到按收款月",
+      "note": "做了按工作月，收到按收款月；折线是近 3 个月平均",
       "month": "月",
       "done": "做了",
       "estimated": "其中估算",
@@ -73,7 +73,10 @@
       "day": "日",
       "week": "周",
       "period": "时段",
-      "note_days": "按工作日期；斜纹是估算的部分"
+      "note_days": "按工作日期；斜纹是估算的部分；折线是滚动平均",
+      "avg_day": "近 7 天平均",
+      "avg_week": "近 4 周平均",
+      "avg_month": "近 3 个月平均"
     },
     "take_home": "{month}税后到账",
     "withheld_sub": "已代扣 {amount}（服务的 {pct}%）",

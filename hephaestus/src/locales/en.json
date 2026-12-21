@@ -65,7 +65,7 @@
     "pending_short": "{n} need price",
     "chart": {
       "title": "Trend",
-      "note": "Done by work month, received by payment month",
+      "note": "Done by work month, received by payment month; the line is a 3-month average",
       "month": "Month",
       "done": "Done",
       "estimated": "Estimated",
@@ -73,7 +73,10 @@
       "day": "Day",
       "week": "Week",
       "period": "Period",
-      "note_days": "By work date; hatching marks estimates"
+      "note_days": "By work date; hatching marks estimates; the line is a rolling average",
+      "avg_day": "7-day average",
+      "avg_week": "4-week average",
+      "avg_month": "3-month average"
     },
     "take_home": "Received After Tax, {month}",
     "withheld_sub": "{amount} withheld ({pct}% of services)",
