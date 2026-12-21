@@ -21,7 +21,7 @@ export interface Bucket {
   /** 滚动平均（与 services 同单位）；空 = 这一段不画折线 */
   avg?: string
 }
-const props = defineProps<{ items: Bucket[]; current?: string; caption: string; avgLabel?: string }>()
+const props = defineProps<{ items: Bucket[]; current?: string; caption: string; avgLabel?: string; height?: number }>()
 const emit = defineEmits<{ pick: [string] }>()
 const items = computed(() => props.items)
 const paired = computed(() => props.items.some((x) => x.received !== undefined))
@@ -36,7 +36,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => ro?.disconnect())
 
-const H = 168
+// 图高：默认 168；与旁边的卡并排时由页面给出，两张卡一样高
+const H = computed(() => Math.max(168, Math.min(360, props.height ?? 168)))
 const top = 12
 const bottom = 24
 const left = 40
@@ -48,7 +49,7 @@ const max = computed(() => {
   const p = 10 ** Math.floor(Math.log10(m))
   return [1, 2, 5, 10].map((k) => k * p).find((v) => v >= m)!
 })
-const y = (cents: number) => top + (H - top - bottom) * (1 - cents / max.value)
+const y = (cents: number) => top + (H.value - top - bottom) * (1 - cents / max.value)
 const step = computed(() => (width.value - left) / Math.max(1, items.value.length))
 const bar = computed(() => Math.max(3, Math.min(paired.value ? 12 : 16, step.value / (paired.value ? 4 : 1.8))))
 // 标签放不下时隔几段标一个
@@ -133,18 +134,21 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
       </g>
       <g v-for="(c, i) in cols" :key="c.key">
         <rect v-if="c.key === current" :x="c.x0 - step / 2 + 1" :y="top - 6" :width="Math.max(2, step - 2)" :height="H - top - bottom + 6" :rx="Math.min(6, step / 3)" class="current" />
-        <path :d="c.known" class="done" />
-        <path :d="c.estimate" class="est" fill="url(#heph-hatch)" />
-        <path v-if="c.got" :d="c.got" class="got" />
+        <!-- 柱子从底线长上来，一根接一根（最初版图表的动画）；换时段时是新柱子，再长一遍 -->
+        <g class="grow" :style="{ animationDelay: `${Math.min(i * 14, 420)}ms` }">
+          <path :d="c.known" class="done" />
+          <path :d="c.estimate" class="est" fill="url(#heph-hatch)" />
+          <path v-if="c.got" :d="c.got" class="got" />
+        </g>
         <text v-if="c.tick" :x="c.x0" :y="H - 6" class="axis" :class="{ now: c.key === current }" text-anchor="middle">{{ c.tick }}</text>
         <line v-if="hover === i" :x1="c.x0" :x2="c.x0" :y1="top - 6" :y2="y(0)" class="cross" />
         <!-- 命中区：整列，比柱子大得多 -->
         <rect :x="c.x0 - step / 2" :y="0" :width="step" :height="H" fill="transparent" class="hit"
               @mouseenter="hover = i" @click="hover = i; emit('pick', c.key)" />
       </g>
-      <g v-if="line" class="trend" pointer-events="none">
-        <path :d="line" class="avg-halo" />
-        <path :d="line" class="avg" />
+      <g v-if="line" :key="cols[0]?.key" class="trend" pointer-events="none">
+        <path :d="line" class="avg-halo draw" pathLength="1" />
+        <path :d="line" class="avg draw" pathLength="1" />
         <circle v-for="c in lone" :key="'l' + c.key" :cx="c.x0" :cy="y(Number(c.avg))" r="2.5" class="avg-dot" />
         <circle v-if="tip && tip.avg !== undefined" :cx="tip.x0" :cy="y(Number(tip.avg))" r="4" class="avg-mark" />
       </g>
@@ -167,6 +171,11 @@ const tip = computed(() => (hover.value === null ? null : cols.value[hover.value
 </template>
 
 <style scoped>
+.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .6s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes grow { from { transform: scaleY(0); } }
+.draw { stroke-dasharray: 1; animation: draw .9s cubic-bezier(.4, 0, .2, 1) .35s both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .grow, .draw { animation: none; } }
 .bars {
   position: relative;
   padding: 1rem calc(1.25rem - 1px) .75rem;

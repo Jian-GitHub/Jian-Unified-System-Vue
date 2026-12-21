@@ -4,7 +4,7 @@
 // 一张小票（税前 → 预扣 → 税后 → 报销 → 到账）；走势（柱子 + 滚动平均线）；
 // 月与周：周一开头的日历带周合计；年：全年每天的热力图；再加按星期、按工作线。
 
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
@@ -14,6 +14,8 @@ import SyncDialog from '@/components/SyncDialog.vue'
 import HDialog from '@/components/HDialog.vue'
 import EntryDialog from '@/components/EntryDialog.vue'
 import EntryRow from '@/components/EntryRow.vue'
+import CountUp from '@/components/CountUp.vue'
+import IncomeRing from '@/components/IncomeRing.vue'
 import { ApiError, book, explain, get, streamName, type Entry, type Overview } from '@/api'
 import { day as dayName, hours, money, month as monthName, monthRange, tag, today } from '@/format'
 
@@ -159,10 +161,31 @@ const totals = computed(() => {
 })
 const bps = computed(() => data.value?.tax_bps ?? 0)
 // 付款方按服务报酬代扣（报销不扣）；与发票上的算法一致：四舍五入到分
-const withheld = computed(() => Math.round((totals.value.services * bps.value) / 10000))
+const tax = (cents: number) => Math.round((cents * bps.value) / 10000)
+const withheld = computed(() => tax(totals.value.services))
 const net = computed(() => totals.value.services - withheld.value)
 const takeHome = computed(() => net.value + totals.value.expenses)
 const rate = computed(() => (totals.value.priced ? Math.round((totals.value.services * 60) / totals.value.priced) : null))
+const netRate = computed(() => (rate.value === null ? null : rate.value - tax(rate.value)))
+const m = (cents: number) => money(cents, locale.value)
+const ringParts = computed(() => [
+  { key: 'net', value: net.value, label: t('overview.net') },
+  { key: 'tax', value: withheld.value, label: t('overview.withheld_off') },
+  { key: 'exp', value: totals.value.expenses, label: t('overview.expenses') },
+])
+const netShare = computed(() => (totals.value.services > 0 ? `${Math.round((net.value / totals.value.services) * 100)}%` : '—'))
+// 走势与“钱去了哪里”并排时（≥980）一样高：图高 = 右边卡的高度 − 图例与内边距
+const whereBox = ref<HTMLElement | null>(null)
+const chartH = ref(168)
+const wide = window.matchMedia('(min-width: 980px)')
+let whereRo: ResizeObserver | null = null
+watch(whereBox, (el) => {
+  whereRo?.disconnect()
+  if (!el) return
+  whereRo = new ResizeObserver(([e]) => (chartH.value = wide.matches ? Math.round(e.borderBoxSize[0].blockSize - 52) : 168))
+  whereRo.observe(el)
+})
+onBeforeUnmount(() => whereRo?.disconnect())
 const pct = (b: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(b / 100)
 const short = (cents: number | string) => new Intl.NumberFormat(tag(locale.value), { maximumFractionDigits: 0 }).format(Math.round(Number(cents) / 100))
 
@@ -382,39 +405,32 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
     </div>
 
     <template v-if="!error">
-      <!-- 这段时间的账：一个大数（税后到账），右边是一张小票，从税前工资一路算到它 -->
-      <section class="section" :aria-busy="loading">
-        <div class="list summary">
-          <div class="hero">
-            <span class="hero-label">{{ t('overview.take_home', { month: label }) }}</span>
-            <span v-if="entries" class="hero-value money">{{ money(takeHome, locale) }}</span><span v-else class="skeleton" style="height: 2.75rem; width: 70%" />
-            <span v-if="entries" class="hero-sub">
-              <span>{{ t('overview.entries', { n: totals.entries }, totals.entries) }}</span> · <span>{{ t('overview.work_days', { n: totals.days.size }, totals.days.size) }}</span> · <span>{{ hours(totals.minutes, locale) }}</span><template v-if="rate"> · <span>{{ t('overview.rate', { rate: money(rate, locale) }) }}</span></template>
-            </span>
-          </div>
-          <dl v-if="entries && data" class="ledger">
-            <div>
-              <dt>{{ t('overview.gross') }}<small v-if="totals.estimated">{{ t('overview.of_which_estimated', { amount: money(totals.estimated, locale) }) }}</small></dt>
-              <dd class="money">{{ money(totals.services, locale) }}</dd>
-            </div>
-            <div>
-              <dt>{{ bps > 0 ? t('overview.withheld', { pct: pct(bps) }) : t('overview.withheld_off') }}</dt>
-              <dd class="money neg">−{{ money(withheld, locale) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('overview.net') }}</dt>
-              <dd class="money">{{ money(net, locale) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('overview.expenses') }}<small>{{ t('overview.expenses_sub') }}</small></dt>
-              <dd class="money">+{{ money(totals.expenses, locale) }}</dd>
-            </div>
-            <div class="sum">
-              <dt>{{ t('overview.received_est') }}</dt>
-              <dd class="money">{{ money(takeHome, locale) }}</dd>
-            </div>
-          </dl>
-        </div>
+      <!-- 这段时间的账（最初版仪表）：四张数字卡，数字滚动进来；税后到账下面小字写税前与扣了多少税 -->
+      <section class="section stats" :aria-busy="loading">
+        <article v-reveal="0" v-spotlight class="list stat featured">
+          <span class="stat-label">{{ t('overview.take_home', { month: label }) }}</span>
+          <CountUp v-if="entries" class="stat-value" :value="takeHome" :text="m" /><span v-else class="skeleton stat-skel" />
+          <span v-if="entries" class="stat-sub">{{ t('overview.stat.pre_tax', { amount: m(totals.services) }) }}</span>
+          <span v-if="entries" class="stat-note"><span class="nw">{{ t('overview.stat.taxed', { amount: m(withheld) }) }}</span><template v-if="totals.expenses"> · <span class="nw">{{ t('overview.stat.plus_expenses', { amount: m(totals.expenses) }) }}</span></template></span>
+        </article>
+        <article v-reveal="70" v-spotlight class="list stat">
+          <span class="stat-label">{{ t('overview.gross') }}</span>
+          <CountUp v-if="entries" class="stat-value" :value="totals.services" :text="m" /><span v-else class="skeleton stat-skel" />
+          <span v-if="entries" class="stat-sub">{{ t('overview.stat.after_tax', { amount: m(net) }) }}</span>
+          <span v-if="entries" class="stat-note">{{ totals.estimated ? t('overview.of_which_estimated', { amount: m(totals.estimated) }) : t('overview.entries', { n: totals.entries }, totals.entries) }}</span>
+        </article>
+        <article v-reveal="140" v-spotlight class="list stat">
+          <span class="stat-label">{{ bps > 0 ? t('overview.stat.tax_title', { pct: pct(bps) }) : t('overview.withheld_off') }}</span>
+          <CountUp v-if="entries" class="stat-value" :value="withheld" :text="m" /><span v-else class="skeleton stat-skel" />
+          <span v-if="entries" class="stat-sub">{{ t('overview.stat.tax_sub') }}</span>
+          <span v-if="entries" class="stat-note">{{ t('overview.stat.tax_note') }}</span>
+        </article>
+        <article v-reveal="210" v-spotlight class="list stat">
+          <span class="stat-label">{{ t('overview.stat.rate_title') }}</span>
+          <CountUp v-if="entries && rate" class="stat-value" :value="rate" :text="m" /><span v-else-if="entries" class="stat-value muted">—</span><span v-else class="skeleton stat-skel" />
+          <span v-if="entries && rate" class="stat-sub">{{ t('overview.stat.rate_net', { amount: m(netRate ?? 0) }) }}</span>
+          <span v-if="entries" class="stat-note">{{ hours(totals.minutes, locale) }} · {{ t('overview.work_days', { n: totals.days.size }, totals.days.size) }}</span>
+        </article>
       </section>
 
       <!-- 跨时段的：待开票、未收款，以及需要处理的事 -->
@@ -447,16 +463,49 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
         </div>
       </section>
 
+      <!-- 走势在左，钱去了哪里在右（手机上上下排） -->
+      <div v-if="entries" class="section pair">
       <!-- 走势：柱子是每段税前工资（斜纹是估算的部分），折线是滚动平均；年时旁边是每月收到的 -->
-      <section v-if="entries" class="section">
-        <div class="section-head">
-          <h2 class="section-title">{{ t('overview.chart.title') }}</h2>
-          <span class="section-note">{{ t(`overview.chart.by_${grain}`) }}</span>
-        </div>
-        <div class="list">
-          <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" :avg-label="t(`overview.chart.avg_${grain}`)" @pick="pickTrend" />
-        </div>
-      </section>
+        <section class="trend-col">
+          <div class="section-head">
+            <h2 class="section-title">{{ t('overview.chart.title') }}</h2>
+            <span class="section-note">{{ t(`overview.chart.by_${grain}`) }}</span>
+          </div>
+          <div v-reveal="0" v-spotlight class="list">
+            <TrendBars :items="buckets" :current="trendCurrent" :caption="t('overview.chart.title')" :avg-label="t(`overview.chart.avg_${grain}`)" :height="chartH" @pick="pickTrend" />
+          </div>
+        </section>
+        <!-- 钱去了哪里（最初版的收入环）：环 + 从税前算到到账的小票，每行一个色点对上环里的一段 -->
+        <section class="where-col">
+          <div class="section-head"><h2 class="section-title">{{ t('overview.stat.where') }}</h2></div>
+          <div ref="whereBox" v-reveal="90" v-spotlight class="list where">
+            <IncomeRing :parts="ringParts" :center="netShare" :caption="t('overview.stat.ring_caption')"
+                        :aria="t('overview.stat.ring_aria', { pct: netShare })" />
+            <dl class="ledger">
+              <div>
+                <dt>{{ t('overview.gross') }}</dt>
+                <dd class="money">{{ m(totals.services) }}</dd>
+              </div>
+              <div>
+                <dt><i class="key tax" aria-hidden="true" />{{ bps > 0 ? t('overview.withheld', { pct: pct(bps) }) : t('overview.withheld_off') }}</dt>
+                <dd class="money neg">−{{ m(withheld) }}</dd>
+              </div>
+              <div>
+                <dt><i class="key net" aria-hidden="true" />{{ t('overview.net') }}</dt>
+                <dd class="money">{{ m(net) }}</dd>
+              </div>
+              <div>
+                <dt><i class="key exp" aria-hidden="true" />{{ t('overview.expenses') }}<small>{{ t('overview.expenses_sub') }}</small></dt>
+                <dd class="money">+{{ m(totals.expenses) }}</dd>
+              </div>
+              <div class="sum">
+                <dt>{{ t('overview.received_est') }}</dt>
+                <dd class="money">{{ m(takeHome) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
 
       <!-- 日历（周、月）：周一到周日一行，右边（手机上是下面）是这一周的合计；格子里是税前工资，报销另列 -->
       <section v-if="entries && (kind === 'month' || kind === 'week')" class="section">
@@ -567,7 +616,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
   </div>
 
   <HDialog v-model="dayOpen" :title="dayDate ? dayName(dayDate, locale, { weekday: true, year: true }) : ''"
-           :subtitle="dayItems.length ? `${t('overview.entries', { n: dayItems.length }, dayItems.length)} · ${money(daySum.pay, locale)}${daySum.exp ? ' + ' + money(daySum.exp, locale) : ''}` : ''">
+           :subtitle="dayItems.length ? `${t('overview.entries', { n: dayItems.length }, dayItems.length)} · ${t('overview.stat.pre_tax', { amount: m(daySum.pay) })} · ${t('overview.stat.after_tax', { amount: m(daySum.pay - tax(daySum.pay)) })}${daySum.exp ? ' · ' + t('overview.stat.plus_expenses', { amount: m(daySum.exp) }) : ''}` : ''">
     <div class="h-scroll day-list">
       <EntryRow v-for="e in dayItems" :key="e.id" :e="e" hide-date @click="edit(e)" />
     </div>
@@ -621,19 +670,49 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
   .cal-count { display: none; }
   .foot { padding: 0; }
 }
-/* 这个月的账：左边一个大数（税后到账），右边一张小票，从税前工资一路算到它 */
-.summary { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; padding: 1.25rem calc(1.25rem - 1px); align-items: center; }
-.hero { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
-.hero-label { font-size: max(11px, .875rem); color: var(--jus-color-global-neutrals-text-secondary); }
-.hero-value { font-size: 2.5rem; line-height: 2.875rem; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; }
-.hero-sub { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); line-height: 1.4; }
-.hero-sub > span { white-space: nowrap; }
+/* 这段时间的账：四张数字卡（桌面一排四张，中屏与手机两两一排） */
+.page { --money-net: #3B68C8; --money-tax: #D46F2E; --money-exp: #00A080; }
+[data-theme="dark"] .page { --money-net: #5B8CF0; --money-tax: #F0904A; --money-exp: #00A888; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.stat { display: flex; flex-direction: column; gap: .125rem; padding: .875rem calc(1.25rem - 1px) 1rem; min-width: 0; overflow: hidden; }
+.stat-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-label { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.stat-value { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; margin-top: .125rem; }
+.stat.featured .stat-value { color: var(--money-net); }
+.stat-sub { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-primary); font-variant-numeric: tabular-nums; }
+.stat-note { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; margin-top: auto; padding-top: .375rem; }
+.nw { white-space: nowrap; }
+.stat-skel { height: 2.25rem; width: 70%; margin-top: .125rem; }
+/* 走势与“钱去了哪里”并排；中屏以下上下排 */
+.pair { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.pair > section { min-width: 0; }
+.where { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 1rem calc(1.25rem - 1px) .75rem; }
+.where .ledger { align-self: stretch; }
+.key { display: inline-block; width: .5rem; height: .5rem; border-radius: 2px; margin-right: .4375rem; vertical-align: .0625rem; }
+.key.net { background: var(--money-net); }
+.key.tax { background: var(--money-tax); }
+.key.exp { background: var(--money-exp); }
+@media (max-width: 979px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .where { flex-direction: row; align-items: center; gap: 1.5rem; }
+}
+@media (max-width: 767px) {
+  .stats { gap: .75rem; }
+  .stat { padding: .75rem calc(.875rem - 1px) .875rem; }
+  .stat-value { font-size: 1.375rem; line-height: 1.875rem; }
+  .where { flex-direction: column; padding: 1rem calc(1rem - 1px) .5rem; }
+}
+@media (max-width: 359px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+}
 .ledger { margin: 0; display: flex; flex-direction: column; font-size: max(11px, .9375rem); }
 .ledger > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .5rem 0; }
 .ledger > div + div { border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
 .ledger dt { min-width: 0; }
 .ledger dt small { display: block; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-top: .0625rem; }
 .ledger dd { margin: 0; flex: none; }
+.ledger dt .key ~ small { padding-left: .9375rem; }
 .ledger .neg { color: var(--jus-color-global-neutrals-text-secondary); }
 .ledger > .sum { border-top: 1px solid var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
 .ledger > .sum dd { font-weight: 600; }
@@ -646,8 +725,6 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
 .wk-exp { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-weight: 400; }
 .wk-head { text-align: right; padding-right: .25rem; }
 @media (max-width: 767px) {
-  .summary { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 1rem calc(1rem - 1px) .5rem; }
-  .hero-value { font-size: 2.125rem; line-height: 2.5rem; }
   .ledger { font-size: max(11px, .875rem); }
   .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .wk-head { display: none; }

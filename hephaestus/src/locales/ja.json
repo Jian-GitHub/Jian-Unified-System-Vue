@@ -118,7 +118,21 @@
     "days_short": "{n} 日",
     "period_work": "この期間の作業",
     "open_work": "作業で開く",
-    "list_more": "ほか {n} 件は作業ページで"
+    "list_more": "ほか {n} 件は作業ページで",
+    "stat": {
+      "pre_tax": "税引前 {amount}",
+      "after_tax": "税引後 {amount}",
+      "taxed": "税 {amount}",
+      "plus_expenses": "経費 +{amount}",
+      "tax_title": "納めた税（{pct}%）",
+      "tax_sub": "支払元が源泉徴収",
+      "tax_note": "報酬のみ、経費は対象外",
+      "rate_title": "時給（税引前）",
+      "rate_net": "税引後 {amount}/時間",
+      "where": "お金の行き先",
+      "ring_caption": "手取り",
+      "ring_aria": "税引前報酬の手取り {pct}"
+    }
   },
   "work": {
     "new": "記録する",

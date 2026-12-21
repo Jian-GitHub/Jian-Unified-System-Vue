@@ -118,7 +118,21 @@
     "days_short": "{n}d",
     "period_work": "Work in This Period",
     "open_work": "Open in Work",
-    "list_more": "{n} more in Work"
+    "list_more": "{n} more in Work",
+    "stat": {
+      "pre_tax": "Before tax {amount}",
+      "after_tax": "After tax {amount}",
+      "taxed": "Tax {amount}",
+      "plus_expenses": "Expenses +{amount}",
+      "tax_title": "Tax paid ({pct}%)",
+      "tax_sub": "Withheld by the payer",
+      "tax_note": "Pay only, expenses untaxed",
+      "rate_title": "Hourly (before tax)",
+      "rate_net": "After tax {amount}/h",
+      "where": "Where it went",
+      "ring_caption": "of pay kept",
+      "ring_aria": "{pct} of pre-tax pay kept"
+    }
   },
   "work": {
     "new": "Add Work",

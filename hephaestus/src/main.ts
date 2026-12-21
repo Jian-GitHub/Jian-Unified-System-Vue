@@ -6,6 +6,7 @@ import 'element-plus/theme-chalk/el-message.css'
 import './styles.css'
 
 import { createApp } from 'vue'
+import { vReveal, vSpotlight } from '@/motion'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
@@ -47,4 +48,4 @@ const router = createRouter({
   ],
 })
 
-createApp(App).use(i18n).use(router).mount('#app')
+createApp(App).use(i18n).use(router).directive('reveal', vReveal).directive('spotlight', vSpotlight).mount('#app')

@@ -384,3 +384,24 @@ button.row:focus-visible, a.row:focus-visible { outline: 2px solid var(--jus-col
 @media (max-width: 359px) {
   .cards { grid-template-columns: minmax(0, 1fr); gap: .625rem; }
 }
+
+/* ───────── 动效（最初版仪表）：上浮淡入、柔光 ─────────
+   卡片是毛玻璃：卡片只位移，淡入的是它里面的内容，玻璃始终在（见 motion.ts） */
+.reveal { translate: 0 .75rem; transition: translate .55s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms); }
+.reveal > * { opacity: 0; transition: opacity .55s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms); }
+.reveal.revealed { translate: 0 0; }
+.reveal.revealed > * { opacity: 1; }
+.spotlight { position: relative; isolation: isolate; transition: translate .55s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms), transform .28s cubic-bezier(.2, .7, .2, 1), box-shadow .28s ease; }
+.spotlight::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; opacity: 0;
+  background: radial-gradient(16rem circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in srgb, var(--jus-color-global-icon-blue) 16%, transparent), transparent 70%);
+  transition: opacity .25s ease;
+}
+.spotlight > * { position: relative; z-index: 1; }
+.spotlight.lit::after { opacity: 1; }
+.spotlight.lit { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal > * { translate: none; opacity: 1; transition: none; }
+  .spotlight::after { display: none; }
+  .spotlight.lit { transform: none; }
+}
