@@ -24,7 +24,9 @@
     "not_found": "这一项已经不存在了，可能在别处被删除。",
     "rate_limited": "刚才的请求太多了，稍等一下再试。",
     "too_large": "内容太大，发不出去。",
-    "rejected": "没有被接受：{m}"
+    "rejected": "没有被接受：{m}",
+    "previous": "上一段",
+    "next": "下一段"
   },
   "state": {
     "pending": "待定价",
@@ -61,7 +63,7 @@
     "todo_changed": "{n} 条工作与表格不一致",
     "todo_overdue": "{n} 张发票已逾期",
     "todo_drafts": "{n} 张草稿还没开出",
-    "by_stream": "本月按工作线",
+    "by_stream": "按工作线",
     "pending_short": "{n} 条待定价",
     "chart": {
       "title": "趋势",
@@ -76,7 +78,10 @@
       "note_days": "按工作日期；斜纹是估算的部分；折线是滚动平均",
       "avg_day": "近 7 天平均",
       "avg_week": "近 4 周平均",
-      "avg_month": "近 3 个月平均"
+      "avg_month": "近 3 个月平均",
+      "by_day": "每天的税前工资；斜纹是估算，折线是滚动平均",
+      "by_week": "每周的税前工资；斜纹是估算，折线是滚动平均",
+      "by_month": "每月的税前工资与收到的钱；折线是滚动平均"
     },
     "take_home": "{month}税后到账",
     "withheld_sub": "已代扣 {amount}（服务的 {pct}%）",
@@ -89,7 +94,31 @@
     "net": "税后工资",
     "received_est": "税后到账",
     "calendar_note": "格子里是税前工资，+ 是报销，橙点表示含估算",
-    "week_total": "周合计"
+    "week_total": "周合计",
+    "period": {
+      "week": "周",
+      "month": "月",
+      "quarter": "季",
+      "year": "年"
+    },
+    "period_kind": "时段",
+    "pick_period": "选择时段",
+    "quarter": "{year}第{q}季度",
+    "quarter_short": "第{q}季度",
+    "back_week": "回到本周",
+    "back_month": "回到本月",
+    "back_quarter": "回到本季",
+    "back_year": "回到今年",
+    "heat": {
+      "title": "全年每天",
+      "less": "少",
+      "more": "多"
+    },
+    "by_job": "按工作类型",
+    "by_weekday": "按星期",
+    "fewer": "收起",
+    "all_jobs": "全部 {n} 种",
+    "days_short": "{n} 天"
   },
   "work": {
     "new": "记一笔",

@@ -51,8 +51,10 @@ const max = computed(() => {
 const y = (cents: number) => top + (H - top - bottom) * (1 - cents / max.value)
 const step = computed(() => (width.value - left) / Math.max(1, items.value.length))
 const bar = computed(() => Math.max(3, Math.min(paired.value ? 12 : 16, step.value / (paired.value ? 4 : 1.8))))
-// 标签放不下时隔几段标一个（标签约 2.75rem 宽）
-const every = computed(() => Math.max(1, Math.ceil(44 / step.value)))
+// 标签放不下时隔几段标一个
+// 按最长的标签估宽度：拉丁字符约 6.5px、中日韩字符约 11px，再留 10px 间隔
+const labelWidth = computed(() => Math.max(...items.value.map((x) => [...x.label].reduce((w, ch) => w + (/[\u2E80-\uFFFF]/.test(ch) ? 11 : 6.5), 0)), 20) + 10)
+const every = computed(() => Math.max(1, Math.ceil(labelWidth.value / step.value)))
 const ticks = computed(() => [0, max.value / 2, max.value])
 const short = (cents: number) =>
   new Intl.NumberFormat(tag(locale.value), { notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100)

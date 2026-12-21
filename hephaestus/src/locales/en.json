@@ -24,7 +24,9 @@
     "not_found": "This no longer exists. It may have been deleted elsewhere.",
     "rate_limited": "Too many requests just now. Wait a moment and try again.",
     "too_large": "That's too large to send.",
-    "rejected": "Not accepted: {m}"
+    "rejected": "Not accepted: {m}",
+    "previous": "Previous",
+    "next": "Next"
   },
   "state": {
     "pending": "Needs price",
@@ -61,7 +63,7 @@
     "todo_changed": "{n} entry differs from its sheet | {n} entries differ from their sheet",
     "todo_overdue": "{n} invoice is overdue | {n} invoices are overdue",
     "todo_drafts": "{n} draft not issued yet | {n} drafts not issued yet",
-    "by_stream": "This Month by Work",
+    "by_stream": "By Kind of Work",
     "pending_short": "{n} need price",
     "chart": {
       "title": "Trend",
@@ -76,7 +78,10 @@
       "note_days": "By work date; hatching marks estimates; the line is a rolling average",
       "avg_day": "7-day average",
       "avg_week": "4-week average",
-      "avg_month": "3-month average"
+      "avg_month": "3-month average",
+      "by_day": "Pay before tax per day; hatching is estimated, the line is a rolling average",
+      "by_week": "Pay before tax per week; hatching is estimated, the line is a rolling average",
+      "by_month": "Pay before tax and money received per month; the line is a rolling average"
     },
     "take_home": "Received After Tax, {month}",
     "withheld_sub": "{amount} withheld ({pct}% of services)",
@@ -89,7 +94,31 @@
     "net": "Pay after tax",
     "received_est": "Received after tax",
     "calendar_note": "Days show pay before tax; + is expenses; a dot means estimated",
-    "week_total": "Week"
+    "week_total": "Week",
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year"
+    },
+    "period_kind": "Period",
+    "pick_period": "Choose a period",
+    "quarter": "Q{q} {year}",
+    "quarter_short": "Q{q}",
+    "back_week": "This Week",
+    "back_month": "This Month",
+    "back_quarter": "This Quarter",
+    "back_year": "This Year",
+    "heat": {
+      "title": "Every Day of the Year",
+      "less": "Less",
+      "more": "More"
+    },
+    "by_job": "By Job Type",
+    "by_weekday": "By Weekday",
+    "fewer": "Show Fewer",
+    "all_jobs": "All {n} Types",
+    "days_short": "{n}d"
   },
   "work": {
     "new": "Add Work",

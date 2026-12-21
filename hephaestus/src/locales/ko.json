@@ -24,7 +24,9 @@
     "not_found": "이 항목은 더 이상 없습니다. 다른 곳에서 삭제되었을 수 있습니다.",
     "rate_limited": "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
     "too_large": "너무 커서 보낼 수 없습니다.",
-    "rejected": "받아들여지지 않았습니다: {m}"
+    "rejected": "받아들여지지 않았습니다: {m}",
+    "previous": "이전",
+    "next": "다음"
   },
   "state": {
     "pending": "금액 미정",
@@ -61,7 +63,7 @@
     "todo_changed": "시트와 다른 작업 {n}건",
     "todo_overdue": "연체된 청구서 {n}장",
     "todo_drafts": "발행하지 않은 초안 {n}장",
-    "by_stream": "이번 달 작업 종류별",
+    "by_stream": "작업 종류별",
     "pending_short": "금액 미정 {n}건",
     "chart": {
       "title": "추이",
@@ -76,7 +78,10 @@
       "note_days": "작업일 기준, 빗금은 추정, 선은 이동 평균",
       "avg_day": "최근 7일 평균",
       "avg_week": "최근 4주 평균",
-      "avg_month": "최근 3개월 평균"
+      "avg_month": "최근 3개월 평균",
+      "by_day": "일별 세전 급여. 빗금은 추정, 선은 이동 평균",
+      "by_week": "주별 세전 급여. 빗금은 추정, 선은 이동 평균",
+      "by_month": "월별 세전 급여와 입금. 선은 이동 평균"
     },
     "take_home": "{month} 세후 입금",
     "withheld_sub": "원천징수 {amount} (서비스의 {pct}%)",
@@ -89,7 +94,31 @@
     "net": "세후 급여",
     "received_est": "세후 입금",
     "calendar_note": "칸은 세전 급여, + 는 경비, 점은 추정이 포함된 날",
-    "week_total": "주 합계"
+    "week_total": "주 합계",
+    "period": {
+      "week": "주",
+      "month": "월",
+      "quarter": "분기",
+      "year": "연"
+    },
+    "period_kind": "기간",
+    "pick_period": "기간 선택",
+    "quarter": "{year} {q}분기",
+    "quarter_short": "{q}분기",
+    "back_week": "이번 주로",
+    "back_month": "이번 달로",
+    "back_quarter": "이번 분기로",
+    "back_year": "올해로",
+    "heat": {
+      "title": "한 해의 매일",
+      "less": "적음",
+      "more": "많음"
+    },
+    "by_job": "작업 유형별",
+    "by_weekday": "요일별",
+    "fewer": "접기",
+    "all_jobs": "전체 {n}종",
+    "days_short": "{n}일"
   },
   "work": {
     "new": "기록하기",

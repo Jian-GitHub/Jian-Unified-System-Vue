@@ -24,7 +24,9 @@
     "not_found": "この項目はもう存在しません。別の場所で削除された可能性があります。",
     "rate_limited": "リクエストが多すぎます。少し待ってからもう一度お試しください。",
     "too_large": "大きすぎて送信できません。",
-    "rejected": "受け付けられませんでした：{m}"
+    "rejected": "受け付けられませんでした：{m}",
+    "previous": "前へ",
+    "next": "次へ"
   },
   "state": {
     "pending": "金額未定",
@@ -61,7 +63,7 @@
     "todo_changed": "{n} 件の作業がシートと一致しません",
     "todo_overdue": "{n} 通の請求書が期限超過です",
     "todo_drafts": "{n} 通の下書きが未発行です",
-    "by_stream": "今月の作業区分別",
+    "by_stream": "作業区分別",
     "pending_short": "{n} 件金額未定",
     "chart": {
       "title": "推移",
@@ -76,7 +78,10 @@
       "note_days": "作業日ごと。斜線は見積もり、線は移動平均",
       "avg_day": "直近 7 日の平均",
       "avg_week": "直近 4 週の平均",
-      "avg_month": "直近 3 か月の平均"
+      "avg_month": "直近 3 か月の平均",
+      "by_day": "日ごとの税引前の報酬。斜線は見積もり、線は移動平均",
+      "by_week": "週ごとの税引前の報酬。斜線は見積もり、線は移動平均",
+      "by_month": "月ごとの税引前の報酬と入金。線は移動平均"
     },
     "take_home": "{month}の税引後入金",
     "withheld_sub": "源泉徴収 {amount}（サービスの {pct}%）",
@@ -89,7 +94,31 @@
     "net": "税引後の報酬",
     "received_est": "税引後の入金",
     "calendar_note": "マスは税引前の報酬、+ は経費、点は見積もりを含む日",
-    "week_total": "週計"
+    "week_total": "週計",
+    "period": {
+      "week": "週",
+      "month": "月",
+      "quarter": "四半期",
+      "year": "年"
+    },
+    "period_kind": "期間",
+    "pick_period": "期間を選ぶ",
+    "quarter": "{year} 第{q}四半期",
+    "quarter_short": "第{q}四半期",
+    "back_week": "今週へ",
+    "back_month": "今月へ",
+    "back_quarter": "今四半期へ",
+    "back_year": "今年へ",
+    "heat": {
+      "title": "1 年の毎日",
+      "less": "少",
+      "more": "多"
+    },
+    "by_job": "作業の種類別",
+    "by_weekday": "曜日別",
+    "fewer": "閉じる",
+    "all_jobs": "全 {n} 種類",
+    "days_short": "{n} 日"
   },
   "work": {
     "new": "記録する",
