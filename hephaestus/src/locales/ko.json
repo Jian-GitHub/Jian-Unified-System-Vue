@@ -115,7 +115,10 @@
       "more": "많음"
     },
     "by_weekday": "요일별",
-    "days_short": "{n}일"
+    "days_short": "{n}일",
+    "period_work": "이 기간의 작업",
+    "open_work": "작업에서 열기",
+    "list_more": "나머지 {n}건은 작업 페이지에서"
   },
   "work": {
     "new": "기록하기",

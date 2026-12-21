@@ -115,7 +115,10 @@
       "more": "多"
     },
     "by_weekday": "按星期",
-    "days_short": "{n} 天"
+    "days_short": "{n} 天",
+    "period_work": "这段时间的工作",
+    "open_work": "在工作页打开",
+    "list_more": "还有 {n} 条，在工作页里看"
   },
   "work": {
     "new": "记一笔",

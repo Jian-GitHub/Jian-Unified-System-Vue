@@ -11,6 +11,9 @@ import AppHead from '@/components/AppHead.vue'
 import TrendBars, { type Bucket } from '@/components/TrendBars.vue'
 import PeriodPicker from '@/components/PeriodPicker.vue'
 import SyncDialog from '@/components/SyncDialog.vue'
+import HDialog from '@/components/HDialog.vue'
+import EntryDialog from '@/components/EntryDialog.vue'
+import EntryRow from '@/components/EntryRow.vue'
 import { ApiError, book, explain, get, streamName, type Entry, type Overview } from '@/api'
 import { day as dayName, hours, money, month as monthName, monthRange, tag, today } from '@/format'
 
@@ -239,7 +242,8 @@ const buckets = computed<Bucket[]>(() => {
 })
 const trendCurrent = computed(() => (grain.value === 'month' ? now.slice(0, 7) : grain.value === 'day' ? now : mondayOf(now)))
 function pickTrend(key: string) {
-  if (grain.value === 'month') go('month', `${key}-01`)
+  if (grain.value === 'day') openDay(key)
+  else if (grain.value === 'month') go('month', `${key}-01`)
   else if (grain.value === 'week') go('week', key)
 }
 
@@ -315,6 +319,28 @@ const byStream = computed(() => {
 
 const syncing = ref(false)
 const empty = computed(() => book.streams.length === 0)
+// ── 点某一天：弹出当天的工作（不跳走）；点一条再打开编辑
+const dayOpen = ref(false)
+const dayDate = ref('')
+const dayItems = computed(() => (entries.value ?? []).filter((e) => e.date === dayDate.value))
+const daySum = computed(() => dayItems.value.reduce((a, e) => ({ pay: a.pay + n(e.pay), exp: a.exp + n(e.expense) }), { pay: 0, exp: 0 }))
+function openDay(d: string) {
+  if (!(entries.value ?? []).some((e) => e.date === d)) return
+  dayDate.value = d
+  dayOpen.value = true
+}
+const editing = ref<Entry | null>(null)
+const editOpen = ref(false)
+function edit(e: Entry) {
+  dayOpen.value = false
+  editing.value = e
+  editOpen.value = true
+}
+
+// ── 底部：这段时间的工作，日期倒序；多了只列前面一部分，其余去工作页看
+const LIST_MAX = 60
+const listed = computed(() => [...inRange.value].sort((a, b) => (a.date === b.date ? Number(b.id) - Number(a.id) : a.date < b.date ? 1 : -1)))
+
 const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(0, 7) : undefined))
 </script>
 
@@ -443,16 +469,16 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
             <div v-for="(w, i) in weekdays" :key="'h' + i" class="cal-head" role="columnheader">{{ w }}</div>
             <div class="cal-head wk-head" role="columnheader">{{ t('overview.week_total') }}</div>
             <template v-for="w in weeks" :key="w.start">
-              <router-link v-for="c in w.days" :key="c.date" role="gridcell" class="cal-day"
-                           :class="{ out: !c.inside, has: c.entries > 0 && c.inside, today: c.date === now }"
-                           :to="{ path: '/work', query: { month: c.date.slice(0, 7) } }" :tabindex="c.inside && c.entries ? 0 : -1"
-                           :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.pay, locale) : ''}`">
+              <button v-for="c in w.days" :key="c.date" type="button" role="gridcell" class="cal-day"
+                      :class="{ out: !c.inside, has: c.entries > 0 && c.inside, today: c.date === now }"
+                      :tabindex="c.inside && c.entries ? 0 : -1" :disabled="!c.inside || !c.entries" @click="openDay(c.date)"
+                      :aria-label="`${dayName(c.date, locale, { weekday: true })}${c.entries ? ' · ' + t('overview.entries', { n: c.entries }, c.entries) + ' · ' + money(c.pay, locale) : ''}`">
                 <span class="cal-n">{{ Number(c.date.slice(8)) }}</span>
                 <template v-if="c.entries && c.inside">
                   <span class="cal-amt">{{ short(c.pay) }}<i v-if="c.estimated" class="cal-est" :title="t('overview.chart.estimated')" /></span>
                   <span v-if="c.expenses" class="cal-count">+{{ short(c.expenses) }}</span>
                 </template>
-              </router-link>
+              </button>
               <div class="wk" role="gridcell">
                 <template v-if="w.pay || w.expenses">
                   <span class="wk-label">{{ t('overview.week_total') }}</span>
@@ -479,7 +505,7 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
               <g v-for="(col, ci) in heat" :key="col.key">
                 <text v-if="col.month" class="heat-t" :x="HEAT_L + ci * HEAT_S" :y="HEAT_T - 6">{{ col.month }}</text>
                 <template v-for="(c, ri) in col.cells" :key="c.date">
-                  <a v-if="c.inside && !c.future" :href="router.resolve({ query: { p: 'week', at: mondayOf(c.date) } }).href" class="hc-link" @click.prevent="go('week', c.date)">
+                  <a v-if="c.inside && !c.future" :href="c.pay ? '#' : undefined" class="hc-link" :tabindex="c.pay ? 0 : -1" @click.prevent="c.pay && openDay(c.date)" @keydown.enter.prevent="c.pay && openDay(c.date)">
                     <rect :x="HEAT_L + ci * HEAT_S" :y="HEAT_T + ri * HEAT_S" :width="HEAT_C" :height="HEAT_C" rx="2" class="hc" :class="'l' + c.level">
                       <title>{{ dayName(c.date, locale, { weekday: true, year: true }) }} · {{ money(c.pay, locale) }}</title>
                     </rect>
@@ -525,9 +551,28 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
           </router-link>
         </div>
       </section>
+
+      <!-- 这段时间的工作：和工作页一样的行，点一条打开编辑 -->
+      <section v-if="entries && listed.length" class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ t('overview.period_work') }}</h2>
+          <router-link v-if="kind === 'month'" class="link" :to="{ path: '/work', query: { month: workMonth } }">{{ t('overview.open_work') }}</router-link>
+        </div>
+        <div class="list">
+          <EntryRow v-for="(e, i) in listed.slice(0, LIST_MAX)" :key="e.id" :e="e" :same-day="i > 0 && listed[i - 1].date === e.date" @click="edit(e)" />
+        </div>
+        <p v-if="listed.length > LIST_MAX" class="section-note foot">{{ t('overview.list_more', { n: listed.length - LIST_MAX }) }}</p>
+      </section>
     </template>
   </div>
 
+  <HDialog v-model="dayOpen" :title="dayDate ? dayName(dayDate, locale, { weekday: true, year: true }) : ''"
+           :subtitle="dayItems.length ? `${t('overview.entries', { n: dayItems.length }, dayItems.length)} · ${money(daySum.pay, locale)}${daySum.exp ? ' + ' + money(daySum.exp, locale) : ''}` : ''">
+    <div class="h-scroll day-list">
+      <EntryRow v-for="e in dayItems" :key="e.id" :e="e" hide-date @click="edit(e)" />
+    </div>
+  </HDialog>
+  <EntryDialog v-model="editOpen" :entry="editing" @saved="load" @stale="load" />
   <SyncDialog v-model="syncing" @done="load" />
 </template>
 
@@ -553,8 +598,15 @@ const workMonth = computed(() => (kind.value === 'month' ? range.value[0].slice(
 .cal { padding: .75rem calc(1.25rem - 1px) 1rem; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
 .cal-head { text-align: center; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); padding: .25rem 0 .375rem; }
-.cal-day { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; min-height: 4rem; padding: .375rem .5rem; border-radius: .5rem; text-decoration: none; color: var(--jus-color-global-neutrals-text-secondary); pointer-events: none; font-variant-numeric: tabular-nums; min-width: 0; }
+.cal-day { border: 0; font: inherit; text-align: left; cursor: pointer; background: none; display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; min-height: 4rem; padding: .375rem .5rem; border-radius: .5rem; text-decoration: none; color: var(--jus-color-global-neutrals-text-secondary); pointer-events: none; font-variant-numeric: tabular-nums; min-width: 0; }
 .cal-day.has { pointer-events: auto; background: color-mix(in srgb, var(--jus-color-global-icon-blue) calc(8% + 0%), transparent); color: var(--jus-color-global-neutrals-text-primary); }
+.cal-day:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; }
+.cal-day:disabled { cursor: default; }
+.day-list { max-height: min(26rem, 60dvh); }
+/* 弹窗里的行贴着弹窗的文字线，不再缩进 */
+.day-list :deep(.row) { padding-left: 0; padding-right: 0; }
+.day-list :deep(.row + .row)::before { left: 0; }
+.day-list :deep(.row:focus-visible) { outline-offset: 2px; }
 .cal-day.has:hover { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 14%, transparent); }
 .cal-day.out { opacity: .35; background: none; }
 .cal-day.today .cal-n { color: #fff; background: var(--jus-color-global-icon-blue); border-radius: 999px; min-width: 1.375rem; text-align: center; }

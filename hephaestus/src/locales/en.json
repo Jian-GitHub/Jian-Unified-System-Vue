@@ -115,7 +115,10 @@
       "more": "More"
     },
     "by_weekday": "By Weekday",
-    "days_short": "{n}d"
+    "days_short": "{n}d",
+    "period_work": "Work in This Period",
+    "open_work": "Open in Work",
+    "list_more": "{n} more in Work"
   },
   "work": {
     "new": "Add Work",

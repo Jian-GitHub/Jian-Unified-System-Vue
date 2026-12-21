@@ -115,7 +115,10 @@
       "more": "多"
     },
     "by_weekday": "曜日別",
-    "days_short": "{n} 日"
+    "days_short": "{n} 日",
+    "period_work": "この期間の作業",
+    "open_work": "作業で開く",
+    "list_more": "ほか {n} 件は作業ページで"
   },
   "work": {
     "new": "記録する",
