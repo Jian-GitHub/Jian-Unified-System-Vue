@@ -24,6 +24,9 @@
 .dot.down { background: var(--argus-down); }
 .dot.total { background: var(--jus-color-global-icon-blue); }
 
+/* 页面标题、小节标题、筛选条都在卡片外面：左右两端与卡片的边对齐，不缩进到卡片里文字的位置 */
+.page-bar, .section-head { padding-inline: 0; }
+
 /* 事实一览：标签在上、值在下，一块玻璃里排开。每两列正好是下面一张曲线卡的宽，左缘因此对得上 */
 .facts { display: grid; grid-template-columns: repeat(6, calc((100% + 3.25rem) / 6)); row-gap: 1rem; padding: 1.125rem 0 1.125rem calc(1.25rem - 1px); overflow: hidden; }
 .facts > div { padding-right: 1.25rem; box-sizing: border-box; }

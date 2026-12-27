@@ -41,9 +41,9 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
         <div class="nav-items">
           <router-link v-for="n in nav" :key="n" :to="paths[n]" class="jus-apollo-header-nav-item nav-item"
                        active-class="" exact-active-class="current">
-            {{ t(`nav.${n}`) }}<span v-if="n === 'incidents' && open" class="count" :aria-label="t('nav.open', { n: open })">{{ open > 99 ? '99+' : open }}</span>
+            <span class="ink">{{ t(`nav.${n}`) }}</span><span v-if="n === 'incidents' && open" class="count" :aria-label="t('nav.open', { n: open })"><span class="ink">{{ open > 99 ? '99+' : open }}</span></span>
           </router-link>
-          <a class="jus-apollo-header-nav-item nav-item apollo" :href="apolloUrl()">Apollo</a>
+          <a class="jus-apollo-header-nav-item nav-item apollo" :href="apolloUrl()"><span class="ink">Apollo</span></a>
         </div>
       </nav>
       <div class="title-row">
@@ -91,7 +91,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 .head {
   margin: 0 auto;
   width: 62.5rem;
-  padding: 0 1.25rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -107,9 +106,11 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 }
 .mark { display: inline-flex; position: relative; }
 .mark::after { content: ""; position: absolute; inset: -14px; }
-.mark svg { height: max(1.125rem, 18px); }
+.mark svg { width: max(1.5rem, 24px); }
 .nav-items { display: flex; gap: 1.5625rem; align-items: center; min-width: 0; }
 .nav-item {
+  display: inline-flex;
+  align-items: center;
   font-weight: 600;
   font-size: max(11px, .75rem);
   line-height: 1rem;
@@ -139,28 +140,23 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   min-width: 0;
 }
 .title-side { display: flex; align-items: center; gap: .625rem; min-width: 0; }
-/* 箭头的左缘在文字线上，点击区向外扩到 44px */
+/* 卡片外面的东西（标志、标题、导航、返回箭头）一律与卡片的边对齐；点击区向外扩到 44px */
 .back { position: relative; display: inline-flex; flex: none; color: var(--jus-color-global-text-blue); margin-right: .125rem; }
 .back svg { width: .6875rem; height: 1.125rem; margin-left: -1px; }
 .back::after { content: ""; position: absolute; inset: -13px -16px; }
 .back:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 6px; border-radius: 2px; }
+/* 只按字形本身的高度居中，不受字体上下留白影响：文字与红圈、红圈与数字才真正在一条线上 */
+.ink { display: block; font-weight: inherit; text-box: trim-both cap alphabetic; }
 /* 未结束的事件数 */
 .count {
-  display: inline-block; margin-left: .3125rem; padding: 0 .3125rem; min-width: 1rem; box-sizing: border-box; border-radius: .5rem;
-  font-size: max(10px, .625rem); line-height: 1rem; text-align: center; font-variant-numeric: tabular-nums;
+  /* 用整数像素：字高 8、圈高 16，上下才能分得一样多 */
+  display: inline-flex; align-items: center; justify-content: center; margin-left: .3125rem; padding: 0 5px; min-width: 16px; height: 16px;
+  box-sizing: border-box; border-radius: 8px; font-size: 11px; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
   color: #fff; background: #D32F2F; text-shadow: none;
 }
 .actions { display: flex; align-items: center; gap: 1rem; flex: none; }
 
 .divider { height: 1px; background: var(--jus-color-global-neutrals-text-dividers); }
-/* 宽屏只有两条竖线：文字在文字线上，有框的（卡片、分界线、下拉框）在卡片线上；返回箭头悬在文字线外，标题不因它右移 */
-@media (min-width: 980px) {
-  .divider { margin-inline: -1.25rem; }
-  .actions :deep(.popup:last-child) { margin-right: -1.25rem; }
-  .title-side { position: relative; }
-  .back { position: absolute; left: -1.25rem; margin: 0; }
-}
-
 /* 宽屏不渲染页头里的设置（Settings 自己按宽度决定）；这里只给窄屏定位 */
 @media (max-width: 979px) {
   .head {
@@ -193,6 +189,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 @media (max-width: 359px) {
   .mark { display: none; }
   .nav-items { flex: 1; justify-content: space-between; gap: .375rem; }
-  .count { width: 6px; min-width: 0; height: 6px; padding: 0; margin-left: 2px; font-size: 0; vertical-align: super; }
+  .count { width: 6px; min-width: 0; height: 6px; padding: 0; margin: 0 0 .5rem 2px; font-size: 0; }
 }
 </style>
