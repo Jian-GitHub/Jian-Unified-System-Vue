@@ -23,9 +23,7 @@
     "unavailable_title": "Apollo is unavailable",
     "unavailable_body": "The account service isn't responding. Try again shortly.",
     "signed_out_title": "Signed out",
-    "signed_out_body": "You've signed out of Argus. Your Apollo account is still signed in; sign out there to leave every app.",
-    "not_admin_title": "This account can't open Argus",
-    "not_admin_body": "Argus is open only to listed accounts. Sign in with another one, or add this one to the configuration."
+    "signed_out_body": "You've signed out of Argus. Your Apollo account is still signed in; sign out there to leave every app."
   },
   "nav": {
     "label": "Argus",
@@ -122,8 +120,8 @@
     "quiet": "Workloads without traffic",
     "ready": "{a}/{b} ready",
     "no_k8s": "The Kubernetes pod list is unavailable, so replicas and restarts are not shown.",
-    "off_title": "No metrics source yet",
-    "off_body": "Set metrics_url in the backend configuration to draw the traffic graph.",
+    "off_title": "No traffic yet",
+    "off_body": "Turn on nginx statistics when you install the agent on a server that runs nginx, and its sites appear here.",
     "zoom_in": "Zoom in",
     "zoom_out": "Zoom out",
     "zoom_fit": "Fit",
@@ -427,8 +425,8 @@
       "body": "Body (JSON)",
       "body_hint": "{list} are replaced with the alert's title, detail and time."
     },
-    "mail_sub": "Administrators' Apollo email",
-    "mail_hint": "Sent by Hermes to each administrator's Apollo email.",
+    "mail_sub": "Your Apollo email",
+    "mail_hint": "Sent by Hermes to your Apollo email.",
     "err": {
       "url": "Enter a full URL and replace the parts in angle brackets.",
       "fill": "Replace the parts in angle brackets.",
@@ -462,7 +460,7 @@
     "rules_empty": "No rules, so nothing is sent even if a server goes offline.",
     "channels": "Notification Channels",
     "channels_empty": "No channels. Alerts are only recorded under Alerts.",
-    "services_empty": "Add a URL, port, host or metric and Argus checks it on schedule.",
+    "services_empty": "Add a URL, port or host and Argus checks it on schedule.",
     "muted": "Muted",
     "disabled": "Off",
     "agent": "Agent {v}",

@@ -23,9 +23,7 @@
     "unavailable_title": "Apollo が一時的に利用できません",
     "unavailable_body": "アカウントサービスが応答していません。しばらくしてからお試しください。",
     "signed_out_title": "サインアウトしました",
-    "signed_out_body": "Argus からサインアウトしました。Apollo アカウントはサインインしたままです。すべてのアプリから出るには Apollo でサインアウトしてください。",
-    "not_admin_title": "このアカウントでは Argus を開けません",
-    "not_admin_body": "Argus は登録されたアカウントだけが使えます。別のアカウントでログインするか、設定に追加してください。"
+    "signed_out_body": "Argus からサインアウトしました。Apollo アカウントはサインインしたままです。すべてのアプリから出るには Apollo でサインアウトしてください。"
   },
   "nav": {
     "label": "Argus",
@@ -122,8 +120,8 @@
     "quiet": "トラフィックのないワークロード",
     "ready": "{a}/{b} 準備完了",
     "no_k8s": "Kubernetes の Pod 一覧を取得できないため、レプリカ数と再起動回数は表示されません。",
-    "off_title": "メトリクスが未接続です",
-    "off_body": "バックエンド設定の metrics_url を指定すると、トラフィック図が表示されます。",
+    "off_title": "トラフィックはまだありません",
+    "off_body": "nginx が動くサーバーにエージェントを入れるとき nginx の集計をオンにすると、サイトがここに表示されます。",
     "zoom_in": "拡大",
     "zoom_out": "縮小",
     "zoom_fit": "全体を表示",
@@ -427,8 +425,8 @@
       "body": "本文（JSON）",
       "body_hint": "{list} は通知の件名・詳細・時刻に置き換わります。"
     },
-    "mail_sub": "管理者の Apollo メール",
-    "mail_hint": "Hermes が各管理者の Apollo メールアドレスに送ります。",
+    "mail_sub": "あなたの Apollo メール",
+    "mail_hint": "Hermes があなたの Apollo メールアドレスに送ります。",
     "err": {
       "url": "URL をすべて入力し、山括弧の部分を置き換えてください。",
       "fill": "山括弧の部分を置き換えてください。",
@@ -462,7 +460,7 @@
     "rules_empty": "ルールがないため、サーバーがオフラインになっても通知されません。",
     "channels": "通知先",
     "channels_empty": "通知先がないため、イベントに記録されるだけです。",
-    "services_empty": "URL、ポート、ホスト、メトリクスを追加すると、Argus が定期的に監視します。",
+    "services_empty": "URL、ポート、ホストを追加すると、Argus が定期的に監視します。",
     "muted": "通知オフ",
     "disabled": "無効",
     "agent": "エージェント {v}",

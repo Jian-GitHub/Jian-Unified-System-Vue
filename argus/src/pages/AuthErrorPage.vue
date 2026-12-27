@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 从 Apollo 登录回来时出了问题（拒绝授权、回调过期、Apollo 暂时不可用、不在管理员名单里），或刚刚退出：说清楚，给一个重新登录的按钮。
+// 从 Apollo 登录回来时出了问题（拒绝授权、回调过期、Apollo 暂时不可用），或刚刚退出：说清楚，给一个重新登录的按钮。
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,7 +11,7 @@ const { t } = useI18n()
 const route = useRoute()
 const reason = computed(() => {
   const r = String(route.query.reason ?? '')
-  return ['denied', 'invalid_callback', 'unavailable', 'signed_out', 'not_admin'].includes(r) ? r : 'invalid_callback'
+  return ['denied', 'invalid_callback', 'unavailable', 'signed_out'].includes(r) ? r : 'invalid_callback'
 })
 </script>
 

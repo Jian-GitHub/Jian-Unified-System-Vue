@@ -23,9 +23,7 @@
     "unavailable_title": "Apollo를 잠시 사용할 수 없습니다",
     "unavailable_body": "계정 서비스가 응답하지 않습니다. 잠시 후 다시 시도하세요.",
     "signed_out_title": "로그아웃됨",
-    "signed_out_body": "Argus에서 로그아웃했습니다. Apollo 계정은 계속 로그인되어 있습니다. 모든 앱에서 나가려면 Apollo에서 로그아웃하세요.",
-    "not_admin_title": "이 계정으로는 Argus를 열 수 없습니다",
-    "not_admin_body": "Argus는 등록된 계정만 사용할 수 있습니다. 다른 계정으로 로그인하거나 설정에 추가하세요."
+    "signed_out_body": "Argus에서 로그아웃했습니다. Apollo 계정은 계속 로그인되어 있습니다. 모든 앱에서 나가려면 Apollo에서 로그아웃하세요."
   },
   "nav": {
     "label": "Argus",
@@ -122,8 +120,8 @@
     "quiet": "트래픽이 없는 워크로드",
     "ready": "{a}/{b} 준비됨",
     "no_k8s": "Kubernetes Pod 목록을 가져올 수 없어 복제본과 재시작 횟수가 표시되지 않습니다.",
-    "off_title": "메트릭 소스가 없습니다",
-    "off_body": "백엔드 설정에 metrics_url을 지정하면 트래픽 그래프가 표시됩니다.",
+    "off_title": "아직 트래픽이 없습니다",
+    "off_body": "nginx가 있는 서버에 에이전트를 설치할 때 nginx 통계를 켜면 사이트가 여기에 나타납니다.",
     "zoom_in": "확대",
     "zoom_out": "축소",
     "zoom_fit": "전체 보기",
@@ -427,8 +425,8 @@
       "body": "본문(JSON)",
       "body_hint": "{list}는 알림의 제목, 내용, 시각으로 바뀝니다."
     },
-    "mail_sub": "관리자의 Apollo 이메일",
-    "mail_hint": "Hermes가 각 관리자의 Apollo 이메일로 보냅니다.",
+    "mail_sub": "내 Apollo 이메일",
+    "mail_hint": "Hermes가 내 Apollo 이메일로 보냅니다.",
     "err": {
       "url": "전체 URL을 입력하고 꺾쇠 안의 부분을 바꾸세요.",
       "fill": "꺾쇠 안의 부분을 바꾸세요.",
@@ -462,7 +460,7 @@
     "rules_empty": "규칙이 없어 서버가 오프라인이 되어도 알리지 않습니다.",
     "channels": "알림 채널",
     "channels_empty": "채널이 없어 알림은 이벤트에만 기록됩니다.",
-    "services_empty": "URL, 포트, 호스트, 지표를 추가하면 Argus가 주기적으로 점검합니다.",
+    "services_empty": "URL, 포트, 호스트를 추가하면 Argus가 주기적으로 점검합니다.",
     "muted": "알림 꺼짐",
     "disabled": "꺼짐",
     "agent": "에이전트 {v}",

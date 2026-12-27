@@ -8,7 +8,7 @@ import HdrBackdrop from '@apollo/components/HdrBackdrop.vue'
 import Settings from '@apollo/components/login/setting/Settings.vue'
 import { useSessionStore, type Theme } from '@/appearance'
 import Mark from '@/components/Mark.vue'
-import { ApiError, live, loadSession, signIn, whenSignedOut } from '@/api'
+import { live, loadSession, signIn, whenSignedOut } from '@/api'
 
 const appearance = useSessionStore()
 const { t, locale } = useI18n()
@@ -55,12 +55,7 @@ async function boot() {
     }
     await live.start()
     state.value = 'ready'
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 403) {
-      state.value = 'ready'
-      router.replace({ name: 'auth-error', query: { reason: 'not_admin' } })
-      return
-    }
+  } catch {
     state.value = 'offline'
   }
 }

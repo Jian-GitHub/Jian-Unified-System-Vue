@@ -25,7 +25,7 @@ watch(() => props.modelValue, (open) => {
   reset()
 }, { immediate: true })
 
-// 没有配置 Prometheus 时不给“指标”
+// 没有配置 Prometheus、或集群不是这个账户的，就不给“指标”
 const kinds = computed(() => (['http', 'tcp', 'ping', 'metric'] as Kind[]).filter((k) => k !== 'metric' || me.value?.metrics || form.kind === 'metric').map((k) => ({ value: k, label: t(`service.kind.${k}`) })))
 const close = () => emit('update:modelValue', false)
 

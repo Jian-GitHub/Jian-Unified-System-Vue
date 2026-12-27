@@ -108,7 +108,7 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
           </router-link>
         </div>
       </section>
-      <p v-if="flow && !flow.kubernetes" class="foot">{{ t('traffic.no_k8s') }}</p>
+      <p v-if="flow?.cluster && !flow.kubernetes" class="foot">{{ t('traffic.no_k8s') }}</p>
     </template>
   </div>
 </template>

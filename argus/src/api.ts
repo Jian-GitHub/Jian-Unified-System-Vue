@@ -186,6 +186,8 @@ export interface FlowEdge {
 export interface Flow {
   at: number
   configured: boolean
+  /** 集群是这个账户的：图里有 Istio 的一段；别的账户只有自己机器上的 nginx。 */
+  cluster: boolean
   kubernetes: boolean
   nodes: FlowNode[]
   edges: FlowEdge[]
@@ -235,7 +237,7 @@ export interface Session {
   csrf_token: string
   agent_url: string
   install_url: string
-  /** 接了指标库：有“指标”探测，也有流量页。 */
+  /** 接了指标库，而且集群是这个账户的：才有“指标”探测。 */
   metrics: boolean
 }
 
@@ -292,7 +294,7 @@ export const del = <R>(path: string) => call<R>('DELETE', path)
 
 export const me = ref<Session | null>(null)
 
-/** 没有登录返回 null；登录了但不在管理员名单里抛 403。 */
+/** 没有登录返回 null。 */
 export async function loadSession(): Promise<Session | null> {
   try {
     me.value = await get<Session>('/session')
