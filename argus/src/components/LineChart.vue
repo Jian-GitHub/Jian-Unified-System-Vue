@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 折线：一根 y 轴、2px 的线，只有一条时下面铺一层淡色。相邻两点隔得比正常远（step 的 2.5 倍以上）说明中间没有数据，线在那里断开。
-// 悬停或按住滑动出现竖线与数值；键盘聚焦后左右键逐点走，读屏念出当前点。标题与此刻的值由外面的卡片写。
+// 线抚平过（charts.ts 的 smooth），悬停读到的是原值。悬停或按住滑动出现竖线与数值；键盘聚焦后左右键逐点走，读屏念出当前点。标题与此刻的值由外面的卡片写。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { niceMax } from '@/charts'
+import { curve, niceMax, smooth, type Pt } from '@/charts'
 import { when } from '@/format'
 
 export interface Line {
@@ -51,14 +51,17 @@ const drawn = computed(() =>
   props.lines.map((l) => {
     let d = ''
     let area = ''
-    let run: [number, number][] = []
-    const lone: [number, number][] = []
+    let run: Pt[] = []
+    const lone: Pt[] = []
+    const line: Pt[] = []
     const flush = () => {
       if (run.length === 1) lone.push(run[0])
       if (run.length > 1) {
-        const path = run.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join('L')
-        d += `M${path}`
-        area += `M${run[0][0].toFixed(1)},${y(0)}L${path}L${run[run.length - 1][0].toFixed(1)},${y(0)}Z`
+        const even = smooth(run)
+        const path = curve(even)
+        line.push(...even)
+        d += path
+        area += `${path}L${run[run.length - 1][0].toFixed(1)},${y(0)}L${run[0][0].toFixed(1)},${y(0)}Z`
       }
       run = []
     }
@@ -73,7 +76,7 @@ const drawn = computed(() =>
       before = at
     }
     flush()
-    return { ...l, d, area, lone }
+    return { ...l, d, area, lone, line: line.concat(lone) }
   }),
 )
 
@@ -97,8 +100,10 @@ const stamps = computed(() => [...new Set(props.lines.flatMap((l) => l.points.fi
 const at = ref<number | null>(null)
 const tip = computed(() => {
   if (at.value === null) return null
-  const rows = props.lines
-    .map((l) => ({ ...l, v: l.points.find((p) => p[0] === at.value)?.[1] ?? null }))
+  const here = x(at.value)
+  const rows = drawn.value
+    // 圆点落在画出来的线上
+    .map((l) => ({ ...l, cy: l.line.reduce((a, b) => (Math.abs(b[0] - here) < Math.abs(a[0] - here) ? b : a), l.line[0] ?? [0, 0])[1], v: l.points.find((p) => p[0] === at.value)?.[1] ?? null }))
     .filter((r): r is typeof r & { v: number } => r.v !== null)
   if (!rows.length) return null
   return { x: x(at.value), rows, time: when(at.value, locale.value, long.value ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit', second: props.step < 60 ? '2-digit' : undefined }) }
@@ -135,7 +140,7 @@ const spoken = computed(() => (tip.value ? `${tip.value.time}: ${tip.value.rows.
       </template>
       <g v-if="tip">
         <line :x1="tip.x" :x2="tip.x" :y1="TOP" :y2="y(0)" class="cross" />
-        <circle v-for="r in tip.rows" :key="r.key" :cx="tip.x" :cy="y(r.v)" r="4" :fill="r.color" class="mark" />
+        <circle v-for="r in tip.rows" :key="r.key" :cx="tip.x" :cy="r.cy" r="4" :fill="r.color" class="mark" />
       </g>
     </svg>
     <div v-if="tip" class="tip" :class="{ flip: tip.x > width / 2 }" :style="tip.x > width / 2 ? { right: `${width - tip.x + 10}px` } : { left: `${tip.x + 10}px` }">

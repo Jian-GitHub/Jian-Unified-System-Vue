@@ -29,23 +29,20 @@
   },
   "nav": {
     "label": "Argus",
-    "overview": "Overview",
-    "incidents": "Incidents",
+    "servers": "Servers",
+    "services": "Services",
+    "back": "Back",
+    "incidents": "Alerts",
     "settings": "Settings",
-    "open": "{n} ongoing",
-    "back": "Back to Overview"
+    "open": "{n} ongoing"
   },
   "overview": {
     "total": "Total Servers",
     "online": "Online",
     "offline": "Offline",
     "network": "Network",
-    "services": "Services",
-    "servers": "Servers",
     "server": "Server",
     "rows": "Show as rows",
-    "team": "Group",
-    "all_teams": "All",
     "sort": "Sort",
     "sorts": {
       "default": "Default",
@@ -125,7 +122,6 @@
       "total_up": "Total uploaded",
       "total_down": "Total downloaded",
       "region": "Region",
-      "team": "Group",
       "plan": "Plan",
       "expires": "Renews",
       "boot": "Booted",
@@ -133,7 +129,6 @@
     },
     "edit": "Edit Server",
     "f": {
-      "team": "Group (optional)",
       "region": "Region code (optional)",
       "region_hint": "Two letters, such as JP or NZ. Sets the flag.",
       "plan": "Plan or note (optional)",
@@ -155,6 +150,14 @@
     }
   },
   "service": {
+    "count": {
+      "all": "Services",
+      "up": "Healthy",
+      "trouble": "Issues"
+    },
+    "empty_title": "No services yet",
+    "none": "No services match.",
+    "none_trouble": "No issues right now.",
     "state": {
       "up": "Operational",
       "partial": "Partial",
@@ -333,7 +336,7 @@
     "rules": "Alert Rules",
     "rules_empty": "No rules, so nothing is sent even if a server goes offline.",
     "channels": "Notification Channels",
-    "channels_empty": "No channels. Alerts are only recorded under Incidents.",
+    "channels_empty": "No channels. Alerts are only recorded under Alerts.",
     "services_empty": "Add a URL, port, host or metric and Argus checks it on schedule.",
     "muted": "Muted",
     "disabled": "Off",

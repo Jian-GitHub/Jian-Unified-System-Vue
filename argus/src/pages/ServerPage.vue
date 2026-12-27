@@ -106,7 +106,6 @@ const facts = computed(() => {
   add('total_up', x.state && bytes(x.state.net_out))
   add('total_down', x.state && bytes(x.state.net_in))
   add('region', x.region && regionName(x.region, locale.value))
-  add('team', x.team)
   add('plan', x.plan, x.plan.length > 20)
   add('expires', x.expires_on && date(x.expires_on, locale.value) + (daysUntil(x.expires_on) < 0 ? ` · ${t('server.expired')}` : ''))
   add('boot', x.online && h?.boot ? moment(h.boot, locale.value) : null)
@@ -121,7 +120,7 @@ const serviceName = (sid: number) => {
 </script>
 
 <template>
-  <AppHead :title="s?.name ?? t('server.missing')" back>
+  <AppHead :title="s?.name ?? t('server.missing')" back="/">
     <template #before>
       <Flag v-if="s?.region" :code="s.region" />
     </template>

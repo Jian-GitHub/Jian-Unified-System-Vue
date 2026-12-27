@@ -38,5 +38,12 @@ const state = computed(() => (props.service.paused ? 'paused' : props.service.he
 .grow { flex: 1; }
 .fig { flex: none; font-size: max(11px, .75rem); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fig.muted { font-weight: 400; }
-@media (max-width: 767px) { .svc { padding: .625rem calc(1rem - 1px); border-radius: 1rem; } }
+/* 手机竖屏一行两张：名字一行，状态与数字一行，日条一行 */
+@media (max-width: 767px) {
+  .svc { padding: .625rem .6875rem; border-radius: .875rem; }
+  .top { flex-wrap: wrap; gap: .125rem .375rem; }
+  .name { flex: 1 1 calc(100% - 1rem); }
+  .grow { display: none; }
+  .top > .fig:last-child { margin-left: auto; }
+}
 </style>

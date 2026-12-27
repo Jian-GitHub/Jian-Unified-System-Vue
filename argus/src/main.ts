@@ -38,7 +38,8 @@ const i18n = createI18n({ legacy: false, locale: 'zh', fallbackLocale: 'en', mes
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'overview', component: () => import('./pages/OverviewPage.vue') },
+    { path: '/', name: 'servers', component: () => import('./pages/ServersPage.vue') },
+    { path: '/services', name: 'services', component: () => import('./pages/ServicesPage.vue') },
     { path: '/servers/:id(\\d+)', name: 'server', component: () => import('./pages/ServerPage.vue') },
     { path: '/services/:id(\\d+)', name: 'service', component: () => import('./pages/ServicePage.vue') },
     { path: '/incidents', name: 'incidents', component: () => import('./pages/IncidentsPage.vue') },

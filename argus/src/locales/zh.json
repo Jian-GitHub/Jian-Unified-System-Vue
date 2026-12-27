@@ -29,23 +29,20 @@
   },
   "nav": {
     "label": "Argus",
-    "overview": "总览",
+    "servers": "服务器",
+    "services": "服务",
+    "back": "返回",
     "incidents": "事件",
     "settings": "设置",
-    "open": "{n} 件正在发生",
-    "back": "返回总览"
+    "open": "{n} 件正在发生"
   },
   "overview": {
     "total": "服务器总数",
     "online": "在线服务器",
     "offline": "离线服务器",
     "network": "网络",
-    "services": "服务",
-    "servers": "服务器",
     "server": "服务器",
     "rows": "按行显示",
-    "team": "分组",
-    "all_teams": "全部",
     "sort": "排序",
     "sorts": {
       "default": "默认顺序",
@@ -125,7 +122,6 @@
       "total_up": "累计上传",
       "total_down": "累计下载",
       "region": "地区",
-      "team": "分组",
       "plan": "套餐",
       "expires": "到期",
       "boot": "启动于",
@@ -133,7 +129,6 @@
     },
     "edit": "编辑服务器",
     "f": {
-      "team": "分组（可选）",
       "region": "地区代码（可选）",
       "region_hint": "两个字母，如 JP、NZ，用来显示国旗。",
       "plan": "套餐或备注（可选）",
@@ -155,6 +150,14 @@
     }
   },
   "service": {
+    "count": {
+      "all": "服务总数",
+      "up": "正常",
+      "trouble": "异常"
+    },
+    "empty_title": "还没有服务",
+    "none": "没有符合条件的服务。",
+    "none_trouble": "没有异常的服务。",
     "state": {
       "up": "正常",
       "partial": "部分异常",

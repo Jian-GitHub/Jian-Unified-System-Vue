@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 页头：与 Apollo 账户页同一个页头（UserHead + UserPage 的吸顶玻璃），只是第一行是本应用的导航。
-// 第一行：眼睛标 + 总览 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
+// 第一行：眼睛标 + 服务器 / 服务 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
 // 静止时与页面融为一体；内容滚到它下面时，背后浮起下沿渐隐的模糊，再叠一层通栏直角的液态玻璃。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -10,12 +10,12 @@ import Settings from '@apollo/components/login/setting/Settings.vue'
 import Mark from '@/components/Mark.vue'
 import { apolloUrl, live } from '@/api'
 
-/** back：标题前面放返回总览的箭头（详情页）。 */
-defineProps<{ title: string; back?: boolean }>()
+/** back：标题前面放返回箭头，指向这个地址（详情页回到各自的列表）。 */
+defineProps<{ title: string; back?: string }>()
 const { t } = useI18n()
 
-const nav = ['overview', 'incidents', 'settings'] as const
-const paths: Record<(typeof nav)[number], string> = { overview: '/', incidents: '/incidents', settings: '/settings' }
+const nav = ['servers', 'services', 'incidents', 'settings'] as const
+const paths: Record<(typeof nav)[number], string> = { servers: '/', services: '/services', incidents: '/incidents', settings: '/settings' }
 const open = computed(() => live.snap.value?.open_incidents ?? 0)
 
 const scrolled = ref(false)
@@ -35,7 +35,7 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
     <GlassSurface class="bar-glass" />
     <div class="head">
       <nav class="nav-row" :aria-label="t('nav.label')">
-        <router-link to="/" class="mark" :aria-label="t('nav.overview')">
+        <router-link to="/" class="mark" :aria-label="t('nav.servers')">
           <Mark />
         </router-link>
         <div class="nav-items">
@@ -48,7 +48,7 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
       </nav>
       <div class="title-row">
         <div class="title-side">
-          <router-link v-if="back" to="/" class="back" :aria-label="t('nav.back')">
+          <router-link v-if="back" :to="back" class="back" :aria-label="t('nav.back')">
             <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </router-link>
           <slot name="before" />
@@ -179,5 +179,10 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 @media (max-width: 399px) {
   .nav-items { gap: .75rem; }
   .nav-item { font-size: 11px; }
+}
+/* 最窄的手机把宽度全让给四个导航词 */
+@media (max-width: 359px) {
+  .mark { display: none; }
+  .nav-items { flex: 1; justify-content: space-between; gap: .5rem; }
 }
 </style>

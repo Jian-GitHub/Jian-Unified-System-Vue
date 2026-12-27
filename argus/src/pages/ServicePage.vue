@@ -46,12 +46,12 @@ const facts = computed(() => {
 </script>
 
 <template>
-  <AppHead :title="s?.name ?? t('service.missing')" back>
+  <AppHead :title="s?.name ?? t('service.missing')" back="/services">
     <span v-if="s" class="state"><i class="dot" :class="state" />{{ t(`service.state.${state}`) }}</span>
   </AppHead>
 
   <div class="page">
-    <div v-if="!s" class="empty"><p>{{ t('common.not_found') }}</p><router-link class="btn" to="/">{{ t('nav.back') }}</router-link></div>
+    <div v-if="!s" class="empty"><p>{{ t('common.not_found') }}</p><router-link class="btn" to="/services">{{ t('nav.back') }}</router-link></div>
     <template v-else>
       <div v-if="live.status.stale" class="notice error stale" role="status"><span>{{ t('common.stale') }}</span></div>
       <div class="list history">

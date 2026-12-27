@@ -1,4 +1,4 @@
-// 外观与语言偏好，以及总览的几个显示选择；都只存在这台设备上。
+// 外观与语言偏好，以及列表的几个显示选择；都只存在这台设备上。
 // Apollo 的设置胶囊与昼夜开关从 `@/store` 取 `useSessionStore()`，在本应用里这个名字指向这里（vite.config.ts）。
 
 import { reactive, watch } from 'vue'
@@ -25,14 +25,13 @@ const state = reactive({
   preferredTheme: text('preferredTheme'),
   /** 用户手动选过的语言；空 = 跟随浏览器。 */
   language: text('language'),
-  /** 总览：服务一栏展不展开、服务器用卡片还是行、按什么排。 */
-  services: saved.services !== false,
+  /** 服务器列表用卡片还是行、按什么排。 */
   inline: saved.inline === true,
   sort: (SORTS.includes(saved.sort as Sort) ? saved.sort : 'default') as Sort,
 })
 
 watch(
-  () => ({ preferredTheme: state.preferredTheme, language: state.language, services: state.services, inline: state.inline, sort: state.sort }),
+  () => ({ preferredTheme: state.preferredTheme, language: state.language, inline: state.inline, sort: state.sort }),
   (v) => localStorage.setItem(KEY, JSON.stringify(v)),
 )
 

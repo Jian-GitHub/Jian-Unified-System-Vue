@@ -29,23 +29,20 @@
   },
   "nav": {
     "label": "Argus",
-    "overview": "概要",
+    "servers": "サーバー",
+    "services": "サービス",
+    "back": "戻る",
     "incidents": "イベント",
     "settings": "設定",
-    "open": "{n} 件発生中",
-    "back": "概要に戻る"
+    "open": "{n} 件発生中"
   },
   "overview": {
     "total": "サーバー総数",
     "online": "オンライン",
     "offline": "オフライン",
     "network": "ネットワーク",
-    "services": "サービス",
-    "servers": "サーバー",
     "server": "サーバー",
     "rows": "行で表示",
-    "team": "グループ",
-    "all_teams": "すべて",
     "sort": "並べ替え",
     "sorts": {
       "default": "既定の順",
@@ -125,7 +122,6 @@
       "total_up": "累計アップロード",
       "total_down": "累計ダウンロード",
       "region": "地域",
-      "team": "グループ",
       "plan": "プラン",
       "expires": "更新期限",
       "boot": "起動日時",
@@ -133,7 +129,6 @@
     },
     "edit": "サーバーを編集",
     "f": {
-      "team": "グループ（任意）",
       "region": "地域コード（任意）",
       "region_hint": "JP、NZ のような 2 文字。国旗の表示に使います。",
       "plan": "プラン・メモ（任意）",
@@ -155,6 +150,14 @@
     }
   },
   "service": {
+    "count": {
+      "all": "サービス",
+      "up": "正常",
+      "trouble": "異常"
+    },
+    "empty_title": "サービスがまだありません",
+    "none": "条件に合うサービスはありません。",
+    "none_trouble": "異常のあるサービスはありません。",
     "state": {
       "up": "正常",
       "partial": "一部異常",

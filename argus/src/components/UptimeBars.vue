@@ -74,4 +74,6 @@ function pick(e: PointerEvent) {
 .days i.on { transform: scaleY(1.18); }
 .scale { display: flex; justify-content: space-between; margin-top: .375rem; min-height: 1rem; line-height: 1rem; font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; }
 .tip { color: var(--jus-color-global-neutrals-text-primary); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+/* 手机上一行两张卡，首尾的字让给条 */
+@media (max-width: 767px) { .end { display: none; } .days.compact { gap: 1px; } }
 </style>

@@ -38,7 +38,7 @@ const onSystemTheme = (e: MediaQueryListEvent) => {
 watch(
   () => [route.name, locale.value],
   () => {
-    const known = ['overview', 'incidents', 'settings'].includes(String(route.name))
+    const known = ['servers', 'services', 'incidents', 'settings'].includes(String(route.name))
     document.title = known ? `${t(`nav.${String(route.name)}`)} · Argus` : 'Argus'
   },
 )

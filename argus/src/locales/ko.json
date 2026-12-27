@@ -29,23 +29,20 @@
   },
   "nav": {
     "label": "Argus",
-    "overview": "개요",
+    "servers": "서버",
+    "services": "서비스",
+    "back": "뒤로",
     "incidents": "이벤트",
     "settings": "설정",
-    "open": "{n}건 진행 중",
-    "back": "개요로 돌아가기"
+    "open": "{n}건 진행 중"
   },
   "overview": {
     "total": "전체 서버",
     "online": "온라인",
     "offline": "오프라인",
     "network": "네트워크",
-    "services": "서비스",
-    "servers": "서버",
     "server": "서버",
     "rows": "행으로 보기",
-    "team": "그룹",
-    "all_teams": "전체",
     "sort": "정렬",
     "sorts": {
       "default": "기본 순서",
@@ -125,7 +122,6 @@
       "total_up": "누적 업로드",
       "total_down": "누적 다운로드",
       "region": "지역",
-      "team": "그룹",
       "plan": "요금제",
       "expires": "만료일",
       "boot": "부팅 시각",
@@ -133,7 +129,6 @@
     },
     "edit": "서버 편집",
     "f": {
-      "team": "그룹(선택)",
       "region": "지역 코드(선택)",
       "region_hint": "JP, NZ 같은 두 글자. 국기 표시에 씁니다.",
       "plan": "요금제·메모(선택)",
@@ -155,6 +150,14 @@
     }
   },
   "service": {
+    "count": {
+      "all": "서비스",
+      "up": "정상",
+      "trouble": "이상"
+    },
+    "empty_title": "아직 서비스가 없습니다",
+    "none": "조건에 맞는 서비스가 없습니다.",
+    "none_trouble": "이상이 있는 서비스가 없습니다.",
     "state": {
       "up": "정상",
       "partial": "일부 이상",

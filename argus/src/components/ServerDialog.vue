@@ -14,7 +14,7 @@ const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
 const { t } = useI18n()
 const { busy, failure, asking, run, sure, reset } = useSubmit()
 
-const form = reactive({ name: '', team: '', region: '', plan: '', expires_on: '', sort: '0' })
+const form = reactive({ name: '', region: '', plan: '', expires_on: '', sort: '0' })
 const errors = reactive<Record<string, string>>({})
 /** 新密钥与它属于谁。 */
 const issued = ref<{ id: number; key: string; at: number } | null>(null)
@@ -23,7 +23,7 @@ const copied = ref(false)
 watch(() => props.modelValue, (open) => {
   if (!open) return
   const s = props.server
-  Object.assign(form, { name: s?.name ?? '', team: s?.team ?? '', region: s?.region ?? '', plan: s?.plan ?? '', expires_on: s?.expires_on ?? '', sort: String(s?.sort ?? 0) })
+  Object.assign(form, { name: s?.name ?? '', region: s?.region ?? '', plan: s?.plan ?? '', expires_on: s?.expires_on ?? '', sort: String(s?.sort ?? 0) })
   for (const k of Object.keys(errors)) delete errors[k]
   issued.value = null
   copied.value = false
@@ -77,8 +77,7 @@ async function copy() {
       <p class="wait" role="status"><i class="dot" :class="{ up: connected }" />{{ t(connected ? 'server.connected' : 'server.waiting') }}</p>
     </template>
     <form v-else class="h-grid" @submit.prevent="save">
-      <Field v-model="form.name" :label="t('form.name')" :maxlength="60" :error="errors.name" />
-      <Field v-model="form.team" :label="t('server.f.team')" :maxlength="30" />
+      <Field v-model="form.name" class="span" :label="t('form.name')" :maxlength="60" :error="errors.name" />
       <div class="span two">
         <Field v-model="form.region" :label="t('server.f.region')" :maxlength="2" :error="errors.region" :hint="t('server.f.region_hint')" />
         <Field v-model="form.sort" type="number" :label="t('form.sort')" :error="errors.sort" :hint="t('form.sort_hint')" />

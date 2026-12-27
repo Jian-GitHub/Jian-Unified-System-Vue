@@ -38,7 +38,6 @@ export interface Reading {
 export interface Server {
   id: number
   name: string
-  team: string
   sort: number
   region: string
   plan: string

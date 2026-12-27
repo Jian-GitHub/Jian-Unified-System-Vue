@@ -18,7 +18,8 @@ function scale(v: number, base: number) {
 export const bytes = (v: number) => scale(v, 1024).replace(/\.0+ /, ' ')
 export const speed = (v: number) => `${scale(v, 1000)}/s`
 
-export const percent = (v: number, digits = 1) => `${v.toFixed(digits)}%`
+/** 满了就写 100%，不写 100.0%。 */
+export const percent = (v: number, digits = 1) => v >= 100 ? '100%' : `${v.toFixed(digits)}%`
 export const share = (used: number, total: number) => (total > 0 ? Math.min(100, (used / total) * 100) : 0)
 /** 可用率：不到 100 就不写成 100；没到两位小数的零头舍去。 */
 export const uptime = (ok: number, bad: number) => (bad === 0 ? '100%' : `${(Math.floor((ok / (ok + bad)) * 10_000) / 100).toFixed(2)}%`)

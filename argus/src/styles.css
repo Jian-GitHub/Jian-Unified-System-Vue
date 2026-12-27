@@ -40,3 +40,31 @@
 
 /* 链接写成的按钮：不要下划线，也不要背景上文字的那圈光晕 */
 a.btn { text-decoration: none; text-shadow: none; }
+
+/* 字体：先用系统自己的界面字体。Apollo 的样式把苹方放在最前，拉丁字母与数字也就落到苹方里，
+   而满屏都是数字的监控面板正吃这个亏；让系统字体在前，数字用 SF / Segoe，汉字仍由苹方、雅黑接手。 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+}
+body:lang(ja) {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+}
+body:lang(ko) {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+/* 总数卡：服务器页四张，服务页三张；可点的那几张是筛选 */
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tiles .tile { height: 4.75rem; min-height: 0; padding-block: .625rem; justify-content: space-between; align-items: stretch; }
+.tiles .tile .card-title { font-size: max(11px, .8125rem); line-height: 1.125rem; }
+.tiles .tile[aria-pressed="true"]:not(:first-child) { border-color: var(--jus-color-global-icon-blue); }
+.tiles .tile:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
+.tiles .n { display: flex; align-items: center; gap: .5rem; font-size: 1.375rem; font-weight: 600; line-height: 1.625rem; letter-spacing: -.02em; }
+.board { margin-top: 1rem; }
+@media (max-width: 979px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .tiles { gap: .625rem; }
+  .tiles .tile { padding-inline: .6875rem; }
+}
+@media (max-width: 374px) { .tiles .tile { padding-inline: .5625rem; } }

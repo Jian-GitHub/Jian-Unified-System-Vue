@@ -12,8 +12,8 @@ src/
   format.ts        容量、速率、时长、日期、地区名
   charts.ts        图表的系列色与取整
   form.ts          编辑对话框共用的提交、报错、两次点击删除
-  appearance.ts    外观偏好与总览的显示选择（替代 Apollo 的 @/store）
-  pages/           总览、服务器、服务、事件、设置、登录问题/已退出
+  appearance.ts    外观偏好与列表的显示选择（替代 Apollo 的 @/store）
+  pages/           服务器与服务两个列表、各自的详情、事件、设置、登录问题/已退出
   components/      ServerCard、ServiceCard、UptimeBars（30 天日条）、LineChart、LatencyPanel、四个编辑对话框……
   locales/         zh / en / ja / ko，四份键完全一致
 ```

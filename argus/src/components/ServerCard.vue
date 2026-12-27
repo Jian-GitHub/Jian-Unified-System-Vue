@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 哪吒的服务器卡：左边名字，名字下面是国旗、运行时间与快到的续费；右边五列此刻的读数，占用率带一条细进度。网速下面是开机以来的累计。窄屏上下排。
+// 哪吒的服务器卡：左边名字，名字下面是国旗、运行时间与快到的续费；右边五列此刻的读数，占用率带一条细进度。网速下面是开机以来的累计。窄一些时上下排；手机竖屏一行两张。
 // inline = 行视图里的一行，同样的内容摊平成一行。
 
 import { computed } from 'vue'
@@ -50,11 +50,11 @@ const renew = computed(() => {
       <div v-if="inline" class="fig"><span class="v">{{ up || '—' }}</span></div>
       <div v-for="m in meters" :key="m.key" class="fig">
         <span v-if="!inline" class="k">{{ t(`metric.short.${m.key}`) }}</span>
-        <span class="v">{{ percent(m.value) }}</span>
+        <span class="v"><span class="full">{{ percent(m.value) }}</span><span class="brief" aria-hidden="true">{{ percent(m.value, 0) }}</span></span>
         <span class="meter" :class="m.level"><i :style="{ width: `${m.value}%` }" /></span>
       </div>
-      <div class="fig"><span v-if="!inline" class="k">{{ t('metric.short.up') }}</span><span class="v">{{ speed(s.state.net_out_speed) }}</span><span v-if="!inline" class="k sum" :title="t('server.total_up')">{{ bytes(s.state.net_out) }}</span></div>
-      <div class="fig"><span v-if="!inline" class="k">{{ t('metric.short.down') }}</span><span class="v">{{ speed(s.state.net_in_speed) }}</span><span v-if="!inline" class="k sum" :title="t('server.total_down')">{{ bytes(s.state.net_in) }}</span></div>
+      <div class="fig net"><span v-if="!inline" class="arrow" aria-hidden="true">↑</span><span v-if="!inline" class="k word">{{ t('metric.short.up') }}</span><span class="v">{{ speed(s.state.net_out_speed) }}</span><span v-if="!inline" class="k sum" :title="t('server.total_up')">{{ bytes(s.state.net_out) }}</span></div>
+      <div class="fig net"><span v-if="!inline" class="arrow" aria-hidden="true">↓</span><span v-if="!inline" class="k word">{{ t('metric.short.down') }}</span><span class="v">{{ speed(s.state.net_in_speed) }}</span><span v-if="!inline" class="k sum" :title="t('server.total_down')">{{ bytes(s.state.net_in) }}</span></div>
       <div v-if="inline" class="fig"><span class="v">{{ bytes(s.state.net_out) }}</span></div>
       <div v-if="inline" class="fig"><span class="v">{{ bytes(s.state.net_in) }}</span></div>
     </div>
@@ -82,7 +82,8 @@ const renew = computed(() => {
 .about .k { overflow: hidden; text-overflow: ellipsis; }
 .srv .name { font-size: max(12px, .875rem); }
 .srv .figures { grid-template-columns: repeat(3, max(2.75rem, 38px)) repeat(2, max(4.125rem, 60px)); gap: .5rem; }
-.near, .chip + .k { display: none; }
+.arrow { display: none; font-size: max(11px, .75rem); line-height: max(.9375rem, 14px); color: var(--jus-color-global-neutrals-text-secondary); }
+.near, .chip + .k, .brief { display: none; }
 .srv .fig { gap: 0; }
 .srv .k, .srv .v { line-height: max(.9375rem, 14px); }
 .srv .meter { margin-top: .375rem; }
@@ -95,7 +96,7 @@ const renew = computed(() => {
 .chip.soon { color: color-mix(in srgb, var(--argus-warn) 45%, var(--jus-color-global-neutrals-text-primary)); background: color-mix(in srgb, var(--argus-warn) 20%, transparent); }
 .chip.late { color: var(--jus-color-global-functional-error-text); background: color-mix(in srgb, var(--argus-down) 14%, transparent); }
 
-/* 行：列宽与 OverviewPage 里的表头一致（--cols） */
+/* 行：列宽与 ServersPage 里的表头一致（--cols） */
 .line { display: grid; grid-template-columns: minmax(0, 1fr) var(--w); gap: 1rem; min-height: 3rem; }
 .line .figures { grid-template-columns: var(--cols); gap: .875rem; align-items: center; }
 .line .gone { text-align: right; }
@@ -106,19 +107,33 @@ const renew = computed(() => {
   .srv .who { display: flex; }
   .near { display: block; }
   .below { display: none; }
-  .chip + .k { display: inline; }
   .about { margin-left: auto; flex: none; }
-  .srv .figures { grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 1.4fr)); gap: .625rem; }
+  .srv .figures { grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, max(4.25rem, 66px)); gap: .5rem; }
   .srv .gone { text-align: left; }
 }
-@media (max-width: 767px) { .srv { padding: .75rem calc(1rem - 1px); min-height: 0; border-radius: 1rem; } }
-/* 再窄，名字要紧：运行时间让位（详情里有），读数分成两行 */
-@media (max-width: 479px) { .chip + .k { display: none; } }
+/* 手机竖屏一行两张：名字、国旗与运行时间、三个占用率、再上下行各一行（速度在左，累计在右） */
+@media (max-width: 767px) {
+  .srv { min-height: 0; padding: .625rem .6875rem; border-radius: .875rem; align-content: start; gap: .4375rem; }
+  .srv .who { display: grid; gap: .125rem .375rem; }
+  .near { display: none; }
+  .below { display: block; }
+  .about { margin-left: 0; }
+  .srv .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4375rem .375rem; }
+  .srv .fig.net { grid-column: 1 / -1; flex-direction: row; gap: .25rem; }
+  .srv .fig.net + .fig.net { margin-top: -.3125rem; }
+  .word { display: none; }
+  .arrow { display: inline; }
+  .sum { margin-left: auto; }
+}
+/* 半张卡放不下五列小数的宽度，占用率只写整数 */
+@media (max-width: 374px), (min-width: 768px) and (max-width: 1399px) {
+  .srv .full { display: none; }
+  .srv .brief { display: inline; }
+}
 @media (max-width: 374px) {
-  .about .k { display: none; }
-  .srv .figures { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .srv .fig { grid-column: span 2; }
-  .srv .fig:nth-child(n + 4) { grid-column: span 3; }
+  .srv { padding-inline: .5625rem; }
+  .srv .name { font-size: .8125rem; }
+  .srv .v { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
 </style>

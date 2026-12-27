@@ -34,11 +34,11 @@ async function load() {
 }
 onMounted(() => {
   load()
-  // 总览的空状态直接带到“添加服务器”
-  if (route.query.add === 'server') {
-    server.value = { open: true, item: null }
-    router.replace({ query: {} })
-  }
+  // 两个列表的空状态直接带到各自的“添加”
+  const add = route.query.add
+  if (add === 'server') server.value = { open: true, item: null }
+  if (add === 'service') service.value = { open: true, item: null }
+  if (add) router.replace({ query: {} })
 })
 
 const ruleTitle = (r: Rule) => (r.metric === 'offline' ? t('rule.metric.offline') : `${t(`rule.metric.${r.metric}`)} > ${plain(r.above)}${t(`rule.unit.${r.metric}`)}`)
@@ -65,7 +65,7 @@ async function logout() {
   <div class="page">
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">{{ t('overview.servers') }}</h2>
+        <h2 class="section-title">{{ t('nav.servers') }}</h2>
         <button type="button" class="link" @click="server = { open: true, item: null }">{{ t('settings.add') }}</button>
       </div>
       <div class="list">
@@ -73,7 +73,7 @@ async function logout() {
           <i class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" />
           <div class="row-main">
             <div class="row-title with-flag"><Flag v-if="s.region" :code="s.region" /><span>{{ s.name }}</span></div>
-            <div class="row-sub">{{ [s.team, s.plan, s.host?.agent && t('settings.agent', { v: s.host.agent })].filter(Boolean).join(' · ') || t('server.never_seen') }}</div>
+            <div class="row-sub">{{ [s.plan, s.host?.agent && t('settings.agent', { v: s.host.agent })].filter(Boolean).join(' · ') || t('server.never_seen') }}</div>
           </div>
           <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
@@ -83,7 +83,7 @@ async function logout() {
 
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">{{ t('overview.services') }}</h2>
+        <h2 class="section-title">{{ t('nav.services') }}</h2>
         <button type="button" class="link" @click="service = { open: true, item: null }">{{ t('settings.add') }}</button>
       </div>
       <div class="list">
