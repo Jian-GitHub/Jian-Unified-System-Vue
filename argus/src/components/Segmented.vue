@@ -83,5 +83,7 @@ button {
 button[aria-checked="true"] { color: var(--jus-color-global-neutrals-text-primary); font-weight: 600; }
 button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .thumb { transition: none; } }
+/* 第一项的文字落在页面的文字线上 */
+@media (min-width: 980px) { button { padding: 0 calc(1.25rem - 2px); } }
 @media (max-width: 479px) { button { padding: 0 .6875rem; } }
 </style>

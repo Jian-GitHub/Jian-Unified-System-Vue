@@ -5,7 +5,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FlowEdge, FlowNode } from '@/api'
-import { NODE_H, arrange, edgeLink, edgeText, errors, failing, nodeLink, nodeName, plainTcp, rate, tone, type Label } from '@/flow'
+import { NODE_H, arrange, edgeLink, edgeText, errors, failing, healthOf, nodeLink, nodeName, plainTcp, rate, tone, type Label } from '@/flow'
 import { speed } from '@/format'
 
 const props = defineProps<{ nodes: FlowNode[]; edges: FlowEdge[]; label: Label; range: string }>()
@@ -46,15 +46,15 @@ const fitted = computed(() => {
 let touched = false
 function fit() {
   touched = false
-  zoom.value = Math.max(down.value ? 0.84 : 0.7, fitted.value)
+  zoom.value = Math.max(down.value ? 0.84 : 0.72, fitted.value)
   nextTick(() => {
     const b = box.value
     const p = placed.value
     if (!b || !p) return
-    // 从源头看起：最上面（最左边）的那个点放在当中
-    const first = [...p.nodes].sort((a, c) => (down.value ? a.y - c.y : a.x - c.x))[0]
-    if (first && down.value) b.scrollLeft = (first.x + first.w / 2) * zoom.value - b.clientWidth / 2
-    else b.scrollLeft = 0
+    // 手机上一眼看不全，从最忙的源头看起：发出请求最多的那个点放在上边当中
+    const first = [...p.nodes].sort((a, c) => c.rps_out - a.rps_out)[0]
+    if (first && down.value) b.scrollTo((first.x + first.w / 2) * zoom.value - b.clientWidth / 2, (first.y - 28) * zoom.value)
+    else b.scrollTo(0, 0)
   })
 }
 function scale(by: number, cx = room.value.w / 2, cy = (box.value?.clientHeight ?? 0) / 2) {
@@ -173,7 +173,7 @@ const spoken = (e: (typeof live.value.edges)[number]) => {
           <router-link v-for="n in live.nodes" :key="n.id" :to="nodeLink(n.id, range)" class="node" :class="[n.kind, { dim: dim(n.id) }]" :title="nodeName(n, t)" draggable="false"
                        :style="{ left: `${n.x}px`, top: `${n.y}px`, width: `${n.w}px`, height: `${NODE_H}px` }"
                        @pointerenter="focus = n.id" @pointerleave="focus = null" @focus="focus = n.id" @blur="focus = null">
-            <span class="top"><i class="dot" :class="n.kind === 'workload' ? n.health : ''" /><b>{{ nodeName(n, t) }}</b></span>
+            <span class="top"><i class="dot" :class="healthOf(n)" /><b>{{ nodeName(n, t) }}</b></span>
             <small>{{ under(n) }}</small>
           </router-link>
         </div>
@@ -192,7 +192,7 @@ const spoken = (e: (typeof live.value.edges)[number]) => {
 
 <style scoped>
 .flow { position: relative; }
-.view { overflow: auto; max-height: min(44rem, 74vh); cursor: grab; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 40%, transparent) transparent; overscroll-behavior-x: contain; }
+.view { overflow: auto; max-height: min(52rem, 82vh); cursor: grab; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 40%, transparent) transparent; overscroll-behavior-x: contain; }
 .view.grabbing { cursor: grabbing; user-select: none; }
 .sheet { margin: 0 auto; }
 .plane { position: relative; transform-origin: 0 0; }
@@ -221,7 +221,7 @@ marker .tcp { fill: var(--jus-color-global-icon-blue); }
   background: var(--jus-color-icarus-surface); border: 1px solid var(--jus-color-global-neutrals-text-dividers); box-shadow: 0 2px 8px rgb(0 0 0 / 7%);
 }
 .node:hover { border-color: var(--jus-color-global-icon-blue); }
-.node.service, .node.outside, .node.unknown { border-style: dashed; box-shadow: none; }
+.node.service, .node.outside, .node.unknown, .node.port, .node.visitors { border-style: dashed; box-shadow: none; }
 .top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .top .dot { width: 8px; height: 8px; }
 .node b { font-size: 13px; line-height: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

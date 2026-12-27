@@ -98,6 +98,5 @@ const facts = computed(() => {
 .rates b { display: block; font-size: 1.25rem; line-height: 1.625rem; font-weight: 600; color: var(--jus-color-global-neutrals-text-primary); }
 .facts { margin: 0; }
 .why { white-space: normal; overflow-wrap: anywhere; }
-.bar { align-items: center; }
 @media (max-width: 767px) { .history { flex-direction: column; align-items: stretch; padding-inline: calc(1rem - 1px); } .history > :last-child { flex: none; margin-left: 0; padding-top: 0; } .rates { justify-content: space-between; gap: .75rem; } }
 </style>

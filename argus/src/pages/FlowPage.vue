@@ -13,7 +13,7 @@ import Segmented from '@/components/Segmented.vue'
 import { useSessionStore } from '@/appearance'
 import { explain, get, live, SPANS, type Curve, type EdgeDetail, type FlowEdge, type NodeDetail, type Span } from '@/api'
 import { SERIES } from '@/charts'
-import { errors, failing, image, nodeLink, nodeName, rate, tone } from '@/flow'
+import { errors, failing, healthOf, image, nodeLink, nodeName, rate, tone } from '@/flow'
 import { bytes, ms, span, speed } from '@/format'
 
 const { t, locale } = useI18n()
@@ -63,10 +63,10 @@ const state = computed(() => {
   const e = edge.value?.edge
   if (e) return e.rps ? tone(failing(e)) : null
   const n = node.value?.node
-  return n && n.kind === 'workload' ? n.health : null
+  return n ? healthOf(n) : null
 })
 
-type Fact = { k: string; v: string; wide?: boolean }
+type Fact = { k: string; v: string; wide?: boolean; to?: string }
 const codes = (list: FlowEdge[]) => {
   const all: Record<string, number> = {}
   for (const e of list) for (const [c, v] of Object.entries(e.codes)) all[c] = (all[c] ?? 0) + v
@@ -90,7 +90,8 @@ const facts = computed<Fact[]>(() => {
   const n = node.value
   if (n) {
     const x = n.node
-    add('namespace', x.ns)
+    if (x.server) out.push({ k: 'server', v: x.ns, to: `/servers/${x.server}` })
+    else add('namespace', x.ns)
     add('kind', x.kind !== 'workload' && t(`traffic.kind.${x.kind}`), true)
     add('replicas', x.replicas && t('traffic.ready', { a: x.replicas[0], b: x.replicas[1] }))
     add('rate', x.rps_in > 0 && rate(x.rps_in, t))
@@ -119,7 +120,7 @@ const charts = computed<Spec[]>(() => {
     if (p.some((x) => x.failed > 0)) lines.push(line('failed', t('traffic.code.failed'), c.value[7], (x) => x.failed))
     out.push({ key: 'rate', title: t(node.value && !node.value.inward ? 'traffic.chart.sent' : 'traffic.chart.rate'), now: say(last.ok + last.refused + last.failed), lines, format: say })
     const q = [...p].reverse().find((x) => x.p95 !== null)
-    out.push({ key: 'latency', title: t('traffic.chart.latency'), now: q ? `p95 ${ms(q.p95!)}` : '—', lines: [line('p50', 'p50', c.value[0], (x) => x.p50), line('p95', 'p95', c.value[1], (x) => x.p95), line('p99', 'p99', c.value[6], (x) => x.p99)], format: ms })
+    if (q) out.push({ key: 'latency', title: t('traffic.chart.latency'), now: `p95 ${ms(q.p95!)}`, lines: [line('p50', 'p50', c.value[0], (x) => x.p50), line('p95', 'p95', c.value[1], (x) => x.p95), line('p99', 'p99', c.value[6], (x) => x.p99)], format: ms })
   }
   if (last) out.push({ key: 'bytes', title: t('traffic.chart.bytes'), now: speed(last.bytes), lines: [line('bytes', t('traffic.chart.bytes'), c.value[0], (x) => x.bytes)], format: speed })
   const u = node.value?.usage
@@ -145,11 +146,11 @@ const charts = computed<Spec[]>(() => {
     <div v-if="failure" class="notice error top" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
     <template v-if="!failure || curve">
       <dl v-if="facts.length" class="list facts">
-        <div v-for="f in facts" :key="f.k" :class="{ wide: f.wide }"><dt>{{ t(`traffic.fact.${f.k}`) }}</dt><dd>{{ f.v }}</dd></div>
+        <div v-for="f in facts" :key="f.k" :class="{ wide: f.wide }"><dt>{{ t(`traffic.fact.${f.k}`) }}</dt><dd><router-link v-if="f.to" :to="f.to" class="link">{{ f.v }}</router-link><template v-else>{{ f.v }}</template></dd></div>
       </dl>
       <div v-if="edge" class="ends">
         <router-link v-for="n in [edge.from, edge.to]" :key="n.id" :to="nodeLink(n.id, range)" class="list row end">
-          <i class="dot" :class="n.kind === 'workload' ? n.health : ''" />
+          <i class="dot" :class="healthOf(n) ?? ''" />
           <span class="row-main"><span class="row-title">{{ nodeName(n, t) }}</span><span class="row-sub">{{ n.ns || t(`traffic.kind.${n.kind}`) }}</span></span>
           <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </router-link>
@@ -165,7 +166,7 @@ const charts = computed<Spec[]>(() => {
       <section v-if="answers.length" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('traffic.codes') }}</h2></div>
         <div class="list codes">
-          <div v-for="a in answers" :key="a.code"><b>{{ a.code }}</b><span class="bar"><i :class="a.tone" :style="{ width: `${Math.max(1, a.share * 100)}%` }" /></span><span class="num">{{ errors(a.share) }}</span><span class="num muted">{{ a.rate }}</span></div>
+          <div v-for="a in answers" :key="a.code"><b>{{ a.code }}</b><span class="gauge"><i :class="a.tone" :style="{ width: `${Math.max(1, a.share * 100)}%` }" /></span><span class="num">{{ errors(a.share) }}</span><span class="num muted">{{ a.rate }}</span></div>
         </div>
       </section>
 
@@ -214,10 +215,11 @@ const charts = computed<Spec[]>(() => {
 .codes > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 3.75rem 6rem; align-items: center; gap: .875rem; }
 .codes b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .codes .num { text-align: right; }
-.bar { height: 6px; border-radius: 3px; background: var(--argus-none); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 3px; background: var(--argus-up); }
-.bar .partial { background: var(--argus-warn); }
-.bar .down { background: var(--argus-down); }
+/* 别叫 .bar：那是页头根元素的类名，作用域样式会落到子组件的根上 */
+.gauge { height: 6px; border-radius: 3px; background: var(--argus-none); overflow: hidden; }
+.gauge i { display: block; height: 100%; border-radius: 3px; background: var(--argus-up); }
+.gauge .partial { background: var(--argus-warn); }
+.gauge .down { background: var(--argus-down); }
 .pod { white-space: normal; overflow-wrap: anywhere; }
 .row-end { font-size: max(11px, .8125rem); }
 .bad { color: var(--jus-color-global-functional-error-text); }

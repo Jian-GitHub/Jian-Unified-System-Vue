@@ -99,10 +99,11 @@
     "line": "{a} to {b}, {v}",
     "to": "to",
     "unknown": "Unknown source",
+    "visitors": "Visitors",
     "passthrough": "Outside cluster",
     "blackhole": "Blocked destination",
     "namespace": "Namespace",
-    "all_namespaces": "All namespaces",
+    "all_namespaces": "Everywhere",
     "label": "Show on lines",
     "show": {
       "rate": "Requests",
@@ -135,7 +136,10 @@
       "workload": "Workload",
       "service": "Service without a sidecar",
       "outside": "Outside the cluster, passed straight through",
-      "unknown": "A caller without a sidecar"
+      "unknown": "A caller without a sidecar",
+      "site": "nginx site, counted from its access log",
+      "port": "Local port nginx forwards to",
+      "visitors": "Whoever reaches nginx"
     },
     "health": {
       "up": "Healthy",
@@ -143,6 +147,7 @@
       "down": "Failing"
     },
     "fact": {
+      "server": "Server",
       "namespace": "Namespace",
       "kind": "Type",
       "replicas": "Replicas",
@@ -280,6 +285,8 @@
     "install_title": "Run This on the Server",
     "install_body": "Run it once as a user with sudo. It installs a service that starts at boot.",
     "install_once": "The command holds this server's key and is shown only once. If it's lost, issue a new key from Edit.",
+    "install_nginx": "Count this server's nginx traffic",
+    "install_nginx_hint": "The agent reads nginx access logs and reports only sites, upstreams, status codes and bytes. This gives it extra permission to read files.",
     "waiting": "Waiting for it to connect…",
     "connected": "Connected",
     "rekey": "New Key",

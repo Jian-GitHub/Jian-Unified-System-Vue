@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
 }
 
 .boot { min-height: 100%; display: grid; place-items: center; padding: 1.25rem; box-sizing: border-box; }
-.boot-mark { width: 3rem; height: 3rem; animation: boot 1.6s ease-in-out infinite; }
+.boot-mark { color: var(--jus-color-global-icon-blue); width: 3rem; height: 3rem; animation: boot 1.6s ease-in-out infinite; }
 @keyframes boot { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
 .boot-error { text-align: center; max-width: 24rem; }

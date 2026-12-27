@@ -99,10 +99,11 @@
     "line": "{a} から {b}、{v}",
     "to": "から",
     "unknown": "不明な送信元",
+    "visitors": "訪問者",
     "passthrough": "クラスター外部",
     "blackhole": "遮断された宛先",
     "namespace": "名前空間",
-    "all_namespaces": "すべての名前空間",
+    "all_namespaces": "すべて",
     "label": "線の表示",
     "show": {
       "rate": "リクエスト数",
@@ -135,7 +136,10 @@
       "workload": "ワークロード",
       "service": "サイドカーのないサービス",
       "outside": "クラスター外部（そのまま通過）",
-      "unknown": "サイドカーのない送信元"
+      "unknown": "サイドカーのない送信元",
+      "site": "nginx サイト（アクセスログから集計）",
+      "port": "nginx の転送先のローカルポート",
+      "visitors": "nginx の手前の訪問者"
     },
     "health": {
       "up": "正常",
@@ -143,6 +147,7 @@
       "down": "異常"
     },
     "fact": {
+      "server": "サーバー",
       "namespace": "名前空間",
       "kind": "種類",
       "replicas": "レプリカ",
@@ -280,6 +285,8 @@
     "install_title": "サーバーで実行",
     "install_body": "sudo を使えるユーザーで一度実行します。起動時に自動で始まるサービスとして入ります。",
     "install_once": "コマンドにはこのサーバーのキーが含まれ、表示は一度だけです。失くしたら編集画面で再発行できます。",
+    "install_nginx": "このサーバーの nginx の通信も数える",
+    "install_nginx_hint": "エージェントが nginx のアクセスログを読み、サイト、転送先、ステータスコード、バイト数だけを送ります。そのためファイルを読む権限が一つ増えます。",
     "waiting": "接続を待っています…",
     "connected": "接続しました",
     "rekey": "キーを再発行",

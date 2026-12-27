@@ -55,6 +55,8 @@ const nodes = computed(() => {
   const on = new Set(edges.value.flatMap((e) => [e.from, e.to]))
   return (flow.value?.nodes ?? []).filter((n) => on.has(n.id))
 })
+// 来客不画：每个站点上已经写着来了多少，画出来只是多一列、把整张图挤小；列表里仍有
+const drawn = computed(() => ({ nodes: nodes.value.filter((n) => n.kind !== 'visitors'), edges: edges.value.filter((e) => e.from !== 'visitors') }))
 const ranked = computed(() => [...edges.value].sort((a, b) => b.failed - a.failed || b.rps - a.rps || b.bytes - a.bytes))
 const quiet = computed(() => {
   const busy = new Set((flow.value?.edges ?? []).flatMap((e) => [e.from, e.to]))
@@ -82,7 +84,7 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
       <section class="list map" :aria-label="t('nav.traffic')">
         <div v-if="!flow" class="wait"><span class="skeleton" /></div>
         <p v-else-if="!edges.length" class="list-empty">{{ t('traffic.none') }}</p>
-        <FlowGraph v-else :nodes="nodes" :edges="edges" :label="label" :range="range">
+        <FlowGraph v-else :nodes="drawn.nodes" :edges="drawn.edges" :label="label" :range="range">
           <div class="legend">
             <span><i class="up" />{{ t('traffic.tone.up') }}</span><span><i class="partial" />{{ t('traffic.tone.partial') }}</span><span><i class="down" />{{ t('traffic.tone.down') }}</span><span><i class="tcp" />TCP</span>
           </div>
@@ -123,7 +125,7 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 .legend .partial { background: var(--argus-warn); }
 .legend .down { background: var(--argus-down); }
 .legend .tcp { background: var(--jus-color-global-icon-blue); }
-.quiet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .375rem 0; }
+.quiet { display: grid; grid-template-columns: repeat(3, calc((100% + .75rem) / 3)); overflow: hidden; padding: .375rem 0; }
 .cell { display: flex; align-items: center; gap: .625rem; min-width: 0; min-height: 44px; padding: .4375rem calc(1.25rem - 1px); color: inherit; text-decoration: none; }
 .cell:hover b { color: var(--jus-color-global-text-blue); }
 .cell:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .5rem; }
@@ -134,5 +136,5 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 @media (max-width: 979px) { .quiet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .cell { padding-inline: calc(1rem - 1px); } }
 @media (max-width: 479px) { .quiet { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 767px) { .foot { padding-inline: 1rem; } }
+@media (max-width: 767px) { .foot { padding-inline: 0; } }
 </style>

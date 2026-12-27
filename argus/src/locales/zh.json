@@ -99,10 +99,11 @@
     "line": "{a} 到 {b}，{v}",
     "to": "到",
     "unknown": "未知来源",
+    "visitors": "来客",
     "passthrough": "集群外部",
     "blackhole": "被拦下的去处",
     "namespace": "命名空间",
-    "all_namespaces": "全部命名空间",
+    "all_namespaces": "全部范围",
     "label": "线上显示",
     "show": {
       "rate": "请求数",
@@ -135,7 +136,10 @@
       "workload": "工作负载",
       "service": "服务，背后没有边车",
       "outside": "集群外部，经边车直接放行",
-      "unknown": "没有边车的来客"
+      "unknown": "没有边车的来客",
+      "site": "nginx 站点，数据来自它的访问日志",
+      "port": "nginx 转去的本机端口",
+      "visitors": "nginx 前面的访客"
     },
     "health": {
       "up": "正常",
@@ -143,6 +147,7 @@
       "down": "异常"
     },
     "fact": {
+      "server": "服务器",
       "namespace": "命名空间",
       "kind": "类型",
       "replicas": "副本",
@@ -280,6 +285,8 @@
     "install_title": "在这台服务器上运行",
     "install_body": "以能用 sudo 的用户执行一次，它会装成开机自启的服务。",
     "install_once": "命令里有这台服务器的密钥，只在这里显示一次。丢了可以在编辑里换一把。",
+    "install_nginx": "统计这台机器上 nginx 的流量",
+    "install_nginx_hint": "探针会读 nginx 的访问日志，只上报站点、转发目标、状态码和字节数。为此它多一项读取文件的权限。",
     "waiting": "等待它连上来…",
     "connected": "已连上",
     "rekey": "更换密钥",

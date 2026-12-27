@@ -125,5 +125,5 @@ const chart = computed<Chart | null>(() => {
 .wait .skeleton { height: 5rem; }
 .hint { margin: .625rem 0 0; padding-inline: 1.25rem; font-size: max(11px, .8125rem); color: var(--jus-text-on-backdrop-secondary); }
 .go { margin-top: 1.5rem; }
-@media (max-width: 767px) { .hint { padding-inline: 1rem; } }
+@media (max-width: 767px) { .hint { padding-inline: 0; } }
 </style>

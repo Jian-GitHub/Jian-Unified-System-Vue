@@ -19,6 +19,9 @@ const errors = reactive<Record<string, string>>({})
 /** 新密钥与它属于谁。 */
 const issued = ref<{ id: number; key: string; at: number } | null>(null)
 const copied = ref(false)
+/** 让探针也数这台机器上 nginx 的流量；要多一项读文件的权限，所以由人来选。 */
+const nginx = ref(false)
+watch(nginx, () => (copied.value = false))
 
 watch(() => props.modelValue, (open) => {
   if (!open) return
@@ -27,6 +30,7 @@ watch(() => props.modelValue, (open) => {
   for (const k of Object.keys(errors)) delete errors[k]
   issued.value = null
   copied.value = false
+  nginx.value = false
   reset()
 }, { immediate: true })
 
@@ -54,7 +58,7 @@ async function remove() {
   if (sure('remove') && (await run(() => del(`/servers/${props.server!.id}`)))) close()
 }
 
-const command = computed(() => (issued.value ? `curl -fsSL ${me.value?.install_url} | sudo ARGUS_URL=${me.value?.agent_url} ARGUS_KEY=${issued.value.key} sh` : ''))
+const command = computed(() => (issued.value ? `curl -fsSL ${me.value?.install_url} | sudo ARGUS_URL=${me.value?.agent_url} ARGUS_KEY=${issued.value.key}${nginx.value ? ' ARGUS_NGINX=yes' : ''} sh` : ''))
 const connected = computed(() => !!issued.value && (live.servers.value.find((s) => s.id === issued.value!.id)?.last_seen ?? 0) > issued.value.at)
 async function copy() {
   try {
@@ -74,6 +78,8 @@ async function copy() {
     <template v-if="issued">
       <pre class="argus-command">{{ command }}</pre>
       <p class="h-hint">{{ t('server.install_once') }}</p>
+      <label class="check"><input v-model="nginx" type="checkbox" /><span>{{ t('server.install_nginx') }}</span></label>
+      <p v-if="nginx" class="h-hint">{{ t('server.install_nginx_hint') }}</p>
       <p class="wait" role="status"><i class="dot" :class="{ up: connected }" />{{ t(connected ? 'server.connected' : 'server.waiting') }}</p>
     </template>
     <form v-else class="h-grid" @submit.prevent="save">
@@ -112,5 +118,6 @@ async function copy() {
   font: 500 max(11px, .8125rem)/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 12%, transparent);
 }
+.argus-command ~ .check { margin: .375rem 0; }
 .h-dialog .wait { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; font-size: max(11px, .9375rem); font-weight: 500; }
 </style>

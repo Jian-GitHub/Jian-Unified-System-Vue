@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 页头：与 Apollo 账户页同一个页头（UserHead + UserPage 的吸顶玻璃），只是第一行是本应用的导航。
-// 第一行：眼睛标 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
+// 第一行：翎眼标 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
 // 静止时与页面融为一体；内容滚到它下面时，背后浮起下沿渐隐的模糊，再叠一层通栏直角的液态玻璃。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -105,9 +105,9 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   justify-content: space-between;
   gap: 1rem;
 }
-.mark { display: inline-flex; position: relative; }
+.mark { display: inline-flex; position: relative; color: var(--jus-color-global-icon-blue); }
 .mark::after { content: ""; position: absolute; inset: -14px; }
-.mark svg { width: 1rem; height: 1rem; margin-top: .15rem; }
+.mark svg { height: max(1.25rem, 20px); }
 .nav-items { display: flex; gap: 1.5625rem; align-items: center; min-width: 0; }
 .nav-item {
   font-weight: 600;
@@ -153,6 +153,13 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 .actions { display: flex; align-items: center; gap: 1rem; flex: none; }
 
 .divider { height: 1px; background: var(--jus-color-global-neutrals-text-dividers); }
+/* 宽屏只有两条竖线：文字在文字线上，有框的（卡片、分界线、下拉框）在卡片线上；返回箭头悬在文字线外，标题不因它右移 */
+@media (min-width: 980px) {
+  .divider { margin-inline: -1.25rem; }
+  .actions :deep(.popup:last-child) { margin-right: -1.25rem; }
+  .title-side { position: relative; }
+  .back { position: absolute; left: -1.25rem; margin: 0; }
+}
 
 /* 宽屏不渲染页头里的设置（Settings 自己按宽度决定）；这里只给窄屏定位 */
 @media (max-width: 979px) {

@@ -13,6 +13,7 @@ export const edgeLink = (e: { from: string; to: string }, range?: string) => ({ 
 /** Istio 自己的几个特别名字换成人话。 */
 export function nodeName(n: Pick<FlowNode, 'kind' | 'name'>, t: T) {
   if (n.kind === 'unknown') return t('traffic.unknown')
+  if (n.kind === 'visitors') return t('traffic.visitors')
   if (n.name === 'PassthroughCluster') return t('traffic.passthrough')
   if (n.name === 'BlackHoleCluster') return t('traffic.blackhole')
   return n.name
@@ -24,6 +25,8 @@ export function rate(v: number, t: T, like = v) {
   const n = v * k
   return t(`traffic.per.${unit}`, { n: n >= 100 || n === 0 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2).replace(/\.?0+$/, '') })
 }
+/** 有好坏可说的点：工作负载与 nginx 的站点。 */
+export const healthOf = (n: FlowNode) => (n.kind === 'workload' || n.kind === 'site' ? n.health : null)
 export const failing = (e: FlowEdge) => (e.rps > 0 ? e.failed / e.rps : 0)
 /** 与后端 mesh::verdict 同一条线：一成是坏了，百分之一是有异样。 */
 export const tone = (share: number) => (share >= 0.1 ? 'down' : share >= 0.01 ? 'partial' : 'up')
@@ -66,14 +69,20 @@ function bend(p: Pt[]) {
 
 export const NODE_H = 48
 
-/** 宽屏从左往右流，窄屏从上往下。点有多宽看它的名字，名字才不会被截断。 */
+/** 分层布局看给它的顺序，排出来的大小能差两成：正着、反着各排一次，留小的。 */
 export function arrange(nodes: FlowNode[], edges: FlowEdge[], down: boolean, name: (n: FlowNode) => string): Placed {
+  const [a, b] = [nodes, [...nodes].reverse()].map((n) => lay(n, edges, down, name))
+  return a.width * a.height <= b.width * b.height ? a : b
+}
+
+/** 宽屏从左往右流，窄屏从上往下。点有多宽看它的名字，名字才不会被截断。 */
+function lay(nodes: FlowNode[], edges: FlowEdge[], down: boolean, name: (n: FlowNode) => string): Placed {
   const h = NODE_H
   const pen = document.createElement('canvas').getContext('2d')!
   pen.font = `600 13px ${getComputedStyle(document.body).fontFamily}`
-  const width = new Map(nodes.map((n) => [n.id, Math.round(Math.min(240, Math.max(112, pen.measureText(name(n)).width + 42)))]))
+  const width = new Map(nodes.map((n) => [n.id, Math.round(Math.min(240, Math.max(108, pen.measureText(name(n)).width + 40)))]))
   const g = new Graph({ compound: true, multigraph: false })
-  g.setGraph({ rankdir: down ? 'TB' : 'LR', nodesep: down ? 12 : 16, ranksep: down ? 36 : 30, edgesep: 8, marginx: 10, marginy: 12 })
+  g.setGraph({ rankdir: down ? 'TB' : 'LR', nodesep: down ? 12 : 16, ranksep: down ? 36 : 20, edgesep: 8, marginx: 10, marginy: 12 })
   g.setDefaultEdgeLabel(() => ({}))
   const spaces = [...new Set(nodes.map((n) => n.ns).filter(Boolean))]
   for (const ns of spaces) g.setNode(`ns:${ns}`, {})
@@ -81,7 +90,7 @@ export function arrange(nodes: FlowNode[], edges: FlowEdge[], down: boolean, nam
     g.setNode(n.id, { width: width.get(n.id)!, height: h })
     if (n.ns) g.setParent(n.id, `ns:${n.ns}`)
   }
-  for (const e of edges) if (e.from !== e.to) g.setEdge(e.from, e.to, { width: down ? 56 : 64, height: 20, labelpos: 'c' })
+  for (const e of edges) if (e.from !== e.to) g.setEdge(e.from, e.to, { width: 56, height: 20, labelpos: 'c' })
   layout(g)
   const size = g.graph()
   return {

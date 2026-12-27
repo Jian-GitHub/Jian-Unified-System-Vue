@@ -37,7 +37,7 @@ const reason = computed(() => {
   max-width: 26rem;
   margin: 0 auto;
 }
-.mark { width: 3rem; height: 3rem; margin-bottom: 1.5rem; }
+.mark { color: var(--jus-color-global-icon-blue); height: 3.5rem; margin-bottom: 1.5rem; }
 h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: .625rem; }
 p { color: var(--jus-text-on-backdrop-secondary); line-height: 1.55; margin-bottom: 1.75rem;
   text-shadow: 0 0 .25rem var(--jus-text-halo), 0 0 .75rem var(--jus-text-halo); }
