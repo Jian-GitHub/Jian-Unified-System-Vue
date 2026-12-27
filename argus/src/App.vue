@@ -121,8 +121,9 @@ onBeforeUnmount(() => {
 }
 
 .boot { min-height: 100%; display: grid; place-items: center; padding: 1.25rem; box-sizing: border-box; }
-.boot-mark { color: var(--jus-color-global-icon-blue); width: 3rem; height: 3rem; animation: boot 1.6s ease-in-out infinite; }
-@keyframes boot { 50% { opacity: .4; } }
+/* 换岗：每次转四分之一圈，醒着的那只眼轮到下一个位置 */
+.boot-mark { width: 3rem; height: 3rem; animation: watch 3.6s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes watch { 0%, 10% { rotate: 0deg; } 25%, 35% { rotate: 90deg; } 50%, 60% { rotate: 180deg; } 75%, 85% { rotate: 270deg; } 100% { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
 .boot-error { text-align: center; max-width: 24rem; }
 .boot-error h1 { font-size: 1.375rem; font-weight: 600; margin-bottom: .5rem; }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 页头：与 Apollo 账户页同一个页头（UserHead + UserPage 的吸顶玻璃），只是第一行是本应用的导航。
-// 第一行：翎眼标 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
+// 第一行：四眼标 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
 // 静止时与页面融为一体；内容滚到它下面时，背后浮起下沿渐隐的模糊，再叠一层通栏直角的液态玻璃。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -105,9 +105,9 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   justify-content: space-between;
   gap: 1rem;
 }
-.mark { display: inline-flex; position: relative; color: var(--jus-color-global-icon-blue); }
+.mark { display: inline-flex; position: relative; }
 .mark::after { content: ""; position: absolute; inset: -14px; }
-.mark svg { height: max(1.25rem, 20px); }
+.mark svg { height: max(1.125rem, 18px); }
 .nav-items { display: flex; gap: 1.5625rem; align-items: center; min-width: 0; }
 .nav-item {
   font-weight: 600;
