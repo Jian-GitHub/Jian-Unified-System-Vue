@@ -464,6 +464,10 @@
     "muted": "通知オフ",
     "disabled": "無効",
     "agent": "エージェント {v}",
+    "phones": "iPhoneアプリ",
+    "phone_on": "通知オン",
+    "phone_off": "通知オフ",
+    "phone_seen": "最終利用 {at}",
     "account": "アカウント",
     "account_sub": "Apollo で管理",
     "sign_out": "ログアウト"

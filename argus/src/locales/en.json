@@ -464,6 +464,10 @@
     "muted": "Muted",
     "disabled": "Off",
     "agent": "Agent {v}",
+    "phones": "iPhone App",
+    "phone_on": "Notifications on",
+    "phone_off": "Notifications off",
+    "phone_seen": "Last opened {at}",
     "account": "Account",
     "account_sub": "Managed in Apollo",
     "sign_out": "Sign Out"

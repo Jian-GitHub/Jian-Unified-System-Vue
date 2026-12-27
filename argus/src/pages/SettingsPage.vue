@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 设置：服务器、服务、告警规则、通知渠道、账户。每一行点开就是它的编辑对话框。
+// 设置：服务器、服务、告警规则、通知渠道、手机应用、账户。每一行点开就是它的编辑对话框。
 
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,8 +10,8 @@ import Flag from '@/components/Flag.vue'
 import RuleDialog from '@/components/RuleDialog.vue'
 import ServerDialog from '@/components/ServerDialog.vue'
 import ServiceDialog from '@/components/ServiceDialog.vue'
-import { apolloUrl, explain, get, live, me, personName, serverName, signOut, type Channel, type Rule, type Server, type Service } from '@/api'
-import { plain, span } from '@/format'
+import { apolloUrl, del, explain, get, live, me, personName, serverName, signOut, type Channel, type Phone, type Rule, type Server, type Service } from '@/api'
+import { moment, plain, span } from '@/format'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -32,8 +32,25 @@ async function load() {
     failure.value = explain(e, t)
   }
 }
+
+// 登录过 iOS 应用的手机；丢了一台，在这里移除它就立刻什么都看不到。取不到就不显示，别的设置照用
+const phones = ref<Phone[]>([])
+const doubt = ref(0)
+const loadPhones = async () => (phones.value = (await get<{ phones: Phone[] }>('/phones')).phones)
+async function drop(id: number) {
+  if (doubt.value !== id) return void (doubt.value = id)
+  try {
+    await del(`/phones/${id}`)
+    await loadPhones()
+  } catch (e) {
+    failure.value = explain(e, t)
+  }
+  doubt.value = 0
+}
+
 onMounted(() => {
   load()
+  loadPhones().catch(() => {})
   // 两个列表的空状态直接带到各自的“添加”
   const add = route.query.add
   if (add === 'server') server.value = { open: true, item: null }
@@ -133,6 +150,16 @@ async function logout() {
         </div>
       </section>
     </template>
+
+    <section v-if="phones.length" class="section">
+      <div class="section-head"><h2 class="section-title">{{ t('settings.phones') }}</h2></div>
+      <div class="list">
+        <div v-for="p in phones" :key="p.id" class="row">
+          <div class="row-main"><div class="row-title">{{ p.name }}</div><div class="row-sub">{{ t(p.bell ? 'settings.phone_on' : 'settings.phone_off') }} · {{ t('settings.phone_seen', { at: moment(p.seen_at, locale) }) }}</div></div>
+          <button type="button" class="link" @click="drop(p.id)" @blur="doubt = 0">{{ t(doubt === p.id ? 'form.delete_sure' : 'form.delete') }}</button>
+        </div>
+      </div>
+    </section>
 
     <section class="section">
       <div class="section-head"><h2 class="section-title">{{ t('settings.account') }}</h2></div>

@@ -126,6 +126,14 @@ export interface Channel {
   enabled: boolean
 }
 
+/** 登录过 iOS 应用的手机；bell：开着通知。 */
+export interface Phone {
+  id: number
+  name: string
+  seen_at: number
+  bell: boolean
+}
+
 export interface Incident {
   id: number
   kind: 'rule' | 'service' | 'cert'

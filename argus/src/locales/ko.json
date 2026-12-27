@@ -464,6 +464,10 @@
     "muted": "알림 꺼짐",
     "disabled": "꺼짐",
     "agent": "에이전트 {v}",
+    "phones": "iPhone 앱",
+    "phone_on": "알림 켜짐",
+    "phone_off": "알림 꺼짐",
+    "phone_seen": "마지막 사용 {at}",
     "account": "계정",
     "account_sub": "Apollo에서 관리",
     "sign_out": "로그아웃"

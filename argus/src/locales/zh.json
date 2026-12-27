@@ -464,6 +464,10 @@
     "muted": "不通知",
     "disabled": "已停用",
     "agent": "探针 {v}",
+    "phones": "iPhone 应用",
+    "phone_on": "通知已开",
+    "phone_off": "通知未开",
+    "phone_seen": "最近打开 {at}",
     "account": "账户",
     "account_sub": "在 Apollo 管理",
     "sign_out": "退出登录"
