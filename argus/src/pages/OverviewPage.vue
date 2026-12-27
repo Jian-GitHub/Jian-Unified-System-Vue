@@ -100,7 +100,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 
     <div v-if="all.length" class="page-bar tools">
       <button v-if="services.length" type="button" class="tool" :aria-pressed="look.services" :aria-label="t('overview.services')" :title="t('overview.services')" @click="look.services = !look.services">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 13V9M7.800 15V5M12.200 13V7M16.500 14V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 13V9M7.8 15V5M12.2 13V7M16.5 14V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
       </button>
       <button type="button" class="tool rows" :aria-pressed="look.inline" :aria-label="t('overview.rows')" :title="t('overview.rows')" @click="look.inline = !look.inline">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
@@ -114,7 +114,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
     </div>
 
     <section v-if="showServices" class="section first" :aria-label="t('overview.services')">
-      <div class="pair">
+      <div class="trio">
         <ServiceCard v-for="s in services" :key="s.id" :service="s" :days="days[s.id] ?? []" />
       </div>
     </section>
@@ -144,17 +144,18 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 .clock b { display: inline-block; min-width: 4.4em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--jus-color-global-neutrals-text-primary); }
 .stale { margin-bottom: 1.25rem; }
 
-.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tile { height: 6.25rem; padding-block: 1rem; justify-content: space-between; align-items: stretch; }
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.tile .card-title { font-size: max(11px, .8125rem); line-height: 1.125rem; }
+.tile { height: 4.75rem; min-height: 0; padding-block: .625rem; justify-content: space-between; align-items: stretch; }
 .tile[aria-pressed="true"]:not(:first-child) { border-color: var(--jus-color-global-icon-blue); }
 .tile:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
-.n { display: flex; align-items: center; gap: .5rem; font-size: 1.625rem; font-weight: 600; line-height: 2rem; letter-spacing: -.02em; }
-.net { display: grid; gap: .125rem; font-variant-numeric: tabular-nums; font-size: max(11px, .8125rem); line-height: 1.125rem; }
+.n { display: flex; align-items: center; gap: .5rem; font-size: 1.375rem; font-weight: 600; line-height: 1.625rem; letter-spacing: -.02em; }
+.net { display: grid; gap: .125rem; font-variant-numeric: tabular-nums; font-size: max(11px, .8125rem); line-height: 1.0625rem; }
 .net > span { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; white-space: nowrap; }
 .totals { color: var(--jus-color-global-neutrals-text-secondary); }
 .speeds { font-weight: 600; }
 
-.tools { margin-top: 1.25rem; padding: 0; flex-wrap: nowrap; gap: .625rem; }
+.tools { margin-top: 1rem; padding: 0; flex-wrap: nowrap; gap: .625rem; }
 .tools .popup { flex: none; }
 .teams { flex: 0 1 auto; }
 .tool {
@@ -167,9 +168,10 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 .tool[aria-pressed="true"] { color: #fff; background: var(--jus-color-global-icon-blue); box-shadow: none; }
 .tool:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
 
-.section { margin-top: 1.25rem; }
-.section.first { margin-top: 1rem; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.section { margin-top: .75rem; }
+.section.first { margin-top: .75rem; }
+.pair, .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid { display: none; }
 .grid.shown { display: grid; }
 /* 表头与每一行同一组列宽 */
@@ -179,15 +181,13 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 
 @media (max-width: 979px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-  .tile { height: 5.5rem; padding-block: .875rem; }
+  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .tool.rows, .table { display: none; }
   .grid { display: grid; }
 }
 @media (max-width: 767px) {
-  .tile { height: 5.25rem; min-height: 0; padding-block: .75rem; }
-  .n { font-size: 1.375rem; line-height: 1.75rem; }
-  .tools { margin-top: 1rem; }
+  .trio { grid-template-columns: minmax(0, 1fr); }
   .net { font-size: 11px; line-height: 1rem; }
   .net > span { gap: .25rem; }
 }

@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { live, type Day } from '@/api'
 import { ms, uptime, when } from '@/format'
 
-const props = defineProps<{ days: Day[]; latency?: boolean; tall?: boolean }>()
+const props = defineProps<{ days: Day[]; latency?: boolean; tall?: boolean; /** 总览的小卡：不写首尾两行字，说明浮在条的下方。 */ compact?: boolean }>()
 const { t, locale } = useI18n()
 
 const cells = computed(() => {
@@ -40,11 +40,12 @@ function pick(e: PointerEvent) {
 </script>
 
 <template>
-  <div>
-    <div class="days" :class="{ tall }" role="img" :aria-label="label" @pointermove="pick" @pointerdown="pick" @pointerleave="at = null">
+  <div class="wrap">
+    <span v-if="compact && text" class="bubble" :style="at! < 15 ? { left: 0 } : { right: 0 }">{{ text }}</span>
+    <div class="days" :class="{ tall, compact }" role="img" :aria-label="label" @pointermove="pick" @pointerdown="pick" @pointerleave="at = null">
       <i v-for="(c, i) in cells" :key="i" :class="[c.level, { on: at === i }]" />
     </div>
-    <div class="scale">
+    <div v-if="!compact" class="scale">
       <template v-if="text"><span class="tip">{{ text }}</span></template>
       <template v-else><span>{{ t('service.days_ago_30') }}</span><span>{{ t('service.today') }}</span></template>
     </div>
@@ -52,7 +53,14 @@ function pick(e: PointerEvent) {
 </template>
 
 <style scoped>
+.wrap { position: relative; }
+.bubble {
+  position: absolute; top: calc(100% + .3125rem); z-index: 3; pointer-events: none; padding: .125rem .5rem; border-radius: .375rem; white-space: nowrap;
+  font-size: max(11px, .75rem); line-height: 1.125rem; font-variant-numeric: tabular-nums;
+  background: var(--jus-color-icarus-background); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+}
 .days { display: flex; gap: 2px; height: 1.5rem; }
+.days.compact { height: 1rem; }
 .days.tall { height: 2.25rem; gap: 3px; }
 .days i { flex: 1; border-radius: 2px; background: var(--argus-none); transition: transform .12s ease; }
 .days i.up { background: var(--argus-up); }
