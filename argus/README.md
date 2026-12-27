@@ -1,0 +1,35 @@
+# Argus 前端
+
+服务器与服务的状态面板，布局与交互参考哪吒面板。后端是 Rust 仓库里的 `argus` 服务；登录走 Apollo SSO，只有后端名单里的账户能进。
+
+## 结构（一个功能尽量只开两个文件）
+
+```
+src/
+  main.ts          路由、i18n（本应用 locales + 复用 Apollo 的外观/语言词条）
+  App.vue          启动：会话 → 实时画面；语言/明暗；离线与重试
+  api.ts           请求、错误文案 explain()、类型、登录态、实时画面 live（SSE，全应用一份）
+  format.ts        容量、速率、时长、日期、地区名
+  charts.ts        图表的系列色与取整
+  form.ts          编辑对话框共用的提交、报错、两次点击删除
+  appearance.ts    外观偏好与总览的显示选择（替代 Apollo 的 @/store）
+  pages/           总览、服务器、服务、事件、设置、登录问题/已退出
+  components/      ServerCard、ServiceCard、UptimeBars（30 天日条）、LineChart、LatencyPanel、四个编辑对话框……
+  locales/         zh / en / ja / ko，四份键完全一致
+```
+
+复用源码而不复制：`@apollo/*`（主题、背景、玻璃、设置胶囊）与 `@heph/*`（页面骨架、对话框、输入框）指向相邻应用的 `src`。界面规范以 `apollo/DESIGN-RULES.md` 为准；与哪吒的布局冲突时以哪吒为先。
+
+## 开发
+
+```sh
+npm install
+ARGUS_API_TARGET=http://localhost:21700 npm run dev   # http://localhost:16173，/api 代理到本地 argus
+npm run build
+```
+
+`VITE_APOLLO_URL` 可选：Apollo 账户页地址；不设时生产域名自动推导。
+
+## 部署
+
+Cloudflare Pages。`functions/api/[[path]].ts` 把 `/api/*` 转发到 `API_BASE_URL`（Pages 环境变量），保留登录回调的 302 与 Cookie，并逐块转发实时推送。探针不经过这里，直接上报到后端的 `agent_url`。

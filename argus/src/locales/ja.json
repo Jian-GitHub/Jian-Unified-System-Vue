@@ -1,0 +1,344 @@
+{
+  "common": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "saving": "保存中…",
+    "done": "完了",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "invalid": "受け付けられない項目があります。確認してからもう一度保存してください。",
+    "offline_title": "Argus に接続できません",
+    "offline_body": "ネットワークまたはサービスが一時的に利用できません。しばらくしてからお試しください。",
+    "stale": "Argus との接続が切れました。表示は切断前のものです。再接続中…",
+    "not_found": "この項目はもう存在しません。別の場所で削除された可能性があります。",
+    "rate_limited": "リクエストが多すぎます。少し待ってからもう一度お試しください。"
+  },
+  "auth": {
+    "again": "もう一度ログイン",
+    "denied_title": "ログインが完了しませんでした",
+    "denied_body": "Apollo がこのログインを許可しませんでした。誤操作なら、もう一度ログインしてください。",
+    "invalid_callback_title": "ログインのリンクが無効です",
+    "invalid_callback_body": "このログインは期限切れか、二度開かれました。もう一度ログインしてください。",
+    "unavailable_title": "Apollo が一時的に利用できません",
+    "unavailable_body": "アカウントサービスが応答していません。しばらくしてからお試しください。",
+    "signed_out_title": "サインアウトしました",
+    "signed_out_body": "Argus からサインアウトしました。Apollo アカウントはサインインしたままです。すべてのアプリから出るには Apollo でサインアウトしてください。",
+    "not_admin_title": "このアカウントでは Argus を開けません",
+    "not_admin_body": "Argus は登録されたアカウントだけが使えます。別のアカウントでログインするか、設定に追加してください。"
+  },
+  "nav": {
+    "label": "Argus",
+    "overview": "概要",
+    "incidents": "イベント",
+    "settings": "設定",
+    "open": "{n} 件発生中",
+    "back": "概要に戻る"
+  },
+  "overview": {
+    "total": "サーバー総数",
+    "online": "オンライン",
+    "offline": "オフライン",
+    "network": "ネットワーク",
+    "services": "サービス",
+    "servers": "サーバー",
+    "server": "サーバー",
+    "rows": "行で表示",
+    "team": "グループ",
+    "all_teams": "すべて",
+    "sort": "並べ替え",
+    "sorts": {
+      "default": "既定の順",
+      "name": "名前",
+      "cpu": "CPU",
+      "mem": "メモリ",
+      "disk": "ディスク",
+      "up": "アップロード",
+      "down": "ダウンロード",
+      "total": "累計転送量"
+    },
+    "empty_title": "サーバーがまだありません",
+    "empty_body": "1 台追加してコマンドを 1 つ実行すると、数秒でここに表示されます。",
+    "none": "条件に合うサーバーはありません。",
+    "none_offline": "オフラインのサーバーはありません。"
+  },
+  "metric": {
+    "short": {
+      "os": "OS",
+      "uptime": "稼働",
+      "cpu": "CPU",
+      "mem": "メモリ",
+      "disk": "容量",
+      "up": "上り",
+      "down": "下り",
+      "total_up": "上り累計",
+      "total_down": "下り累計"
+    },
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "memory_swap": "メモリとスワップ",
+    "swap": "スワップ",
+    "disk": "ディスク",
+    "network": "ネットワーク",
+    "upload": "アップロード",
+    "download": "ダウンロード",
+    "processes": "プロセス",
+    "connections": "接続"
+  },
+  "range": {
+    "label": "期間",
+    "live": "リアルタイム",
+    "1d": "1 日",
+    "7d": "7 日",
+    "30d": "30 日"
+  },
+  "server": {
+    "online": "オンライン",
+    "offline": "オフライン",
+    "missing": "サーバー",
+    "last_seen": "最終確認 {ago}前",
+    "never_seen": "最初の報告を待っています",
+    "never_seen_body": "このサーバーはまだ報告していません。インストールコマンドを実行してください。失くした場合は設定でキーを再発行できます。",
+    "expired": "期限切れ",
+    "renew_in": "残り {n} 日",
+    "total_up": "累計アップロード",
+    "total_down": "累計ダウンロード",
+    "up_for": "稼働 {span}",
+    "load": "負荷 {v}",
+    "view": "表示",
+    "tab": {
+      "detail": "詳細",
+      "network": "ネットワーク"
+    },
+    "cores": "{n} コア",
+    "no_history": "この期間のデータはありません",
+    "no_network": "このサーバーはまだサービスを監視していません。設定でサービスを編集し、監視元として選んでください。",
+    "fact": {
+      "up_for": "稼働時間",
+      "os": "OS",
+      "kernel": "カーネル",
+      "arch": "アーキテクチャ",
+      "cpu": "プロセッサ",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "temp": "温度",
+      "total_up": "累計アップロード",
+      "total_down": "累計ダウンロード",
+      "region": "地域",
+      "team": "グループ",
+      "plan": "プラン",
+      "expires": "更新期限",
+      "boot": "起動日時",
+      "seen": "最終報告"
+    },
+    "edit": "サーバーを編集",
+    "f": {
+      "team": "グループ（任意）",
+      "region": "地域コード（任意）",
+      "region_hint": "JP、NZ のような 2 文字。国旗の表示に使います。",
+      "plan": "プラン・メモ（任意）",
+      "expires": "更新期限（任意）"
+    },
+    "err": {
+      "region": "2 文字の国・地域コードを入力してください。"
+    },
+    "install_title": "サーバーで実行",
+    "install_body": "sudo を使えるユーザーで一度実行します。起動時に自動で始まるサービスとして入ります。",
+    "install_once": "コマンドにはこのサーバーのキーが含まれ、表示は一度だけです。失くしたら編集画面で再発行できます。",
+    "waiting": "接続を待っています…",
+    "connected": "接続しました",
+    "rekey": "キーを再発行",
+    "rekey_sure": "再発行を確定",
+    "confirm": {
+      "rekey": "古いキーはすぐに無効になり、サーバーでインストールコマンドの再実行が必要です。",
+      "remove": "履歴も一緒に削除され、元に戻せません。"
+    }
+  },
+  "service": {
+    "state": {
+      "up": "正常",
+      "partial": "一部異常",
+      "down": "停止",
+      "waiting": "初回監視待ち",
+      "paused": "一時停止"
+    },
+    "kind": {
+      "http": "HTTP",
+      "tcp": "TCP ポート",
+      "ping": "Ping",
+      "metric": "Prometheus メトリクス"
+    },
+    "uptime_30": "直近 30 日の稼働率 {v}",
+    "no_data": "データなし",
+    "failed_n": "失敗 {n} 回",
+    "days_ago_30": "30 日前",
+    "today": "今日",
+    "rate": {
+      "today": "今日",
+      "d7": "直近 7 日",
+      "d30": "直近 30 日"
+    },
+    "missing": "サービス",
+    "panel": "Argus 本体",
+    "fact": {
+      "kind": "監視方法",
+      "every": "間隔",
+      "target": "対象",
+      "expect": "期待値",
+      "cert": "証明書の残り"
+    },
+    "cert_expired": "期限切れ",
+    "days_left": "{n} 日",
+    "seen_from": "監視元",
+    "ago": "{span}前",
+    "failed": "失敗",
+    "paused_body": "監視は一時停止中です。",
+    "waiting_body": "最初の結果を待っています。",
+    "latency": "レイテンシ",
+    "no_latency": "この期間のデータはありません。",
+    "loss": "失敗 {v}",
+    "edit": "サービスを編集",
+    "confirm_remove": "稼働率とレイテンシの履歴も削除され、元に戻せません。",
+    "f": {
+      "kind": "監視方法",
+      "target": {
+        "http": "URL",
+        "tcp": "ホスト:ポート",
+        "ping": "ホスト名または IP",
+        "metric": "PromQL（0 より大きければ正常）"
+      },
+      "expect": "期待する内容（任意）",
+      "every": "間隔（秒）",
+      "timeout": "制限（秒）",
+      "tolerance": "通知までの失敗",
+      "notify": "停止時に通知",
+      "paused": "監視を一時停止"
+    },
+    "err": {
+      "http": "http:// または https:// で始まる URL を入力してください。",
+      "tcp": "example.com:443 のように入力してください。",
+      "ping": "ホスト名か IP だけを入力してください。",
+      "metric": "PromQL を入力してください。",
+      "from": "監視元を 1 つ以上選んでください。"
+    }
+  },
+  "rule": {
+    "metric": {
+      "offline": "オフライン",
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "load": "コアあたりの負荷",
+      "net_in": "ダウンロード速度",
+      "net_out": "アップロード速度",
+      "connections": "接続数",
+      "temperature": "温度"
+    },
+    "at_once": "すぐに",
+    "for": "{span}続いたら",
+    "scope": {
+      "all": "すべてのサーバー",
+      "some": "選んだサーバー"
+    },
+    "edit": "ルールを編集",
+    "f": {
+      "metric": "指標",
+      "above": "超えたら（{u}）",
+      "for": "継続時間",
+      "scope": "対象"
+    },
+    "no_unit": "数値",
+    "load_hint": "1 分間の負荷をコア数で割った値。1 で使い切った状態です。",
+    "err": {
+      "servers": "サーバーを 1 台以上選んでください。"
+    },
+    "unit": {
+      "offline": "",
+      "cpu": "%",
+      "memory": "%",
+      "disk": "%",
+      "load": "",
+      "net_in": " MB/s",
+      "net_out": " MB/s",
+      "connections": "",
+      "temperature": " °C"
+    }
+  },
+  "incident": {
+    "open": "発生中",
+    "past": "解決済み",
+    "service": "サービス停止",
+    "cert": "証明書の期限が近い",
+    "rule": {
+      "offline": "オフライン",
+      "cpu": "CPU 使用率が高い",
+      "memory": "メモリ使用率が高い",
+      "disk": "ディスクの空きが少ない",
+      "load": "負荷が高い",
+      "net_in": "受信量が多い",
+      "net_out": "送信量が多い",
+      "connections": "接続数が多い",
+      "temperature": "温度が高い"
+    },
+    "over": "{v}（しきい値 {a}）",
+    "lasted": "{span}継続",
+    "more": "以前のもの",
+    "none_title": "異常ありません",
+    "none_body": "サーバーのオフライン、しきい値の超過、サービスの停止がここに記録されます。"
+  },
+  "channel": {
+    "kind": {
+      "mail": "メール",
+      "custom": "カスタム Webhook"
+    },
+    "edit": "通知先を編集",
+    "f": {
+      "kind": "種類",
+      "url": "URL",
+      "body": "本文（JSON）",
+      "body_hint": "{list} は通知の件名・詳細・時刻に置き換わります。"
+    },
+    "mail_sub": "管理者の Apollo メール",
+    "mail_hint": "Hermes が各管理者の Apollo メールアドレスに送ります。",
+    "err": {
+      "url": "URL をすべて入力し、山括弧の部分を置き換えてください。",
+      "fill": "山括弧の部分を置き換えてください。",
+      "body": "有効な JSON ではありません。"
+    },
+    "test": "保存してテスト",
+    "test_ok": "送信し、受け付けられました。",
+    "test_mail": "Hermes に渡しました。まもなくメールが届きます。",
+    "test_failed": "送信できませんでした：{e}"
+  },
+  "form": {
+    "name": "名前",
+    "sort": "並び順",
+    "sort_hint": "大きい数字が先に並びます。",
+    "required": "入力してください。",
+    "number": "数字を入力してください。",
+    "between": "{a}〜{b} の範囲で入力してください。",
+    "enabled": "有効",
+    "copy": "コマンドをコピー",
+    "copied": "コピーしました",
+    "delete": "削除",
+    "delete_sure": "削除を確定"
+  },
+  "settings": {
+    "add": "追加",
+    "add_server": "サーバーを追加",
+    "add_service": "サービスを追加",
+    "add_rule": "ルールを追加",
+    "add_channel": "通知先を追加",
+    "rules": "通知ルール",
+    "rules_empty": "ルールがないため、サーバーがオフラインになっても通知されません。",
+    "channels": "通知先",
+    "channels_empty": "通知先がないため、イベントに記録されるだけです。",
+    "services_empty": "URL、ポート、ホスト、メトリクスを追加すると、Argus が定期的に監視します。",
+    "muted": "通知オフ",
+    "disabled": "無効",
+    "agent": "エージェント {v}",
+    "account": "アカウント",
+    "account_sub": "Apollo で管理",
+    "sign_out": "ログアウト"
+  }
+}

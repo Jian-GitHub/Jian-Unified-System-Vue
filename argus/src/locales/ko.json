@@ -1,0 +1,344 @@
+{
+  "common": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "cancel": "취소",
+    "save": "저장",
+    "saving": "저장 중…",
+    "done": "완료",
+    "failed": "실패했습니다. 다시 시도해 주세요.",
+    "invalid": "받아들여지지 않은 항목이 있습니다. 확인한 뒤 다시 저장하세요.",
+    "offline_title": "Argus에 연결할 수 없습니다",
+    "offline_body": "네트워크나 서비스를 잠시 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+    "stale": "Argus와의 연결이 끊겼습니다. 끊기기 전 화면입니다. 다시 연결하는 중…",
+    "not_found": "이 항목은 더 이상 없습니다. 다른 곳에서 삭제되었을 수 있습니다.",
+    "rate_limited": "요청이 너무 많습니다. 잠시 후 다시 시도하세요."
+  },
+  "auth": {
+    "again": "다시 로그인",
+    "denied_title": "로그인을 마치지 못했습니다",
+    "denied_body": "Apollo가 이 로그인을 허용하지 않았습니다. 실수였다면 다시 로그인하세요.",
+    "invalid_callback_title": "로그인 링크가 만료되었습니다",
+    "invalid_callback_body": "이 로그인은 만료되었거나 두 번 열렸습니다. 한 번 더 로그인하세요.",
+    "unavailable_title": "Apollo를 잠시 사용할 수 없습니다",
+    "unavailable_body": "계정 서비스가 응답하지 않습니다. 잠시 후 다시 시도하세요.",
+    "signed_out_title": "로그아웃됨",
+    "signed_out_body": "Argus에서 로그아웃했습니다. Apollo 계정은 계속 로그인되어 있습니다. 모든 앱에서 나가려면 Apollo에서 로그아웃하세요.",
+    "not_admin_title": "이 계정으로는 Argus를 열 수 없습니다",
+    "not_admin_body": "Argus는 등록된 계정만 사용할 수 있습니다. 다른 계정으로 로그인하거나 설정에 추가하세요."
+  },
+  "nav": {
+    "label": "Argus",
+    "overview": "개요",
+    "incidents": "이벤트",
+    "settings": "설정",
+    "open": "{n}건 진행 중",
+    "back": "개요로 돌아가기"
+  },
+  "overview": {
+    "total": "전체 서버",
+    "online": "온라인",
+    "offline": "오프라인",
+    "network": "네트워크",
+    "services": "서비스",
+    "servers": "서버",
+    "server": "서버",
+    "rows": "행으로 보기",
+    "team": "그룹",
+    "all_teams": "전체",
+    "sort": "정렬",
+    "sorts": {
+      "default": "기본 순서",
+      "name": "이름",
+      "cpu": "CPU",
+      "mem": "메모리",
+      "disk": "디스크",
+      "up": "업로드",
+      "down": "다운로드",
+      "total": "누적 트래픽"
+    },
+    "empty_title": "아직 서버가 없습니다",
+    "empty_body": "한 대를 추가하고 명령 하나를 실행하면 몇 초 안에 여기에 나타납니다.",
+    "none": "조건에 맞는 서버가 없습니다.",
+    "none_offline": "오프라인 서버가 없습니다."
+  },
+  "metric": {
+    "short": {
+      "os": "OS",
+      "uptime": "가동",
+      "cpu": "CPU",
+      "mem": "메모리",
+      "disk": "디스크",
+      "up": "업로드",
+      "down": "다운로드",
+      "total_up": "총 업로드",
+      "total_down": "총 다운로드"
+    },
+    "cpu": "CPU",
+    "memory": "메모리",
+    "memory_swap": "메모리와 스왑",
+    "swap": "스왑",
+    "disk": "디스크",
+    "network": "네트워크",
+    "upload": "업로드",
+    "download": "다운로드",
+    "processes": "프로세스",
+    "connections": "연결"
+  },
+  "range": {
+    "label": "기간",
+    "live": "실시간",
+    "1d": "1일",
+    "7d": "7일",
+    "30d": "30일"
+  },
+  "server": {
+    "online": "온라인",
+    "offline": "오프라인",
+    "missing": "서버",
+    "last_seen": "{ago} 전 마지막 확인",
+    "never_seen": "첫 보고를 기다리는 중",
+    "never_seen_body": "이 서버는 아직 보고한 적이 없습니다. 설치 명령을 실행하세요. 잃어버렸다면 설정에서 새 키를 발급하세요.",
+    "expired": "만료됨",
+    "renew_in": "{n}일 남음",
+    "total_up": "누적 업로드",
+    "total_down": "누적 다운로드",
+    "up_for": "가동 {span}",
+    "load": "부하 {v}",
+    "view": "보기",
+    "tab": {
+      "detail": "상세",
+      "network": "네트워크"
+    },
+    "cores": "{n}코어",
+    "no_history": "이 기간의 데이터가 없습니다",
+    "no_network": "이 서버는 아직 서비스를 점검하지 않습니다. 설정에서 서비스를 편집해 점검 위치로 선택하세요.",
+    "fact": {
+      "up_for": "가동 시간",
+      "os": "운영체제",
+      "kernel": "커널",
+      "arch": "아키텍처",
+      "cpu": "프로세서",
+      "memory": "메모리",
+      "disk": "디스크",
+      "temp": "온도",
+      "total_up": "누적 업로드",
+      "total_down": "누적 다운로드",
+      "region": "지역",
+      "team": "그룹",
+      "plan": "요금제",
+      "expires": "만료일",
+      "boot": "부팅 시각",
+      "seen": "마지막 보고"
+    },
+    "edit": "서버 편집",
+    "f": {
+      "team": "그룹(선택)",
+      "region": "지역 코드(선택)",
+      "region_hint": "JP, NZ 같은 두 글자. 국기 표시에 씁니다.",
+      "plan": "요금제·메모(선택)",
+      "expires": "만료일(선택)"
+    },
+    "err": {
+      "region": "두 글자 국가·지역 코드를 입력하세요."
+    },
+    "install_title": "서버에서 실행",
+    "install_body": "sudo 권한이 있는 사용자로 한 번 실행하세요. 부팅 시 자동 시작되는 서비스로 설치됩니다.",
+    "install_once": "명령에는 이 서버의 키가 들어 있으며 한 번만 표시됩니다. 잃어버리면 편집에서 새로 발급하세요.",
+    "waiting": "연결을 기다리는 중…",
+    "connected": "연결됨",
+    "rekey": "새 키 발급",
+    "rekey_sure": "발급 확인",
+    "confirm": {
+      "rekey": "이전 키는 즉시 무효가 되며 서버에서 설치 명령을 다시 실행해야 합니다.",
+      "remove": "기록도 함께 삭제되며 복구할 수 없습니다."
+    }
+  },
+  "service": {
+    "state": {
+      "up": "정상",
+      "partial": "일부 이상",
+      "down": "중단",
+      "waiting": "첫 점검 대기",
+      "paused": "일시 중지"
+    },
+    "kind": {
+      "http": "HTTP",
+      "tcp": "TCP 포트",
+      "ping": "Ping",
+      "metric": "Prometheus 지표"
+    },
+    "uptime_30": "최근 30일 가용률 {v}",
+    "no_data": "데이터 없음",
+    "failed_n": "실패 {n}회",
+    "days_ago_30": "30일 전",
+    "today": "오늘",
+    "rate": {
+      "today": "오늘",
+      "d7": "최근 7일",
+      "d30": "최근 30일"
+    },
+    "missing": "서비스",
+    "panel": "Argus 자체",
+    "fact": {
+      "kind": "점검 방식",
+      "every": "간격",
+      "target": "대상",
+      "expect": "기대값",
+      "cert": "인증서 잔여"
+    },
+    "cert_expired": "만료됨",
+    "days_left": "{n}일",
+    "seen_from": "점검 위치",
+    "ago": "{span} 전",
+    "failed": "실패",
+    "paused_body": "점검이 일시 중지되었습니다.",
+    "waiting_body": "첫 결과를 기다리는 중입니다.",
+    "latency": "지연 시간",
+    "no_latency": "이 기간의 데이터가 없습니다.",
+    "loss": "실패 {v}",
+    "edit": "서비스 편집",
+    "confirm_remove": "가용률과 지연 기록도 함께 삭제되며 복구할 수 없습니다.",
+    "f": {
+      "kind": "점검 방식",
+      "target": {
+        "http": "URL",
+        "tcp": "호스트:포트",
+        "ping": "호스트 이름 또는 IP",
+        "metric": "PromQL(0보다 크면 정상)"
+      },
+      "expect": "기대 내용(선택)",
+      "every": "간격(초)",
+      "timeout": "제한(초)",
+      "tolerance": "알림 실패 횟수",
+      "notify": "중단 시 알림",
+      "paused": "점검 일시 중지"
+    },
+    "err": {
+      "http": "http:// 또는 https://로 시작하는 URL을 입력하세요.",
+      "tcp": "example.com:443처럼 입력하세요.",
+      "ping": "호스트 이름이나 IP만 입력하세요.",
+      "metric": "PromQL을 입력하세요.",
+      "from": "점검 위치를 하나 이상 선택하세요."
+    }
+  },
+  "rule": {
+    "metric": {
+      "offline": "오프라인",
+      "cpu": "CPU",
+      "memory": "메모리",
+      "disk": "디스크",
+      "load": "코어당 부하",
+      "net_in": "다운로드 속도",
+      "net_out": "업로드 속도",
+      "connections": "연결 수",
+      "temperature": "온도"
+    },
+    "at_once": "즉시",
+    "for": "{span} 지속",
+    "scope": {
+      "all": "모든 서버",
+      "some": "선택한 서버"
+    },
+    "edit": "규칙 편집",
+    "f": {
+      "metric": "지표",
+      "above": "초과({u})",
+      "for": "지속 시간",
+      "scope": "대상"
+    },
+    "no_unit": "값",
+    "load_hint": "1분 부하를 코어 수로 나눈 값. 1이면 꽉 찬 상태입니다.",
+    "err": {
+      "servers": "서버를 하나 이상 선택하세요."
+    },
+    "unit": {
+      "offline": "",
+      "cpu": "%",
+      "memory": "%",
+      "disk": "%",
+      "load": "",
+      "net_in": " MB/s",
+      "net_out": " MB/s",
+      "connections": "",
+      "temperature": " °C"
+    }
+  },
+  "incident": {
+    "open": "진행 중",
+    "past": "해결됨",
+    "service": "서비스 중단",
+    "cert": "인증서 만료 임박",
+    "rule": {
+      "offline": "오프라인",
+      "cpu": "CPU 높음",
+      "memory": "메모리 높음",
+      "disk": "디스크 부족",
+      "load": "부하 높음",
+      "net_in": "다운로드 트래픽 높음",
+      "net_out": "업로드 트래픽 높음",
+      "connections": "연결 수 과다",
+      "temperature": "온도 높음"
+    },
+    "over": "{v}, 기준 {a} 초과",
+    "lasted": "{span} 지속",
+    "more": "이전 항목",
+    "none_title": "이상 없음",
+    "none_body": "서버 오프라인, 임계값 초과, 서비스 중단이 여기에 기록됩니다."
+  },
+  "channel": {
+    "kind": {
+      "mail": "이메일",
+      "custom": "사용자 지정 Webhook"
+    },
+    "edit": "알림 채널 편집",
+    "f": {
+      "kind": "종류",
+      "url": "URL",
+      "body": "본문(JSON)",
+      "body_hint": "{list}는 알림의 제목, 내용, 시각으로 바뀝니다."
+    },
+    "mail_sub": "관리자의 Apollo 이메일",
+    "mail_hint": "Hermes가 각 관리자의 Apollo 이메일로 보냅니다.",
+    "err": {
+      "url": "전체 URL을 입력하고 꺾쇠 안의 부분을 바꾸세요.",
+      "fill": "꺾쇠 안의 부분을 바꾸세요.",
+      "body": "올바른 JSON이 아닙니다."
+    },
+    "test": "저장하고 테스트",
+    "test_ok": "전송했으며 상대가 받았습니다.",
+    "test_mail": "Hermes에 전달했습니다. 잠시 후 메일을 확인하세요.",
+    "test_failed": "전송하지 못했습니다: {e}"
+  },
+  "form": {
+    "name": "이름",
+    "sort": "정렬 순서",
+    "sort_hint": "숫자가 클수록 앞에 옵니다.",
+    "required": "입력해야 합니다.",
+    "number": "숫자를 입력하세요.",
+    "between": "{a}~{b} 사이로 입력하세요.",
+    "enabled": "사용",
+    "copy": "명령 복사",
+    "copied": "복사됨",
+    "delete": "삭제",
+    "delete_sure": "삭제 확인"
+  },
+  "settings": {
+    "add": "추가",
+    "add_server": "서버 추가",
+    "add_service": "서비스 추가",
+    "add_rule": "규칙 추가",
+    "add_channel": "알림 채널 추가",
+    "rules": "알림 규칙",
+    "rules_empty": "규칙이 없어 서버가 오프라인이 되어도 알리지 않습니다.",
+    "channels": "알림 채널",
+    "channels_empty": "채널이 없어 알림은 이벤트에만 기록됩니다.",
+    "services_empty": "URL, 포트, 호스트, 지표를 추가하면 Argus가 주기적으로 점검합니다.",
+    "muted": "알림 꺼짐",
+    "disabled": "꺼짐",
+    "agent": "에이전트 {v}",
+    "account": "계정",
+    "account_sub": "Apollo에서 관리",
+    "sign_out": "로그아웃"
+  }
+}

@@ -1,0 +1,108 @@
+<script setup lang="ts">
+// 哪吒的服务器卡：第一行状态点、国旗、名字；下面五列此刻的读数，占用率带一条细进度；网速下面是开机以来的累计；右上角是运行时间与快到的续费。
+// inline = 行视图里的一行，同样的内容摊平成一行。
+
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Flag from '@/components/Flag.vue'
+import { live, type Server } from '@/api'
+import { bytes, daysUntil, percent, share, span, speed } from '@/format'
+
+const props = defineProps<{ server: Server; inline?: boolean }>()
+const { t, locale } = useI18n()
+
+const s = computed(() => props.server)
+const meters = computed(() => {
+  const { state: x, host: h } = s.value
+  if (!x) return []
+  return [
+    { key: 'cpu', value: x.cpu },
+    { key: 'mem', value: share(x.mem, h?.mem_total ?? 0) },
+    { key: 'disk', value: share(x.disk, h?.disk_total ?? 0) },
+  ].map((m) => ({ ...m, level: m.value > 90 ? 'down' : m.value > 70 ? 'warn' : 'up' }))
+})
+const up = computed(() => (s.value.host?.boot ? span(live.now() - s.value.host.boot, locale.value) : ''))
+const gone = computed(() =>
+  s.value.last_seen ? t('server.last_seen', { ago: span(live.now() - s.value.last_seen, locale.value, 'long') }) : t('server.never_seen'),
+)
+// 续费只在快到了的时候说
+const renew = computed(() => {
+  if (!s.value.expires_on) return null
+  const n = daysUntil(s.value.expires_on)
+  return n > 30 ? null : { late: n < 0, text: n < 0 ? t('server.expired') : t('server.renew_in', { n }, n) }
+})
+</script>
+
+<template>
+  <router-link :to="`/servers/${s.id}`" :class="inline ? ['row', 'line'] : ['card', 'srv']">
+    <div class="who">
+      <span class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" role="img" :aria-label="t(s.online ? 'server.online' : 'server.offline')" />
+      <Flag v-if="s.region" :code="s.region" />
+      <span class="name">{{ s.name }}</span>
+      <span v-if="!inline && (renew || (s.state && up))" class="chips">
+        <span v-if="renew" class="chip" :class="renew.late ? 'late' : 'soon'">{{ renew.text }}</span>
+        <span v-if="s.state && up" class="chip">{{ t('server.up_for', { span: up }) }}</span>
+      </span>
+    </div>
+    <div v-if="s.state" class="figures">
+      <div v-if="inline" class="fig"><span class="v">{{ s.host?.os.split(' ')[0] || '—' }}</span></div>
+      <div v-if="inline" class="fig"><span class="v">{{ up || '—' }}</span></div>
+      <div v-for="m in meters" :key="m.key" class="fig">
+        <span v-if="!inline" class="k">{{ t(`metric.short.${m.key}`) }}</span>
+        <span class="v">{{ percent(m.value) }}</span>
+        <span class="meter" :class="m.level"><i :style="{ width: `${m.value}%` }" /></span>
+      </div>
+      <div class="fig"><span v-if="!inline" class="k">{{ t('metric.short.up') }}</span><span class="v">{{ speed(s.state.net_out_speed) }}</span><span v-if="!inline" class="k" :title="t('server.total_up')">{{ bytes(s.state.net_out) }}</span></div>
+      <div class="fig"><span v-if="!inline" class="k">{{ t('metric.short.down') }}</span><span class="v">{{ speed(s.state.net_in_speed) }}</span><span v-if="!inline" class="k" :title="t('server.total_down')">{{ bytes(s.state.net_in) }}</span></div>
+      <div v-if="inline" class="fig"><span class="v">{{ bytes(s.state.net_out) }}</span></div>
+      <div v-if="inline" class="fig"><span class="v">{{ bytes(s.state.net_in) }}</span></div>
+    </div>
+    <p v-else class="gone">{{ gone }}</p>
+  </router-link>
+</template>
+
+<style scoped>
+.who { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.name { font-weight: 600; font-size: max(12px, .9375rem); line-height: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.figures { display: grid; }
+.fig { min-width: 0; display: flex; flex-direction: column; gap: .1875rem; }
+.k { font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; }
+.v { font-size: max(11px, .75rem); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter { display: block; height: 3px; border-radius: 2px; background: var(--argus-none); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 2px; background: var(--argus-up); transition: width .6s ease; }
+.meter.warn i { background: var(--argus-warn); }
+.meter.down i { background: var(--argus-down); }
+.gone { margin: 0; font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
+
+/* 卡片 */
+.srv { height: auto; min-height: 7.25rem; padding: .875rem calc(1.25rem - 1px); justify-content: flex-start; gap: .75rem; }
+.srv .figures { grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 1.35fr)); gap: .875rem; }
+.srv .meter { margin-top: .4375rem; }
+.chips { margin-left: auto; display: flex; gap: .375rem; flex: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: .25rem; height: 1.25rem; padding: 0 .4375rem; border-radius: .375rem; white-space: nowrap;
+  font-size: max(11px, .6875rem); font-variant-numeric: tabular-nums; color: var(--jus-color-global-neutrals-text-secondary);
+  background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 10%, transparent);
+}
+.chip.soon { color: color-mix(in srgb, var(--argus-warn) 45%, var(--jus-color-global-neutrals-text-primary)); background: color-mix(in srgb, var(--argus-warn) 20%, transparent); }
+.chip.late { color: var(--jus-color-global-functional-error-text); background: color-mix(in srgb, var(--argus-down) 14%, transparent); }
+
+/* 行：列宽与 OverviewPage 里的表头一致（--cols） */
+.line { display: grid; grid-template-columns: minmax(0, 1fr) var(--w); gap: 1rem; min-height: 3rem; }
+.line .figures { grid-template-columns: var(--cols); gap: .875rem; align-items: center; }
+.line .gone { text-align: right; }
+
+@media (max-width: 767px) {
+  .srv { padding: .875rem calc(1rem - 1px); min-height: 0; border-radius: 1rem; }
+  .srv .figures { gap: .625rem; }
+}
+/* 再窄，名字要紧：运行时间让位（详情里有），读数分成两行 */
+@media (max-width: 479px) { .chip + .chip { display: none; } }
+@media (max-width: 374px) {
+  .chip:not(.soon, .late) { display: none; }
+  .srv .figures { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .srv .fig { grid-column: span 2; }
+  .srv .fig:nth-child(n + 4) { grid-column: span 3; }
+}
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+</style>

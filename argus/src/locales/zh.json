@@ -1,0 +1,344 @@
+{
+  "common": {
+    "loading": "正在加载…",
+    "retry": "重试",
+    "cancel": "取消",
+    "save": "保存",
+    "saving": "正在保存…",
+    "done": "完成",
+    "failed": "没有成功，请再试一次。",
+    "invalid": "有一项内容没有被接受，检查一下再保存。",
+    "offline_title": "暂时连不上 Argus",
+    "offline_body": "网络或服务暂时不可用，稍后重试。",
+    "stale": "与 Argus 的连接断了，下面是断开前的画面。正在重新连接…",
+    "not_found": "这一项已经不存在了，可能在别处被删除。",
+    "rate_limited": "刚才的请求太多了，稍等一下再试。"
+  },
+  "auth": {
+    "again": "重新登录",
+    "denied_title": "没有完成登录",
+    "denied_body": "Apollo 没有授权这次登录。如果是误操作，重新登录即可。",
+    "invalid_callback_title": "登录链接已失效",
+    "invalid_callback_body": "这次登录的回调已过期或被打开了两次。重新登录一次。",
+    "unavailable_title": "Apollo 暂时不可用",
+    "unavailable_body": "账户服务暂时没有响应，稍后再试。",
+    "signed_out_title": "已退出",
+    "signed_out_body": "你已退出 Argus。Apollo 账户仍然登录着；要退出所有应用，请在 Apollo 里退出。",
+    "not_admin_title": "这个账户不能查看 Argus",
+    "not_admin_body": "Argus 只对名单里的账户开放。换一个账户登录，或在配置里加上它。"
+  },
+  "nav": {
+    "label": "Argus",
+    "overview": "总览",
+    "incidents": "事件",
+    "settings": "设置",
+    "open": "{n} 件正在发生",
+    "back": "返回总览"
+  },
+  "overview": {
+    "total": "服务器总数",
+    "online": "在线服务器",
+    "offline": "离线服务器",
+    "network": "网络",
+    "services": "服务",
+    "servers": "服务器",
+    "server": "服务器",
+    "rows": "按行显示",
+    "team": "分组",
+    "all_teams": "全部",
+    "sort": "排序",
+    "sorts": {
+      "default": "默认顺序",
+      "name": "名称",
+      "cpu": "CPU",
+      "mem": "内存",
+      "disk": "磁盘",
+      "up": "上传速度",
+      "down": "下载速度",
+      "total": "累计流量"
+    },
+    "empty_title": "还没有服务器",
+    "empty_body": "添加一台，在它上面运行一条命令，几秒后就会出现在这里。",
+    "none": "没有符合条件的服务器。",
+    "none_offline": "没有离线的服务器。"
+  },
+  "metric": {
+    "short": {
+      "os": "系统",
+      "uptime": "运行",
+      "cpu": "CPU",
+      "mem": "内存",
+      "disk": "存储",
+      "up": "上传",
+      "down": "下载",
+      "total_up": "总上传",
+      "total_down": "总下载"
+    },
+    "cpu": "CPU",
+    "memory": "内存",
+    "memory_swap": "内存与交换",
+    "swap": "交换",
+    "disk": "磁盘",
+    "network": "网络",
+    "upload": "上传",
+    "download": "下载",
+    "processes": "进程",
+    "connections": "连接"
+  },
+  "range": {
+    "label": "时间范围",
+    "live": "实时",
+    "1d": "1 天",
+    "7d": "7 天",
+    "30d": "30 天"
+  },
+  "server": {
+    "online": "在线",
+    "offline": "离线",
+    "missing": "服务器",
+    "last_seen": "{ago}前离线",
+    "never_seen": "等待首次上报",
+    "never_seen_body": "这台服务器还没有上报过。在它上面运行安装命令；命令丢了就在设置里换一把密钥。",
+    "expired": "已到期",
+    "renew_in": "剩 {n} 天",
+    "total_up": "累计上传",
+    "total_down": "累计下载",
+    "up_for": "运行 {span}",
+    "load": "负载 {v}",
+    "view": "视图",
+    "tab": {
+      "detail": "详情",
+      "network": "网络"
+    },
+    "cores": "{n} 核",
+    "no_history": "这段时间没有数据",
+    "no_network": "这台服务器还没有探测任何服务。在设置里编辑一项服务，勾选它作为探测点。",
+    "fact": {
+      "up_for": "运行时间",
+      "os": "系统",
+      "kernel": "内核",
+      "arch": "架构",
+      "cpu": "处理器",
+      "memory": "内存",
+      "disk": "磁盘",
+      "temp": "温度",
+      "total_up": "累计上传",
+      "total_down": "累计下载",
+      "region": "地区",
+      "team": "分组",
+      "plan": "套餐",
+      "expires": "到期",
+      "boot": "启动于",
+      "seen": "最后上报"
+    },
+    "edit": "编辑服务器",
+    "f": {
+      "team": "分组（可选）",
+      "region": "地区代码（可选）",
+      "region_hint": "两个字母，如 JP、NZ，用来显示国旗。",
+      "plan": "套餐或备注（可选）",
+      "expires": "到期日（可选）"
+    },
+    "err": {
+      "region": "写两个字母的国家或地区代码。"
+    },
+    "install_title": "在这台服务器上运行",
+    "install_body": "以能用 sudo 的用户执行一次，它会装成开机自启的服务。",
+    "install_once": "命令里有这台服务器的密钥，只在这里显示一次。丢了可以在编辑里换一把。",
+    "waiting": "等待它连上来…",
+    "connected": "已连上",
+    "rekey": "更换密钥",
+    "rekey_sure": "确认更换",
+    "confirm": {
+      "rekey": "旧密钥会立刻失效，要在这台服务器上重新运行安装命令。",
+      "remove": "它的历史曲线会一起删除，无法恢复。"
+    }
+  },
+  "service": {
+    "state": {
+      "up": "正常",
+      "partial": "部分异常",
+      "down": "中断",
+      "waiting": "等待首次探测",
+      "paused": "已暂停"
+    },
+    "kind": {
+      "http": "HTTP",
+      "tcp": "TCP 端口",
+      "ping": "Ping",
+      "metric": "Prometheus 指标"
+    },
+    "uptime_30": "近 30 天可用率 {v}",
+    "no_data": "没有数据",
+    "failed_n": "失败 {n} 次",
+    "days_ago_30": "30 天前",
+    "today": "今天",
+    "rate": {
+      "today": "今天",
+      "d7": "近 7 天",
+      "d30": "近 30 天"
+    },
+    "missing": "服务",
+    "panel": "Argus 本机",
+    "fact": {
+      "kind": "探测方式",
+      "every": "间隔",
+      "target": "目标",
+      "expect": "期望",
+      "cert": "证书剩余"
+    },
+    "cert_expired": "已过期",
+    "days_left": "{n} 天",
+    "seen_from": "探测点",
+    "ago": "{span}前",
+    "failed": "失败",
+    "paused_body": "已暂停探测。",
+    "waiting_body": "正在等待第一次探测的结果。",
+    "latency": "延迟",
+    "no_latency": "这段时间没有数据。",
+    "loss": "失败 {v}",
+    "edit": "编辑服务",
+    "confirm_remove": "它的可用率与延迟历史会一起删除，无法恢复。",
+    "f": {
+      "kind": "探测方式",
+      "target": {
+        "http": "网址",
+        "tcp": "主机:端口",
+        "ping": "主机名或 IP",
+        "metric": "PromQL，结果大于 0 为正常"
+      },
+      "expect": "期望内容（可选）",
+      "every": "间隔（秒）",
+      "timeout": "超时（秒）",
+      "tolerance": "连败几次告警",
+      "notify": "中断时通知",
+      "paused": "暂停探测"
+    },
+    "err": {
+      "http": "写以 http:// 或 https:// 开头的网址。",
+      "tcp": "写成 主机:端口，如 example.com:443。",
+      "ping": "只写主机名或 IP。",
+      "metric": "写一条 PromQL。",
+      "from": "至少选一个探测点。"
+    }
+  },
+  "rule": {
+    "metric": {
+      "offline": "离线",
+      "cpu": "CPU",
+      "memory": "内存",
+      "disk": "磁盘",
+      "load": "每核负载",
+      "net_in": "下载速度",
+      "net_out": "上传速度",
+      "connections": "连接数",
+      "temperature": "温度"
+    },
+    "at_once": "立即",
+    "for": "持续 {span}",
+    "scope": {
+      "all": "全部服务器",
+      "some": "指定服务器"
+    },
+    "edit": "编辑规则",
+    "f": {
+      "metric": "指标",
+      "above": "高于（{u}）",
+      "for": "持续多久",
+      "scope": "范围"
+    },
+    "no_unit": "数值",
+    "load_hint": "1 分钟负载除以核数，1 表示刚好占满。",
+    "err": {
+      "servers": "至少选一台服务器。"
+    },
+    "unit": {
+      "offline": "",
+      "cpu": "%",
+      "memory": "%",
+      "disk": "%",
+      "load": "",
+      "net_in": " MB/s",
+      "net_out": " MB/s",
+      "connections": "",
+      "temperature": " °C"
+    }
+  },
+  "incident": {
+    "open": "正在发生",
+    "past": "已经结束",
+    "service": "服务中断",
+    "cert": "证书即将到期",
+    "rule": {
+      "offline": "离线",
+      "cpu": "CPU 过高",
+      "memory": "内存过高",
+      "disk": "磁盘将满",
+      "load": "负载过高",
+      "net_in": "下载流量过高",
+      "net_out": "上传流量过高",
+      "connections": "连接数过多",
+      "temperature": "温度过高"
+    },
+    "over": "{v}，高于 {a}",
+    "lasted": "持续 {span}",
+    "more": "更早的",
+    "none_title": "一切安静",
+    "none_body": "服务器离线、读数越线或服务中断时，会记在这里。"
+  },
+  "channel": {
+    "kind": {
+      "mail": "邮件",
+      "custom": "自定义 Webhook"
+    },
+    "edit": "编辑通知渠道",
+    "f": {
+      "kind": "类型",
+      "url": "网址",
+      "body": "内容（JSON）",
+      "body_hint": "{list} 会换成告警的标题、详情和时间。"
+    },
+    "mail_sub": "管理员的 Apollo 邮箱",
+    "mail_hint": "由 Hermes 发到每位管理员的 Apollo 邮箱。",
+    "err": {
+      "url": "写完整的网址，尖括号里的部分换成你自己的。",
+      "fill": "把尖括号里的部分换成你自己的。",
+      "body": "这不是有效的 JSON。"
+    },
+    "test": "保存并测试",
+    "test_ok": "已发出，对方接受了。",
+    "test_mail": "已交给 Hermes，稍后查收邮件。",
+    "test_failed": "没有发出去：{e}"
+  },
+  "form": {
+    "name": "名称",
+    "sort": "排序权重",
+    "sort_hint": "数字大的排前面。",
+    "required": "这一项要填。",
+    "number": "写一个数字。",
+    "between": "{a} 到 {b} 之间。",
+    "enabled": "启用",
+    "copy": "复制命令",
+    "copied": "已复制",
+    "delete": "删除",
+    "delete_sure": "确认删除"
+  },
+  "settings": {
+    "add": "添加",
+    "add_server": "添加服务器",
+    "add_service": "添加服务",
+    "add_rule": "添加规则",
+    "add_channel": "添加通知渠道",
+    "rules": "告警规则",
+    "rules_empty": "没有规则，服务器离线也不会通知。",
+    "channels": "通知渠道",
+    "channels_empty": "没有渠道，告警只会记在“事件”里。",
+    "services_empty": "添加网址、端口、主机或指标，Argus 会定时探测。",
+    "muted": "不通知",
+    "disabled": "已停用",
+    "agent": "探针 {v}",
+    "account": "账户",
+    "account_sub": "在 Apollo 管理",
+    "sign_out": "退出登录"
+  }
+}

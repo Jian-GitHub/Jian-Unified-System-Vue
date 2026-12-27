@@ -1,0 +1,344 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try Again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "done": "Done",
+    "failed": "That didn't work. Please try again.",
+    "invalid": "Something here wasn't accepted. Check it and save again.",
+    "offline_title": "Can't reach Argus",
+    "offline_body": "The network or the service is unavailable. Try again shortly.",
+    "stale": "Connection to Argus lost. This is the last known state. Reconnecting…",
+    "not_found": "This no longer exists. It may have been deleted elsewhere.",
+    "rate_limited": "Too many requests just now. Wait a moment and try again."
+  },
+  "auth": {
+    "again": "Sign In Again",
+    "denied_title": "Sign-in not completed",
+    "denied_body": "Apollo didn't authorise this sign-in. If that was a mistake, just sign in again.",
+    "invalid_callback_title": "Sign-in link expired",
+    "invalid_callback_body": "This sign-in has expired or was opened twice. Sign in once more.",
+    "unavailable_title": "Apollo is unavailable",
+    "unavailable_body": "The account service isn't responding. Try again shortly.",
+    "signed_out_title": "Signed out",
+    "signed_out_body": "You've signed out of Argus. Your Apollo account is still signed in; sign out there to leave every app.",
+    "not_admin_title": "This account can't open Argus",
+    "not_admin_body": "Argus is open only to listed accounts. Sign in with another one, or add this one to the configuration."
+  },
+  "nav": {
+    "label": "Argus",
+    "overview": "Overview",
+    "incidents": "Incidents",
+    "settings": "Settings",
+    "open": "{n} ongoing",
+    "back": "Back to Overview"
+  },
+  "overview": {
+    "total": "Total Servers",
+    "online": "Online",
+    "offline": "Offline",
+    "network": "Network",
+    "services": "Services",
+    "servers": "Servers",
+    "server": "Server",
+    "rows": "Show as rows",
+    "team": "Group",
+    "all_teams": "All",
+    "sort": "Sort",
+    "sorts": {
+      "default": "Default",
+      "name": "Name",
+      "cpu": "CPU",
+      "mem": "Memory",
+      "disk": "Disk",
+      "up": "Upload",
+      "down": "Download",
+      "total": "Total traffic"
+    },
+    "empty_title": "No servers yet",
+    "empty_body": "Add one and run a single command on it. It shows up here within seconds.",
+    "none": "No servers match.",
+    "none_offline": "No servers are offline."
+  },
+  "metric": {
+    "short": {
+      "os": "System",
+      "uptime": "Uptime",
+      "cpu": "CPU",
+      "mem": "MEM",
+      "disk": "STG",
+      "up": "Upload",
+      "down": "Download",
+      "total_up": "Total Up",
+      "total_down": "Total Down"
+    },
+    "cpu": "CPU",
+    "memory": "Memory",
+    "memory_swap": "Memory & Swap",
+    "swap": "Swap",
+    "disk": "Disk",
+    "network": "Network",
+    "upload": "Upload",
+    "download": "Download",
+    "processes": "Processes",
+    "connections": "Connections"
+  },
+  "range": {
+    "label": "Time range",
+    "live": "Live",
+    "1d": "1 day",
+    "7d": "7 days",
+    "30d": "30 days"
+  },
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "missing": "Server",
+    "last_seen": "Last seen {ago} ago",
+    "never_seen": "Waiting for its first report",
+    "never_seen_body": "This server hasn't reported yet. Run the install command on it; if you've lost it, issue a new key in Settings.",
+    "expired": "Expired",
+    "renew_in": "{n} day left | {n} days left",
+    "total_up": "Total uploaded",
+    "total_down": "Total downloaded",
+    "up_for": "Up {span}",
+    "load": "Load {v}",
+    "view": "View",
+    "tab": {
+      "detail": "Detail",
+      "network": "Network"
+    },
+    "cores": "{n} core | {n} cores",
+    "no_history": "No data for this period",
+    "no_network": "This server isn't checking any service yet. Edit a service in Settings and tick it as a probe.",
+    "fact": {
+      "up_for": "Uptime",
+      "os": "System",
+      "kernel": "Kernel",
+      "arch": "Architecture",
+      "cpu": "Processor",
+      "memory": "Memory",
+      "disk": "Disk",
+      "temp": "Temperature",
+      "total_up": "Total uploaded",
+      "total_down": "Total downloaded",
+      "region": "Region",
+      "team": "Group",
+      "plan": "Plan",
+      "expires": "Renews",
+      "boot": "Booted",
+      "seen": "Last report"
+    },
+    "edit": "Edit Server",
+    "f": {
+      "team": "Group (optional)",
+      "region": "Region code (optional)",
+      "region_hint": "Two letters, such as JP or NZ. Sets the flag.",
+      "plan": "Plan or note (optional)",
+      "expires": "Renewal date (optional)"
+    },
+    "err": {
+      "region": "Use a two-letter country or region code."
+    },
+    "install_title": "Run This on the Server",
+    "install_body": "Run it once as a user with sudo. It installs a service that starts at boot.",
+    "install_once": "The command holds this server's key and is shown only once. If it's lost, issue a new key from Edit.",
+    "waiting": "Waiting for it to connect…",
+    "connected": "Connected",
+    "rekey": "New Key",
+    "rekey_sure": "Confirm New Key",
+    "confirm": {
+      "rekey": "The old key stops working at once, and you'll need to run the install command on the server again.",
+      "remove": "Its history is deleted too and can't be recovered."
+    }
+  },
+  "service": {
+    "state": {
+      "up": "Operational",
+      "partial": "Partial",
+      "down": "Down",
+      "waiting": "Awaiting first check",
+      "paused": "Paused"
+    },
+    "kind": {
+      "http": "HTTP",
+      "tcp": "TCP port",
+      "ping": "Ping",
+      "metric": "Prometheus metric"
+    },
+    "uptime_30": "{v} uptime over 30 days",
+    "no_data": "No data",
+    "failed_n": "{n} failure | {n} failures",
+    "days_ago_30": "30 days ago",
+    "today": "Today",
+    "rate": {
+      "today": "Today",
+      "d7": "Last 7 days",
+      "d30": "Last 30 days"
+    },
+    "missing": "Service",
+    "panel": "Argus itself",
+    "fact": {
+      "kind": "Check",
+      "every": "Interval",
+      "target": "Target",
+      "expect": "Expects",
+      "cert": "Certificate"
+    },
+    "cert_expired": "Expired",
+    "days_left": "{n} day | {n} days",
+    "seen_from": "Checked From",
+    "ago": "{span} ago",
+    "failed": "Failed",
+    "paused_body": "Checks are paused.",
+    "waiting_body": "Waiting for the first result.",
+    "latency": "Latency",
+    "no_latency": "No data for this period.",
+    "loss": "{v} failed",
+    "edit": "Edit Service",
+    "confirm_remove": "Its uptime and latency history is deleted too and can't be recovered.",
+    "f": {
+      "kind": "Check",
+      "target": {
+        "http": "URL",
+        "tcp": "Host:port",
+        "ping": "Hostname or IP",
+        "metric": "PromQL, healthy when above 0"
+      },
+      "expect": "Expected text or status (optional)",
+      "every": "Every (s)",
+      "timeout": "Timeout (s)",
+      "tolerance": "Failures to alert",
+      "notify": "Notify when down",
+      "paused": "Pause checks"
+    },
+    "err": {
+      "http": "Enter a URL that starts with http:// or https://.",
+      "tcp": "Use host:port, such as example.com:443.",
+      "ping": "Enter only a hostname or IP.",
+      "metric": "Enter a PromQL query.",
+      "from": "Choose at least one place to check from."
+    }
+  },
+  "rule": {
+    "metric": {
+      "offline": "Offline",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "load": "Load per core",
+      "net_in": "Download speed",
+      "net_out": "Upload speed",
+      "connections": "Connections",
+      "temperature": "Temperature"
+    },
+    "at_once": "Immediately",
+    "for": "For {span}",
+    "scope": {
+      "all": "All servers",
+      "some": "Chosen servers"
+    },
+    "edit": "Edit Rule",
+    "f": {
+      "metric": "Metric",
+      "above": "Above ({u})",
+      "for": "For how long",
+      "scope": "Applies to"
+    },
+    "no_unit": "value",
+    "load_hint": "1-minute load divided by cores. 1 means fully busy.",
+    "err": {
+      "servers": "Choose at least one server."
+    },
+    "unit": {
+      "offline": "",
+      "cpu": "%",
+      "memory": "%",
+      "disk": "%",
+      "load": "",
+      "net_in": " MB/s",
+      "net_out": " MB/s",
+      "connections": "",
+      "temperature": " °C"
+    }
+  },
+  "incident": {
+    "open": "Ongoing",
+    "past": "Resolved",
+    "service": "Service down",
+    "cert": "Certificate expiring",
+    "rule": {
+      "offline": "Offline",
+      "cpu": "High CPU",
+      "memory": "High memory",
+      "disk": "Disk nearly full",
+      "load": "High load",
+      "net_in": "High download traffic",
+      "net_out": "High upload traffic",
+      "connections": "Too many connections",
+      "temperature": "High temperature"
+    },
+    "over": "{v}, above {a}",
+    "lasted": "Lasted {span}",
+    "more": "Show Earlier",
+    "none_title": "All quiet",
+    "none_body": "Offline servers, crossed thresholds and service outages are recorded here."
+  },
+  "channel": {
+    "kind": {
+      "mail": "Email",
+      "custom": "Custom webhook"
+    },
+    "edit": "Edit Channel",
+    "f": {
+      "kind": "Type",
+      "url": "URL",
+      "body": "Body (JSON)",
+      "body_hint": "{list} are replaced with the alert's title, detail and time."
+    },
+    "mail_sub": "Administrators' Apollo email",
+    "mail_hint": "Sent by Hermes to each administrator's Apollo email.",
+    "err": {
+      "url": "Enter a full URL and replace the parts in angle brackets.",
+      "fill": "Replace the parts in angle brackets.",
+      "body": "This isn't valid JSON."
+    },
+    "test": "Save & Test",
+    "test_ok": "Sent and accepted.",
+    "test_mail": "Handed to Hermes. Check your inbox shortly.",
+    "test_failed": "Not delivered: {e}"
+  },
+  "form": {
+    "name": "Name",
+    "sort": "Order",
+    "sort_hint": "Higher numbers come first.",
+    "required": "This is required.",
+    "number": "Enter a number.",
+    "between": "Between {a} and {b}.",
+    "enabled": "Enabled",
+    "copy": "Copy Command",
+    "copied": "Copied",
+    "delete": "Delete",
+    "delete_sure": "Confirm Delete"
+  },
+  "settings": {
+    "add": "Add",
+    "add_server": "Add Server",
+    "add_service": "Add Service",
+    "add_rule": "Add Rule",
+    "add_channel": "Add Channel",
+    "rules": "Alert Rules",
+    "rules_empty": "No rules, so nothing is sent even if a server goes offline.",
+    "channels": "Notification Channels",
+    "channels_empty": "No channels. Alerts are only recorded under Incidents.",
+    "services_empty": "Add a URL, port, host or metric and Argus checks it on schedule.",
+    "muted": "Muted",
+    "disabled": "Off",
+    "agent": "Agent {v}",
+    "account": "Account",
+    "account_sub": "Managed in Apollo",
+    "sign_out": "Sign Out"
+  }
+}

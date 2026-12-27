@@ -1,0 +1,42 @@
+/* Argus 自己的几样东西；页面骨架、列表、按钮、徽标在 @heph/styles.css，颜色与玻璃在 Apollo。
+   状态色只用来表示状态，旁边总有文字；图表的系列色另有一套（charts.ts）。 */
+
+:root {
+  --argus-up: #2E9E5B;
+  --argus-warn: #E39A0B;
+  --argus-down: #E0483E;
+  --argus-none: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 22%, transparent);
+}
+[data-theme="dark"] {
+  --argus-up: #43B873;
+  --argus-warn: #E8AC38;
+  --argus-down: #EF6B62;
+}
+
+/* 日期框的日历图标是浏览器画的，要告诉它现在是深色 */
+[data-theme="dark"] input[type="date"] { color-scheme: dark; }
+/* 对话框里手机上也并排的两格 */
+.h-dialog .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; align-items: start; }
+
+.dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--argus-none); }
+.dot.up { background: var(--argus-up); }
+.dot.partial { background: var(--argus-warn); }
+.dot.down { background: var(--argus-down); }
+.dot.total { background: var(--jus-color-global-icon-blue); }
+
+/* 事实一览：标签在上、值在下，一块玻璃里排开 */
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); grid-auto-flow: dense; gap: 1rem 1.25rem; padding: 1.125rem calc(1.25rem - 1px); }
+.facts > div { min-width: 0; }
+.facts dt { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); margin-bottom: .125rem; }
+.facts dd { margin: 0; font-size: max(12px, .875rem); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.facts .wide { grid-column: span 2; }
+
+.chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 979px) { .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } }
+@media (max-width: 639px) {
+  .chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1rem calc(1rem - 1px); gap: .875rem 1rem; }
+}
+
+/* 链接写成的按钮：不要下划线，也不要背景上文字的那圈光晕 */
+a.btn { text-decoration: none; text-shadow: none; }

@@ -1,0 +1,158 @@
+<script setup lang="ts">
+// 设置：服务器、服务、告警规则、通知渠道、账户。每一行点开就是它的编辑对话框。
+
+import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import AppHead from '@/components/AppHead.vue'
+import ChannelDialog from '@/components/ChannelDialog.vue'
+import Flag from '@/components/Flag.vue'
+import RuleDialog from '@/components/RuleDialog.vue'
+import ServerDialog from '@/components/ServerDialog.vue'
+import ServiceDialog from '@/components/ServiceDialog.vue'
+import { apolloUrl, explain, get, live, me, personName, serverName, signOut, type Channel, type Rule, type Server, type Service } from '@/api'
+import { plain, span } from '@/format'
+
+const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const server = ref<{ open: boolean; item: Server | null }>({ open: false, item: null })
+const service = ref<{ open: boolean; item: Service | null }>({ open: false, item: null })
+const rule = ref<{ open: boolean; item: Rule | null }>({ open: false, item: null })
+const channel = ref<{ open: boolean; item: Channel | null }>({ open: false, item: null })
+
+const alerts = ref<{ rules: Rule[]; channels: Channel[] } | null>(null)
+const failure = ref('')
+async function load() {
+  failure.value = ''
+  try {
+    alerts.value = await get('/alerts')
+  } catch (e) {
+    failure.value = explain(e, t)
+  }
+}
+onMounted(() => {
+  load()
+  // 总览的空状态直接带到“添加服务器”
+  if (route.query.add === 'server') {
+    server.value = { open: true, item: null }
+    router.replace({ query: {} })
+  }
+})
+
+const ruleTitle = (r: Rule) => (r.metric === 'offline' ? t('rule.metric.offline') : `${t(`rule.metric.${r.metric}`)} > ${plain(r.above)}${t(`rule.unit.${r.metric}`)}`)
+const ruleSub = (r: Rule) => [r.for_s ? t('rule.for', { span: span(r.for_s, locale.value, 'long') }) : t('rule.at_once'), r.servers.length ? r.servers.map(serverName).join(', ') : t('rule.scope.all')].join(' · ')
+
+const leaving = ref(false)
+async function logout() {
+  leaving.value = true
+  try {
+    await signOut()
+  } catch {
+    // 会话已经失效也算退出
+  }
+  // 不要立刻重新登录：Apollo 账户多半还登录着，会一眨眼又登回来，像是退出没生效
+  router.replace({ path: '/auth/error', query: { reason: 'signed_out' } })
+}
+</script>
+
+<template>
+  <AppHead :title="t('nav.settings')">
+    <button type="button" class="pill" :disabled="leaving" @click="logout">{{ t('settings.sign_out') }}</button>
+  </AppHead>
+
+  <div class="page">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">{{ t('overview.servers') }}</h2>
+        <button type="button" class="link" @click="server = { open: true, item: null }">{{ t('settings.add') }}</button>
+      </div>
+      <div class="list">
+        <button v-for="s in live.servers.value" :key="s.id" type="button" class="row" @click="server = { open: true, item: s }">
+          <i class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" />
+          <div class="row-main">
+            <div class="row-title with-flag"><Flag v-if="s.region" :code="s.region" /><span>{{ s.name }}</span></div>
+            <div class="row-sub">{{ [s.team, s.plan, s.host?.agent && t('settings.agent', { v: s.host.agent })].filter(Boolean).join(' · ') || t('server.never_seen') }}</div>
+          </div>
+          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <div v-if="!live.servers.value.length" class="list-empty">{{ t('overview.empty_body') }}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">{{ t('overview.services') }}</h2>
+        <button type="button" class="link" @click="service = { open: true, item: null }">{{ t('settings.add') }}</button>
+      </div>
+      <div class="list">
+        <button v-for="s in live.services.value" :key="s.id" type="button" class="row" @click="service = { open: true, item: s }">
+          <i class="dot" :class="s.paused ? 'paused' : s.health" />
+          <div class="row-main">
+            <div class="row-title">{{ s.name }}</div>
+            <div class="row-sub">{{ t(`service.kind.${s.kind}`) }} · {{ s.target }}</div>
+          </div>
+          <span v-if="s.paused" class="badge">{{ t('service.state.paused') }}</span>
+          <span v-else-if="!s.notify" class="badge">{{ t('settings.muted') }}</span>
+          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <div v-if="!live.services.value.length" class="list-empty">{{ t('settings.services_empty') }}</div>
+      </div>
+    </section>
+
+    <div v-if="failure" class="notice error section" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
+    <template v-if="alerts">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ t('settings.rules') }}</h2>
+          <button type="button" class="link" @click="rule = { open: true, item: null }">{{ t('settings.add') }}</button>
+        </div>
+        <div class="list">
+          <button v-for="r in alerts.rules" :key="r.id" type="button" class="row" @click="rule = { open: true, item: r }">
+            <div class="row-main"><div class="row-title">{{ ruleTitle(r) }}</div><div class="row-sub">{{ ruleSub(r) }}</div></div>
+            <span v-if="!r.enabled" class="badge">{{ t('settings.disabled') }}</span>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div v-if="!alerts.rules.length" class="list-empty">{{ t('settings.rules_empty') }}</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ t('settings.channels') }}</h2>
+          <button type="button" class="link" @click="channel = { open: true, item: null }">{{ t('settings.add') }}</button>
+        </div>
+        <div class="list">
+          <button v-for="c in alerts.channels" :key="c.id" type="button" class="row" @click="channel = { open: true, item: c }">
+            <div class="row-main"><div class="row-title">{{ c.name }}</div><div class="row-sub">{{ c.kind === 'mail' ? t('channel.mail_sub') : c.url.split('/')[2] }}</div></div>
+            <span v-if="!c.enabled" class="badge">{{ t('settings.disabled') }}</span>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div v-if="!alerts.channels.length" class="list-empty">{{ t('settings.channels_empty') }}</div>
+        </div>
+      </section>
+    </template>
+
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">{{ t('settings.account') }}</h2></div>
+      <div class="list">
+        <a class="row" :href="apolloUrl()">
+          <div class="row-main"><div class="row-title">{{ personName(me, locale) }}</div><div class="row-sub">{{ t('settings.account_sub') }}</div></div>
+          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <ServerDialog v-model="server.open" :server="server.item" />
+  <ServiceDialog v-model="service.open" :service="service.item" />
+  <RuleDialog v-model="rule.open" :rule="rule.item" @saved="load" />
+  <ChannelDialog v-model="channel.open" :channel="channel.item" @saved="load" />
+</template>
+
+<style scoped>
+.row-sub { white-space: normal; overflow-wrap: anywhere; }
+.with-flag { display: flex; align-items: center; gap: .5rem; }
+.with-flag span { overflow: hidden; text-overflow: ellipsis; }
+</style>
