@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
     <router-view v-if="state === 'ready'" />
     <div v-else class="boot" role="status" :aria-busy="state === 'loading'">
       <template v-if="state === 'loading'">
-        <Mark class="boot-mark" />
+        <Mark blink class="boot-mark" />
         <span class="visually-hidden">{{ t('common.loading') }}</span>
       </template>
       <div v-else class="boot-error">
@@ -121,10 +121,7 @@ onBeforeUnmount(() => {
 }
 
 .boot { min-height: 100%; display: grid; place-items: center; padding: 1.25rem; box-sizing: border-box; }
-/* 换岗：每次转四分之一圈，醒着的那只眼轮到下一个位置 */
-.boot-mark { width: 3rem; height: 3rem; animation: watch 3.6s cubic-bezier(.65, 0, .35, 1) infinite; }
-@keyframes watch { 0%, 10% { rotate: 0deg; } 25%, 35% { rotate: 90deg; } 50%, 60% { rotate: 180deg; } 75%, 85% { rotate: 270deg; } 100% { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
+.boot-mark { width: 3rem; height: 3rem; }
 .boot-error { text-align: center; max-width: 24rem; }
 .boot-error h1 { font-size: 1.375rem; font-weight: 600; margin-bottom: .5rem; }
 .boot-error p { color: var(--jus-text-on-backdrop-secondary); margin-bottom: 1.5rem; line-height: 1.5; }
