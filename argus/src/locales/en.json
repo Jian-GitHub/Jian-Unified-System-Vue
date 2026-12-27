@@ -31,10 +31,150 @@
     "label": "Argus",
     "servers": "Servers",
     "services": "Services",
+    "traffic": "Traffic",
     "back": "Back",
     "incidents": "Alerts",
     "settings": "Settings",
     "open": "{n} ongoing"
+  },
+  "chart": {
+    "enlarge": "Enlarge {name}",
+    "min": "Min",
+    "avg": "Average",
+    "max": "Max"
+  },
+  "network": {
+    "by_server": "By Server"
+  },
+  "incident": {
+    "ongoing": "Ongoing",
+    "over_now": "Resolved",
+    "fact": {
+      "subject": "Subject",
+      "opened": "Started",
+      "closed": "Ended",
+      "lasted": "Duration",
+      "detail": "At the time"
+    },
+    "around": "The time around the event. Gaps mean no data.",
+    "around_mark": "The time around the event. The dashed line is the alert threshold.",
+    "open_server": "View Server",
+    "open_service": "View Service",
+    "open": "Ongoing",
+    "past": "Resolved",
+    "service": "Service down",
+    "cert": "Certificate expiring",
+    "rule": {
+      "offline": "Offline",
+      "cpu": "High CPU",
+      "memory": "High memory",
+      "disk": "Disk nearly full",
+      "load": "High load",
+      "net_in": "High download traffic",
+      "net_out": "High upload traffic",
+      "connections": "Too many connections",
+      "temperature": "High temperature"
+    },
+    "over": "{v}, above {a}",
+    "lasted": "Lasted {span}",
+    "more": "Show Earlier",
+    "none_title": "All quiet",
+    "none_body": "Offline servers, crossed thresholds and service outages are recorded here."
+  },
+  "traffic": {
+    "span": {
+      "5m": "5 min",
+      "1h": "1 hr",
+      "6h": "6 hr",
+      "1d": "1 day",
+      "7d": "7 days"
+    },
+    "per": {
+      "s": "{n}/s",
+      "min": "{n}/min",
+      "h": "{n}/h"
+    },
+    "err": "{v} errors",
+    "sends": "Sends {v}",
+    "line": "{a} to {b}, {v}",
+    "to": "to",
+    "unknown": "Unknown source",
+    "passthrough": "Outside cluster",
+    "blackhole": "Blocked destination",
+    "namespace": "Namespace",
+    "all_namespaces": "All namespaces",
+    "label": "Show on lines",
+    "show": {
+      "rate": "Requests",
+      "latency": "p95 latency",
+      "errors": "Error rate",
+      "bytes": "Throughput"
+    },
+    "tone": {
+      "up": "Healthy",
+      "partial": "Over 1% errors",
+      "down": "Over 10% errors"
+    },
+    "none": "No traffic in this period.",
+    "lines": "Connections",
+    "sum": "{n} total, {v}",
+    "quiet": "Workloads without traffic",
+    "ready": "{a}/{b} ready",
+    "no_k8s": "The Kubernetes pod list is unavailable, so replicas and restarts are not shown.",
+    "off_title": "No metrics source yet",
+    "off_body": "Set metrics_url in the backend configuration to draw the traffic graph.",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "zoom_fit": "Fit",
+    "no_answer": "No reply",
+    "yes": "Yes",
+    "mtls": "Mutual TLS",
+    "plain": "not encrypted",
+    "no": "No",
+    "kind": {
+      "workload": "Workload",
+      "service": "Service without a sidecar",
+      "outside": "Outside the cluster, passed straight through",
+      "unknown": "A caller without a sidecar"
+    },
+    "health": {
+      "up": "Healthy",
+      "partial": "Degraded",
+      "down": "Failing"
+    },
+    "fact": {
+      "namespace": "Namespace",
+      "kind": "Type",
+      "replicas": "Replicas",
+      "rate": "Requests",
+      "errors": "Error rate",
+      "latency": "Latency p50 / p95 / p99",
+      "bytes": "Throughput",
+      "protocol": "Protocol",
+      "sends": "Sends",
+      "sidecar": "Sidecar",
+      "image": "Image"
+    },
+    "code": {
+      "ok": "Succeeded",
+      "failed": "Failed"
+    },
+    "chart": {
+      "rate": "Requests received",
+      "sent": "Requests sent",
+      "latency": "Latency",
+      "bytes": "Throughput"
+    },
+    "cores": "cores, 1000m = 1",
+    "codes": "Response Codes",
+    "inbound": "Callers",
+    "outbound": "Calls",
+    "age": "Up {span}",
+    "restarts": "{n} restart|{n} restarts",
+    "pod": {
+      "ready": "Ready",
+      "not_ready": "Not ready"
+    }
   },
   "overview": {
     "total": "Total Servers",
@@ -267,28 +407,6 @@
       "connections": "",
       "temperature": " °C"
     }
-  },
-  "incident": {
-    "open": "Ongoing",
-    "past": "Resolved",
-    "service": "Service down",
-    "cert": "Certificate expiring",
-    "rule": {
-      "offline": "Offline",
-      "cpu": "High CPU",
-      "memory": "High memory",
-      "disk": "Disk nearly full",
-      "load": "High load",
-      "net_in": "High download traffic",
-      "net_out": "High upload traffic",
-      "connections": "Too many connections",
-      "temperature": "High temperature"
-    },
-    "over": "{v}, above {a}",
-    "lasted": "Lasted {span}",
-    "more": "Show Earlier",
-    "none_title": "All quiet",
-    "none_body": "Offline servers, crossed thresholds and service outages are recorded here."
   },
   "channel": {
     "kind": {

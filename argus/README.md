@@ -11,10 +11,12 @@ src/
   api.ts           请求、错误文案 explain()、类型、登录态、实时画面 live（SSE，全应用一份）
   format.ts        容量、速率、时长、日期、地区名
   charts.ts        图表的系列色与取整
+  flow.ts          流量图：节点怎么叫、好坏怎么分、dagre 排布
+  incident.ts      事件的标题与说明，列表与详情共用
   form.ts          编辑对话框共用的提交、报错、两次点击删除
   appearance.ts    外观偏好与列表的显示选择（替代 Apollo 的 @/store）
-  pages/           服务器与服务两个列表、各自的详情、事件、设置、登录问题/已退出
-  components/      ServerCard、ServiceCard、UptimeBars（30 天日条）、LineChart、LatencyPanel、四个编辑对话框……
+  pages/           服务器与服务两个列表、各自的详情、网络汇总、流量图（TrafficPage）与点线详情（FlowPage）、事件与事件详情、设置、登录问题/已退出
+  components/      ServerCard、ServiceCard、UptimeBars（30 天日条）、LineChart、ChartCard（点开放大的曲线）、FlowGraph、EdgeRows（连线列表）、LatencyPanel、四个编辑对话框……
   locales/         zh / en / ja / ko，四份键完全一致
 ```
 

@@ -76,13 +76,13 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
         <span class="card-title">{{ x.title }}</span>
         <span class="n"><i class="dot" :class="x.dot" />{{ x.n }}</span>
       </button>
-      <div v-reveal="150" class="card tile">
+      <router-link v-reveal="150" v-spotlight to="/network" class="card tile go">
         <span class="card-title">{{ t('overview.network') }}</span>
         <span class="net">
           <span class="totals"><span>↑ {{ bytes(net.up) }}</span><span>↓ {{ bytes(net.down) }}</span></span>
           <span class="speeds"><span>↑ {{ speed(net.upNow) }}</span><span>↓ {{ speed(net.downNow) }}</span></span>
         </span>
-      </div>
+      </router-link>
     </div>
 
     <section class="board" :aria-label="t('nav.servers')">
@@ -108,6 +108,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 <style scoped>
 .clock { font-size: max(11px, .875rem); color: var(--jus-text-on-backdrop-secondary); white-space: nowrap; margin-right: .5rem; }
 .clock b { display: inline-block; min-width: 4.4em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--jus-color-global-neutrals-text-primary); }
+.go { color: inherit; text-decoration: none; text-shadow: none; }
 .stale { margin-bottom: 1.25rem; }
 .net { display: grid; gap: .125rem; font-variant-numeric: tabular-nums; font-size: max(11px, .8125rem); line-height: 1.0625rem; }
 .net > span { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; white-space: nowrap; }

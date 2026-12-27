@@ -139,12 +139,100 @@ export interface Incident {
   closed_at: number | null
 }
 
+// ── 流量图（后端 traffic.rs）
+
+export type Span = '5m' | '1h' | '6h' | '1d' | '7d'
+export const SPANS: Span[] = ['5m', '1h', '6h', '1d', '7d']
+
+export interface FlowNode {
+  id: string
+  /** service：只知道服务名；outside：集群外面；unknown：没有边车的来客。 */
+  kind: 'workload' | 'service' | 'outside' | 'unknown'
+  ns: string
+  name: string
+  rps_in: number
+  failed_in: number
+  refused_in: number
+  bytes_in: number
+  rps_out: number
+  failed_out: number
+  bytes_out: number
+  /** [就绪, 全部]；k8s 里查不到就是 null。 */
+  replicas: [number, number] | null
+  restarts: number
+  meshed: boolean | null
+  health: 'up' | 'partial' | 'down'
+}
+
+/** 速率都是每秒；refused = 4xx，failed = 5xx 与没有答话。 */
+export interface FlowEdge {
+  from: string
+  to: string
+  protocols: string[]
+  rps: number
+  codes: Record<string, number>
+  refused: number
+  failed: number
+  p50: number | null
+  p95: number | null
+  p99: number | null
+  bytes: number
+  secure: boolean | null
+}
+
+export interface Flow {
+  at: number
+  configured: boolean
+  kubernetes: boolean
+  nodes: FlowNode[]
+  edges: FlowEdge[]
+}
+
+export interface Curve {
+  from: number
+  to: number
+  step: number
+  points: { at: number; ok: number; refused: number; failed: number; p50: number | null; p95: number | null; p99: number | null; bytes: number }[]
+}
+
+export interface Pod {
+  name: string
+  phase: string
+  ready: boolean
+  restarts: number
+  since: number
+  node: string
+  images: string[]
+  trouble: string
+}
+
+type PodLine = { pod: string; points: [number, number][] }
+export interface NodeDetail {
+  at: number
+  node: FlowNode
+  peers: FlowNode[]
+  edges: FlowEdge[]
+  /** 曲线画的是进来的流量；没有进来的，画出去的。 */
+  inward: boolean
+  curve: Curve
+  usage: { cpu: PodLine[]; mem: PodLine[] } | null
+  pods: Pod[]
+}
+export interface EdgeDetail {
+  at: number
+  from: FlowNode
+  to: FlowNode
+  edge: FlowEdge | null
+  curve: Curve
+}
+
 export interface Session {
   display_name: string
   name: { given: string; middle: string; family: string }
   csrf_token: string
   agent_url: string
   install_url: string
+  /** 接了指标库：有“指标”探测，也有流量页。 */
   metrics: boolean
 }
 

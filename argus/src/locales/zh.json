@@ -31,10 +31,150 @@
     "label": "Argus",
     "servers": "服务器",
     "services": "服务",
+    "traffic": "流量",
     "back": "返回",
     "incidents": "事件",
     "settings": "设置",
     "open": "{n} 件正在发生"
+  },
+  "chart": {
+    "enlarge": "放大“{name}”",
+    "min": "最低",
+    "avg": "平均",
+    "max": "最高"
+  },
+  "network": {
+    "by_server": "各台服务器"
+  },
+  "incident": {
+    "ongoing": "正在发生",
+    "over_now": "已经结束",
+    "fact": {
+      "subject": "对象",
+      "opened": "开始",
+      "closed": "结束",
+      "lasted": "持续",
+      "detail": "当时"
+    },
+    "around": "事发前后这段时间。线断开的地方没有数据。",
+    "around_mark": "事发前后这段时间，虚线是告警的阈值。",
+    "open_server": "查看这台服务器",
+    "open_service": "查看这项服务",
+    "open": "正在发生",
+    "past": "已经结束",
+    "service": "服务中断",
+    "cert": "证书即将到期",
+    "rule": {
+      "offline": "离线",
+      "cpu": "CPU 过高",
+      "memory": "内存过高",
+      "disk": "磁盘将满",
+      "load": "负载过高",
+      "net_in": "下载流量过高",
+      "net_out": "上传流量过高",
+      "connections": "连接数过多",
+      "temperature": "温度过高"
+    },
+    "over": "{v}，高于 {a}",
+    "lasted": "持续 {span}",
+    "more": "更早的",
+    "none_title": "一切安静",
+    "none_body": "服务器离线、读数越线或服务中断时，会记在这里。"
+  },
+  "traffic": {
+    "span": {
+      "5m": "5 分钟",
+      "1h": "1 小时",
+      "6h": "6 小时",
+      "1d": "1 天",
+      "7d": "7 天"
+    },
+    "per": {
+      "s": "{n} 次/秒",
+      "min": "{n} 次/分",
+      "h": "{n} 次/时"
+    },
+    "err": "{v} 出错",
+    "sends": "发出 {v}",
+    "line": "{a} 到 {b}，{v}",
+    "to": "到",
+    "unknown": "未知来源",
+    "passthrough": "集群外部",
+    "blackhole": "被拦下的去处",
+    "namespace": "命名空间",
+    "all_namespaces": "全部命名空间",
+    "label": "线上显示",
+    "show": {
+      "rate": "请求数",
+      "latency": "p95 延迟",
+      "errors": "出错率",
+      "bytes": "数据量"
+    },
+    "tone": {
+      "up": "正常",
+      "partial": "出错超过 1%",
+      "down": "出错超过 10%"
+    },
+    "none": "这段时间没有流量。",
+    "lines": "连线",
+    "sum": "{n} 条，共 {v}",
+    "quiet": "没有流量的工作负载",
+    "ready": "{a}/{b} 就绪",
+    "no_k8s": "读不到 k8s 的 Pod 列表，所以没有副本数与重启次数。",
+    "off_title": "还没有接上指标库",
+    "off_body": "在后端配置里填上 metrics_url，这里就会画出流量图。",
+    "zoom_in": "放大",
+    "zoom_out": "缩小",
+    "zoom_fit": "看全图",
+    "no_answer": "没有答话",
+    "yes": "是",
+    "mtls": "双向 TLS",
+    "plain": "未加密",
+    "no": "否",
+    "kind": {
+      "workload": "工作负载",
+      "service": "服务，背后没有边车",
+      "outside": "集群外部，经边车直接放行",
+      "unknown": "没有边车的来客"
+    },
+    "health": {
+      "up": "正常",
+      "partial": "有异样",
+      "down": "异常"
+    },
+    "fact": {
+      "namespace": "命名空间",
+      "kind": "类型",
+      "replicas": "副本",
+      "rate": "请求数",
+      "errors": "出错率",
+      "latency": "延迟 p50 / p95 / p99",
+      "bytes": "数据量",
+      "protocol": "协议",
+      "sends": "发出请求",
+      "sidecar": "边车",
+      "image": "镜像"
+    },
+    "code": {
+      "ok": "成功",
+      "failed": "出错"
+    },
+    "chart": {
+      "rate": "收到的请求",
+      "sent": "发出的请求",
+      "latency": "延迟",
+      "bytes": "数据量"
+    },
+    "cores": "核，1000m = 1 核",
+    "codes": "响应码",
+    "inbound": "谁在找它",
+    "outbound": "它在找谁",
+    "age": "已运行 {span}",
+    "restarts": "重启 {n} 次",
+    "pod": {
+      "ready": "就绪",
+      "not_ready": "未就绪"
+    }
   },
   "overview": {
     "total": "服务器总数",
@@ -267,28 +407,6 @@
       "connections": "",
       "temperature": " °C"
     }
-  },
-  "incident": {
-    "open": "正在发生",
-    "past": "已经结束",
-    "service": "服务中断",
-    "cert": "证书即将到期",
-    "rule": {
-      "offline": "离线",
-      "cpu": "CPU 过高",
-      "memory": "内存过高",
-      "disk": "磁盘将满",
-      "load": "负载过高",
-      "net_in": "下载流量过高",
-      "net_out": "上传流量过高",
-      "connections": "连接数过多",
-      "temperature": "温度过高"
-    },
-    "over": "{v}，高于 {a}",
-    "lasted": "持续 {span}",
-    "more": "更早的",
-    "none_title": "一切安静",
-    "none_body": "服务器离线、读数越线或服务中断时，会记在这里。"
   },
   "channel": {
     "kind": {

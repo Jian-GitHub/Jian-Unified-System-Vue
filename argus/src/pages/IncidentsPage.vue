@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// 事件：正在发生的在上，已经过去的在下，新的在前。
+// 事件：正在发生的在上，已经过去的在下，新的在前；每件点进去看当时的曲线。
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHead from '@/components/AppHead.vue'
 import { explain, get, live, type Incident } from '@/api'
-import { lasted, moment, plain } from '@/format'
+import { lasted, moment } from '@/format'
+import { incidentTitle, incidentWhy } from '@/incident'
 
 const { t, locale } = useI18n()
 const open = ref<Incident[]>([])
@@ -41,18 +42,6 @@ watch(() => live.snap.value?.open_incidents, () => {
 })
 onBeforeUnmount(() => clearTimeout(later))
 
-const title = (x: Incident) => t(x.kind === 'rule' ? `incident.rule.${x.metric}` : `incident.${x.kind}`)
-function why(x: Incident) {
-  if (x.kind === 'cert') return x.value === null ? '' : t('server.renew_in', { n: x.value }, x.value)
-  if (x.kind === 'service') return x.detail
-  if (x.metric === 'offline' || x.value === null) return ''
-  const unit = x.metric ? t(`rule.unit.${x.metric}`) : ''
-  return t('incident.over', { v: plain(x.value) + unit, a: plain(x.above ?? 0) + unit })
-}
-const link = (x: Incident) => {
-  const known = x.kind === 'rule' ? live.servers.value : live.services.value
-  return known.some((k) => k.id === x.subject_id) ? `/${x.kind === 'rule' ? 'servers' : 'services'}/${x.subject_id}` : null
-}
 const groups = computed(() => [
   { key: 'open', list: open.value },
   { key: 'past', list: past.value },
@@ -69,14 +58,15 @@ const groups = computed(() => [
       <section v-if="g.list.length" class="section">
         <div class="section-head"><h2 class="section-title">{{ t(`incident.${g.key}`) }}</h2></div>
         <div class="list">
-          <component :is="link(x) ? 'router-link' : 'div'" v-for="x in g.list" :key="x.id" :to="link(x) ?? undefined" class="row">
+          <router-link v-for="x in g.list" :key="x.id" :to="`/incidents/${x.id}`" class="row">
             <i class="dot" :class="x.closed_at ? '' : x.kind === 'cert' ? 'partial' : 'down'" />
             <div class="row-main">
-              <div class="row-title">{{ x.subject }}<span class="what">{{ title(x) }}</span></div>
-              <div class="row-sub why">{{ [moment(x.opened_at, locale), why(x)].filter(Boolean).join(' · ') }}</div>
+              <div class="row-title">{{ x.subject }}<span class="what">{{ incidentTitle(x, t) }}</span></div>
+              <div class="row-sub why">{{ [moment(x.opened_at, locale), incidentWhy(x, t)].filter(Boolean).join(' · ') }}</div>
             </div>
             <span class="lasted">{{ x.closed_at ? t('incident.lasted', { span: lasted(x.closed_at - x.opened_at, locale) }) : lasted(live.now() - x.opened_at, locale) }}</span>
-          </component>
+            <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </router-link>
         </div>
         <p v-if="g.key === 'past' && more" class="more"><button type="button" class="btn" :disabled="busy" @click="load(true)">{{ t('incident.more') }}</button></p>
       </section>

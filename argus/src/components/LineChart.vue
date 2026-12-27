@@ -24,6 +24,8 @@ const props = withDefaults(
     max?: number
     base?: 1000 | 1024
     height?: number
+    /** 一条虚线，例如告警的阈值。 */
+    mark?: number
     label: string
   }>(),
   { base: 1000, height: 132 },
@@ -41,7 +43,7 @@ onBeforeUnmount(() => ro?.disconnect())
 
 const TOP = 8
 const BOTTOM = 20
-const top = computed(() => props.max ?? niceMax(Math.max(0, ...props.lines.flatMap((l) => l.points.map((p) => p[1] ?? 0))), props.base))
+const top = computed(() => props.max ?? niceMax(Math.max(0, props.mark ?? 0, ...props.lines.flatMap((l) => l.points.map((p) => p[1] ?? 0))), props.base))
 const ticks = computed(() => [0, top.value / 2, top.value])
 const left = computed(() => Math.max(...ticks.value.map((v) => props.format(v).length)) * 6.2 + 8)
 const x = (at: number) => left.value + ((at - props.from) / Math.max(1, props.to - props.from)) * (width.value - left.value - 1)
@@ -133,6 +135,7 @@ const spoken = computed(() => (tip.value ? `${tip.value.time}: ${tip.value.rows.
         <text x="0" :y="y(v) + 4" class="axis">{{ format(v) }}</text>
       </g>
       <text v-for="p in times" :key="p.at" :x="x(p.at)" :y="height - 3" :text-anchor="p.anchor" class="axis">{{ p.text }}</text>
+      <line v-if="mark !== undefined && mark <= top" :x1="left" :x2="width" :y1="y(mark)" :y2="y(mark)" class="mark-line" />
       <template v-for="l in drawn" :key="l.key">
         <path v-if="lines.length === 1" :d="l.area" :fill="l.color" fill-opacity=".1" />
         <path :d="l.d" fill="none" :stroke="l.color" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
@@ -158,6 +161,7 @@ svg { display: block; width: 100%; overflow: visible; }
 .grid { stroke: var(--jus-color-global-neutrals-text-dividers); stroke-width: 1; }
 .axis { font-size: 11px; fill: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; }
 .cross { stroke: var(--jus-color-global-neutrals-text-secondary); stroke-width: 1; opacity: .5; }
+.mark-line { stroke: var(--argus-down); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .mark { stroke: var(--jus-color-icarus-surface); stroke-width: 2; }
 .tip {
   position: absolute; top: 0; z-index: 3; pointer-events: none; max-width: 14rem;

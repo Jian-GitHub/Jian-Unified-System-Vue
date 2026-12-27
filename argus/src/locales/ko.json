@@ -31,10 +31,150 @@
     "label": "Argus",
     "servers": "서버",
     "services": "서비스",
+    "traffic": "트래픽",
     "back": "뒤로",
     "incidents": "이벤트",
     "settings": "설정",
     "open": "{n}건 진행 중"
+  },
+  "chart": {
+    "enlarge": "{name} 확대",
+    "min": "최소",
+    "avg": "평균",
+    "max": "최대"
+  },
+  "network": {
+    "by_server": "서버별"
+  },
+  "incident": {
+    "ongoing": "진행 중",
+    "over_now": "해결됨",
+    "fact": {
+      "subject": "대상",
+      "opened": "시작",
+      "closed": "종료",
+      "lasted": "지속 시간",
+      "detail": "당시 상황"
+    },
+    "around": "발생 전후의 추이입니다. 끊긴 부분은 데이터가 없습니다.",
+    "around_mark": "발생 전후의 추이입니다. 점선은 알림 기준입니다.",
+    "open_server": "서버 보기",
+    "open_service": "서비스 보기",
+    "open": "진행 중",
+    "past": "해결됨",
+    "service": "서비스 중단",
+    "cert": "인증서 만료 임박",
+    "rule": {
+      "offline": "오프라인",
+      "cpu": "CPU 높음",
+      "memory": "메모리 높음",
+      "disk": "디스크 부족",
+      "load": "부하 높음",
+      "net_in": "다운로드 트래픽 높음",
+      "net_out": "업로드 트래픽 높음",
+      "connections": "연결 수 과다",
+      "temperature": "온도 높음"
+    },
+    "over": "{v}, 기준 {a} 초과",
+    "lasted": "{span} 지속",
+    "more": "이전 항목",
+    "none_title": "이상 없음",
+    "none_body": "서버 오프라인, 임계값 초과, 서비스 중단이 여기에 기록됩니다."
+  },
+  "traffic": {
+    "span": {
+      "5m": "5분",
+      "1h": "1시간",
+      "6h": "6시간",
+      "1d": "1일",
+      "7d": "7일"
+    },
+    "per": {
+      "s": "{n}회/초",
+      "min": "{n}회/분",
+      "h": "{n}회/시"
+    },
+    "err": "오류 {v}",
+    "sends": "발신 {v}",
+    "line": "{a}에서 {b}, {v}",
+    "to": "→",
+    "unknown": "알 수 없는 출처",
+    "passthrough": "클러스터 외부",
+    "blackhole": "차단된 대상",
+    "namespace": "네임스페이스",
+    "all_namespaces": "전체 네임스페이스",
+    "label": "선에 표시",
+    "show": {
+      "rate": "요청 수",
+      "latency": "p95 지연",
+      "errors": "오류율",
+      "bytes": "처리량"
+    },
+    "tone": {
+      "up": "정상",
+      "partial": "오류 1% 초과",
+      "down": "오류 10% 초과"
+    },
+    "none": "이 기간에는 트래픽이 없습니다.",
+    "lines": "연결",
+    "sum": "{n}개, 총 {v}",
+    "quiet": "트래픽이 없는 워크로드",
+    "ready": "{a}/{b} 준비됨",
+    "no_k8s": "Kubernetes Pod 목록을 가져올 수 없어 복제본과 재시작 횟수가 표시되지 않습니다.",
+    "off_title": "메트릭 소스가 없습니다",
+    "off_body": "백엔드 설정에 metrics_url을 지정하면 트래픽 그래프가 표시됩니다.",
+    "zoom_in": "확대",
+    "zoom_out": "축소",
+    "zoom_fit": "전체 보기",
+    "no_answer": "응답 없음",
+    "yes": "예",
+    "mtls": "상호 TLS",
+    "plain": "암호화 안 됨",
+    "no": "아니요",
+    "kind": {
+      "workload": "워크로드",
+      "service": "사이드카 없는 서비스",
+      "outside": "클러스터 외부(그대로 통과)",
+      "unknown": "사이드카 없는 호출자"
+    },
+    "health": {
+      "up": "정상",
+      "partial": "일부 이상",
+      "down": "이상"
+    },
+    "fact": {
+      "namespace": "네임스페이스",
+      "kind": "유형",
+      "replicas": "복제본",
+      "rate": "요청 수",
+      "errors": "오류율",
+      "latency": "지연 p50 / p95 / p99",
+      "bytes": "처리량",
+      "protocol": "프로토콜",
+      "sends": "발신 요청",
+      "sidecar": "사이드카",
+      "image": "이미지"
+    },
+    "code": {
+      "ok": "성공",
+      "failed": "오류"
+    },
+    "chart": {
+      "rate": "받은 요청",
+      "sent": "보낸 요청",
+      "latency": "지연",
+      "bytes": "처리량"
+    },
+    "cores": "코어, 1000m = 1",
+    "codes": "응답 코드",
+    "inbound": "호출하는 쪽",
+    "outbound": "호출 대상",
+    "age": "{span} 실행 중",
+    "restarts": "재시작 {n}회",
+    "pod": {
+      "ready": "준비됨",
+      "not_ready": "준비 안 됨"
+    }
   },
   "overview": {
     "total": "전체 서버",
@@ -267,28 +407,6 @@
       "connections": "",
       "temperature": " °C"
     }
-  },
-  "incident": {
-    "open": "진행 중",
-    "past": "해결됨",
-    "service": "서비스 중단",
-    "cert": "인증서 만료 임박",
-    "rule": {
-      "offline": "오프라인",
-      "cpu": "CPU 높음",
-      "memory": "메모리 높음",
-      "disk": "디스크 부족",
-      "load": "부하 높음",
-      "net_in": "다운로드 트래픽 높음",
-      "net_out": "업로드 트래픽 높음",
-      "connections": "연결 수 과다",
-      "temperature": "온도 높음"
-    },
-    "over": "{v}, 기준 {a} 초과",
-    "lasted": "{span} 지속",
-    "more": "이전 항목",
-    "none_title": "이상 없음",
-    "none_body": "서버 오프라인, 임계값 초과, 서비스 중단이 여기에 기록됩니다."
   },
   "channel": {
     "kind": {

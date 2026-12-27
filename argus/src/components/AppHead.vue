@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 页头：与 Apollo 账户页同一个页头（UserHead + UserPage 的吸顶玻璃），只是第一行是本应用的导航。
-// 第一行：眼睛标 + 服务器 / 服务 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
+// 第一行：眼睛标 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
 // 静止时与页面融为一体；内容滚到它下面时，背后浮起下沿渐隐的模糊，再叠一层通栏直角的液态玻璃。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -14,8 +14,8 @@ import { apolloUrl, live } from '@/api'
 defineProps<{ title: string; back?: string }>()
 const { t } = useI18n()
 
-const nav = ['servers', 'services', 'incidents', 'settings'] as const
-const paths: Record<(typeof nav)[number], string> = { servers: '/', services: '/services', incidents: '/incidents', settings: '/settings' }
+const nav = ['servers', 'services', 'traffic', 'incidents', 'settings'] as const
+const paths: Record<(typeof nav)[number], string> = { servers: '/', services: '/services', traffic: '/traffic', incidents: '/incidents', settings: '/settings' }
 const open = computed(() => live.snap.value?.open_incidents ?? 0)
 
 const scrolled = ref(false)
@@ -173,6 +173,8 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
     right: calc(max(1.25rem, env(safe-area-inset-right)) - 11px);
   }
   .title-row { min-height: 2.75rem; }
+  /* 放不下就折行，名字要看得全 */
+  .title { white-space: normal; overflow-wrap: anywhere; padding-block: .125rem; }
   .title, .nav-item { text-shadow: none; }
   .nav-item { opacity: .75; }
 }
@@ -180,9 +182,10 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   .nav-items { gap: .75rem; }
   .nav-item { font-size: 11px; }
 }
-/* 最窄的手机把宽度全让给四个导航词 */
+/* 窄手机把宽度全让给五个导航词 */
 @media (max-width: 359px) {
   .mark { display: none; }
-  .nav-items { flex: 1; justify-content: space-between; gap: .5rem; }
+  .nav-items { flex: 1; justify-content: space-between; gap: .375rem; }
+  .count { width: 6px; min-width: 0; height: 6px; padding: 0; margin-left: 2px; font-size: 0; vertical-align: super; }
 }
 </style>

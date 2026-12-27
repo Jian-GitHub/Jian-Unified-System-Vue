@@ -31,10 +31,150 @@
     "label": "Argus",
     "servers": "サーバー",
     "services": "サービス",
+    "traffic": "トラフィック",
     "back": "戻る",
     "incidents": "イベント",
     "settings": "設定",
     "open": "{n} 件発生中"
+  },
+  "chart": {
+    "enlarge": "「{name}」を拡大",
+    "min": "最小",
+    "avg": "平均",
+    "max": "最大"
+  },
+  "network": {
+    "by_server": "サーバー別"
+  },
+  "incident": {
+    "ongoing": "発生中",
+    "over_now": "解決済み",
+    "fact": {
+      "subject": "対象",
+      "opened": "開始",
+      "closed": "終了",
+      "lasted": "継続時間",
+      "detail": "当時の状況"
+    },
+    "around": "発生前後の推移です。途切れた部分はデータがありません。",
+    "around_mark": "発生前後の推移です。破線はしきい値です。",
+    "open_server": "サーバーを見る",
+    "open_service": "サービスを見る",
+    "open": "発生中",
+    "past": "解決済み",
+    "service": "サービス停止",
+    "cert": "証明書の期限が近い",
+    "rule": {
+      "offline": "オフライン",
+      "cpu": "CPU 使用率が高い",
+      "memory": "メモリ使用率が高い",
+      "disk": "ディスクの空きが少ない",
+      "load": "負荷が高い",
+      "net_in": "受信量が多い",
+      "net_out": "送信量が多い",
+      "connections": "接続数が多い",
+      "temperature": "温度が高い"
+    },
+    "over": "{v}（しきい値 {a}）",
+    "lasted": "{span}継続",
+    "more": "以前のもの",
+    "none_title": "異常ありません",
+    "none_body": "サーバーのオフライン、しきい値の超過、サービスの停止がここに記録されます。"
+  },
+  "traffic": {
+    "span": {
+      "5m": "5 分",
+      "1h": "1 時間",
+      "6h": "6 時間",
+      "1d": "1 日",
+      "7d": "7 日"
+    },
+    "per": {
+      "s": "{n} 回/秒",
+      "min": "{n} 回/分",
+      "h": "{n} 回/時"
+    },
+    "err": "エラー {v}",
+    "sends": "送信 {v}",
+    "line": "{a} から {b}、{v}",
+    "to": "から",
+    "unknown": "不明な送信元",
+    "passthrough": "クラスター外部",
+    "blackhole": "遮断された宛先",
+    "namespace": "名前空間",
+    "all_namespaces": "すべての名前空間",
+    "label": "線の表示",
+    "show": {
+      "rate": "リクエスト数",
+      "latency": "p95 遅延",
+      "errors": "エラー率",
+      "bytes": "データ量"
+    },
+    "tone": {
+      "up": "正常",
+      "partial": "エラー 1% 超",
+      "down": "エラー 10% 超"
+    },
+    "none": "この期間のトラフィックはありません。",
+    "lines": "接続",
+    "sum": "{n} 件、計 {v}",
+    "quiet": "トラフィックのないワークロード",
+    "ready": "{a}/{b} 準備完了",
+    "no_k8s": "Kubernetes の Pod 一覧を取得できないため、レプリカ数と再起動回数は表示されません。",
+    "off_title": "メトリクスが未接続です",
+    "off_body": "バックエンド設定の metrics_url を指定すると、トラフィック図が表示されます。",
+    "zoom_in": "拡大",
+    "zoom_out": "縮小",
+    "zoom_fit": "全体を表示",
+    "no_answer": "応答なし",
+    "yes": "はい",
+    "mtls": "相互 TLS",
+    "plain": "暗号化なし",
+    "no": "いいえ",
+    "kind": {
+      "workload": "ワークロード",
+      "service": "サイドカーのないサービス",
+      "outside": "クラスター外部（そのまま通過）",
+      "unknown": "サイドカーのない送信元"
+    },
+    "health": {
+      "up": "正常",
+      "partial": "一部に異常",
+      "down": "異常"
+    },
+    "fact": {
+      "namespace": "名前空間",
+      "kind": "種類",
+      "replicas": "レプリカ",
+      "rate": "リクエスト数",
+      "errors": "エラー率",
+      "latency": "遅延 p50 / p95 / p99",
+      "bytes": "データ量",
+      "protocol": "プロトコル",
+      "sends": "送信リクエスト",
+      "sidecar": "サイドカー",
+      "image": "イメージ"
+    },
+    "code": {
+      "ok": "成功",
+      "failed": "エラー"
+    },
+    "chart": {
+      "rate": "受信リクエスト",
+      "sent": "送信リクエスト",
+      "latency": "遅延",
+      "bytes": "データ量"
+    },
+    "cores": "コア、1000m = 1",
+    "codes": "レスポンスコード",
+    "inbound": "呼び出し元",
+    "outbound": "呼び出し先",
+    "age": "稼働 {span}",
+    "restarts": "再起動 {n} 回",
+    "pod": {
+      "ready": "準備完了",
+      "not_ready": "準備未完了"
+    }
   },
   "overview": {
     "total": "サーバー総数",
@@ -267,28 +407,6 @@
       "connections": "",
       "temperature": " °C"
     }
-  },
-  "incident": {
-    "open": "発生中",
-    "past": "解決済み",
-    "service": "サービス停止",
-    "cert": "証明書の期限が近い",
-    "rule": {
-      "offline": "オフライン",
-      "cpu": "CPU 使用率が高い",
-      "memory": "メモリ使用率が高い",
-      "disk": "ディスクの空きが少ない",
-      "load": "負荷が高い",
-      "net_in": "受信量が多い",
-      "net_out": "送信量が多い",
-      "connections": "接続数が多い",
-      "temperature": "温度が高い"
-    },
-    "over": "{v}（しきい値 {a}）",
-    "lasted": "{span}継続",
-    "more": "以前のもの",
-    "none_title": "異常ありません",
-    "none_body": "サーバーのオフライン、しきい値の超過、サービスの停止がここに記録されます。"
   },
   "channel": {
     "kind": {

@@ -68,7 +68,7 @@ const facts = computed(() => {
       <section class="section">
         <div class="section-head"><h2 class="section-title">{{ t('service.seen_from') }}</h2></div>
         <div class="list">
-          <div v-for="e in s.eyes" :key="e.from" class="row">
+          <component :is="e.from ? 'router-link' : 'div'" v-for="e in s.eyes" :key="e.from" :to="e.from ? `/servers/${e.from}` : undefined" class="row">
             <i class="dot" :class="e.up ? 'up' : 'down'" />
             <div class="row-main">
               <div class="row-title">{{ from(e.from) }}</div>
@@ -76,7 +76,7 @@ const facts = computed(() => {
             </div>
             <span v-if="s.kind !== 'metric' && e.up" class="num">{{ ms(e.latency_ms) }}</span>
             <span v-else class="muted">{{ t(e.up ? 'service.state.up' : 'service.failed') }}</span>
-          </div>
+          </component>
           <div v-if="!s.eyes.length" class="list-empty">{{ t(s.paused ? 'service.paused_body' : 'service.waiting_body') }}</div>
         </div>
       </section>

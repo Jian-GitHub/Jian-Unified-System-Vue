@@ -6,9 +6,10 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
+import ChartCard from '@/components/ChartCard.vue'
 import Flag from '@/components/Flag.vue'
 import LatencyPanel from '@/components/LatencyPanel.vue'
-import LineChart, { type Line } from '@/components/LineChart.vue'
+import type { Line } from '@/components/LineChart.vue'
 import Segmented from '@/components/Segmented.vue'
 import { useSessionStore } from '@/appearance'
 import { explain, get, live, type Point, type Range } from '@/api'
@@ -146,17 +147,8 @@ const serviceName = (sid: number) => {
         <div v-if="failure" class="notice error" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
         <div v-else-if="history && !history.points.length" class="list"><p class="list-empty">{{ t('server.no_history') }}</p></div>
         <div v-else class="chart-grid">
-          <div v-for="x in charts" :key="x.key" class="card plot">
-            <div class="cap">
-              <span class="card-title">{{ x.title }}</span>
-              <span class="now">{{ x.now }}<small v-if="x.sub">{{ x.sub }}</small></span>
-            </div>
-            <span v-if="!history" class="skeleton" />
-            <template v-else>
-              <LineChart :lines="x.lines" :from="from" :to="to" :step="history.step" :format="x.format" :max="x.max" :base="x.base" :label="x.title" />
-              <div v-if="x.lines.length > 1" class="key"><span v-for="l in x.lines" :key="l.key"><i :style="{ background: l.color }" />{{ l.name }}</span></div>
-            </template>
-          </div>
+          <ChartCard v-for="x in charts" :key="x.key" :title="x.title" :now="x.now" :sub="x.sub" :lines="x.lines" :from="from" :to="to" :step="history?.step ?? 1"
+                     :format="x.format" :max="x.max" :base="x.base" :loading="!history" />
         </div>
       </template>
       <LatencyPanel v-else-if="s.last_seen && range !== 'live'" :key="s.id" :query="`server=${s.id}`" by="service" :range="range" :name="serviceName" />
@@ -169,15 +161,6 @@ const serviceName = (sid: number) => {
 .stale { margin-bottom: 1.25rem; }
 .facts { margin: 0; }
 .tools { margin: 1.25rem 0 1rem; padding: 0; gap: .625rem; }
-.plot { height: auto; padding: .875rem calc(1.25rem - 1px); gap: .625rem; }
-.cap { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; min-height: 2.25rem; }
-.now { text-align: right; font-size: max(12px, .875rem); font-weight: 600; line-height: 1.25rem; font-variant-numeric: tabular-nums; white-space: pre; }
-.now small { display: block; font-size: max(11px, .6875rem); line-height: 1rem; font-weight: 400; color: var(--jus-color-global-neutrals-text-secondary); }
-.plot .skeleton { height: 8.25rem; }
 .never { margin-top: 1.25rem; }
 .never:first-child { margin-top: 0; }
-.key { display: flex; gap: 1rem; font-size: max(11px, .6875rem); color: var(--jus-color-global-neutrals-text-secondary); }
-.key span { display: inline-flex; align-items: center; gap: .3125rem; }
-.key i { width: .5rem; height: .5rem; border-radius: 2px; }
-@media (max-width: 767px) { .plot { min-height: 0; padding: .875rem calc(1rem - 1px); border-radius: 1rem; } }
 </style>
