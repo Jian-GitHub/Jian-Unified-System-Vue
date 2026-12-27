@@ -130,8 +130,9 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 .who { min-width: 0; display: flex; flex-direction: column; }
 .who b { font-size: max(12px, .875rem); font-weight: 500; line-height: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who small { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.foot { margin-top: 1rem; font-size: max(11px, .8125rem); color: var(--jus-text-on-backdrop-secondary); }
+.foot { margin: 1rem 0 0; padding-inline: 1.25rem; font-size: max(11px, .8125rem); color: var(--jus-text-on-backdrop-secondary); }
 @media (max-width: 979px) { .quiet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .cell { padding-inline: calc(1rem - 1px); } }
 @media (max-width: 479px) { .quiet { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .foot { padding-inline: 1rem; } }
 </style>
