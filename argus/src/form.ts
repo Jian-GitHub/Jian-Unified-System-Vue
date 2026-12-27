@@ -46,3 +46,14 @@ export function whole(text: string | number, min: number, max: number) {
   const n = Number(String(text).trim())
   return String(text).trim() !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null
 }
+
+/** 复制；不给剪贴板权限时选中整段让人自己复制，返回 false。 */
+export async function copyText(text: string, shown: Element | null) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    if (shown) getSelection()?.selectAllChildren(shown)
+    return false
+  }
+}

@@ -17,6 +17,11 @@
         "title": "账户安全",
         "text_line1": "令牌",
         "text_line2": "{num} 个受信任令牌",
+        "copy": {
+          "hint": "点一下令牌就能复制。它只在这里显示这一次。",
+          "done": "令牌已复制",
+          "failed": "复制失败"
+        },
         "generate": {
           "title": "设置令牌名称 (可选) 和作用域",
           "inputPlaceholder": "名称 (可选)",

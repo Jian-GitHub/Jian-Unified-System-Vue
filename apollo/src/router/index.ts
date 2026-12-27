@@ -4,6 +4,7 @@ import {useLocalStore, useSessionStore} from "@/store";
 import Login from "@/components/login/LoginPage.vue";
 import UserPage from "@/components/user/security/UserPage.vue"
 import {rememberAuthorization, pendingAuthorization} from '@/utils/sso';
+import {rememberTokenRequest} from '@/utils/tokenRequest';
 import {GetUserInfo, VerifyToken} from "@/api/AccountActions";
 
 // 定义路由记录类型
@@ -51,6 +52,10 @@ router.beforeEach(async (to, from, next) => {
     // Public pages (Privacy / Terms) skip auth entirely so that signed-out
     // users can read them, e.g. before deciding to register.
     if (to.name && PUBLIC_ROUTES.has(String(to.name))) return next();
+    if (to.name === 'User' && to.query.token) {
+        rememberTokenRequest(to.query.token);
+        return next({name: 'User', replace: true});
+    }
     if (to.name === 'Authorize') rememberAuthorization(to.fullPath);
     if (to.name === 'User' && localStore.token) {
         const pending = pendingAuthorization();

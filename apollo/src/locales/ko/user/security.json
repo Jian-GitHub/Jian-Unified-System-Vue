@@ -17,6 +17,11 @@
         "title": "계정 보안",
         "text_line1": "토큰",
         "text_line2": "{num} 개의 신뢰된 토큰",
+        "copy": {
+          "hint": "토큰을 클릭하면 복사됩니다. 지금 한 번만 표시됩니다.",
+          "done": "토큰을 복사했습니다",
+          "failed": "복사하지 못했습니다"
+        },
         "generate": {
           "title": "토큰 이름(선택 사항) 및 범위 설정",
           "inputPlaceholder": "이름 (선택 사항)",

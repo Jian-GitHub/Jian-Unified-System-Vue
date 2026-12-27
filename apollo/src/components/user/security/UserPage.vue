@@ -22,6 +22,10 @@ import GlassSurface from "@/components/GlassSurface.vue";
 import UserContainer from "@/components/user/security/userContainer/UserContainer.vue";
 import UserActionDialog from "@/components/user/basic/UserActionDialog.vue";
 import {onBeforeUnmount, onMounted, ref} from "vue";
+import {useSessionStore} from "@/store";
+import {tokenRequested} from "@/utils/tokenRequest";
+
+const store = useSessionStore()
 
 // 页面滚动发生在 App.vue 的 .jus-apollo-page 容器里
 const scrolled = ref(false)
@@ -31,6 +35,10 @@ onMounted(() => {
   scroller = document.querySelector('.jus-apollo-page')
   scroller?.addEventListener('scroll', onScroll, {passive: true})
   onScroll()
+  if (tokenRequested()) {
+    store.userActionDialogId = store.actionsIdsObject.securityAction.security
+    store.userActionDialogVisible = true
+  }
 })
 onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 </script>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 添加或修改一台服务器。添加之后、换密钥之后，换成第二步：一条安装命令，密钥只在这里出现一次；
+// 修改一台服务器（添加在 AddServerDialog）。换密钥之后换成第二步：带着新密钥的安装命令，只在这里出现一次；
 // 命令一跑起来，这里就看到它上线。
 
 import { computed, reactive, ref, watch } from 'vue'
@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 import HDialog from '@heph/components/HDialog.vue'
 import Field from '@heph/components/Field.vue'
 import { del, live, me, post, put, type Server } from '@/api'
-import { useSubmit, whole } from '@/form'
+import { copyText, useSubmit, whole } from '@/form'
 
 const props = defineProps<{ modelValue: boolean; server: Server | null }>()
 const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
@@ -47,9 +47,7 @@ async function save() {
   if (sort === null) errors.sort = t('form.number')
   if (Object.keys(errors).length) return
   const body = { ...form, sort, expires_on: form.expires_on || null }
-  if (props.server) {
-    if (await run(() => put(`/servers/${props.server!.id}`, body))) close()
-  } else await run(async () => issue(await post<{ id: number; key: string }>('/servers', body)))
+  if (await run(() => put(`/servers/${props.server!.id}`, body))) close()
 }
 async function rekey() {
   if (sure('rekey')) await run(async () => issue(await post<{ id: number; key: string }>(`/servers/${props.server!.id}/key`)))
@@ -58,25 +56,19 @@ async function remove() {
   if (sure('remove') && (await run(() => del(`/servers/${props.server!.id}`)))) close()
 }
 
-const command = computed(() => (issued.value ? `curl -fsSL ${me.value?.install_url} | sudo ARGUS_URL=${me.value?.agent_url} ARGUS_KEY=${issued.value.key}${nginx.value ? ' ARGUS_NGINX=yes' : ''} sh` : ''))
+const command = computed(() => (issued.value ? `curl -fsSL ${me.value?.install_url} | sudo ARGUS_KEY=${issued.value.key}${nginx.value ? ' ARGUS_NGINX=yes' : ''} sh` : ''))
 const connected = computed(() => !!issued.value && (live.servers.value.find((s) => s.id === issued.value!.id)?.last_seen ?? 0) > issued.value.at)
+const pre = ref<HTMLElement | null>(null)
 async function copy() {
-  try {
-    await navigator.clipboard.writeText(command.value)
-    copied.value = true
-  } catch {
-    // 不给剪贴板权限时，选中整段让人自己复制
-    const el = document.querySelector('.argus-command')
-    if (el) getSelection()?.selectAllChildren(el)
-  }
+  copied.value = await copyText(command.value, pre.value)
 }
 </script>
 
 <template>
-  <HDialog :model-value="modelValue" :title="issued ? t('server.install_title') : t(server ? 'server.edit' : 'settings.add_server')"
+  <HDialog :model-value="modelValue" :title="issued ? t('server.install_title') : t('server.edit')"
            :subtitle="issued ? t('server.install_body') : undefined" @update:model-value="emit('update:modelValue', $event)">
     <template v-if="issued">
-      <pre class="argus-command">{{ command }}</pre>
+      <pre ref="pre" class="argus-command">{{ command }}</pre>
       <p class="h-hint">{{ t('server.install_once') }}</p>
       <label class="check"><input v-model="nginx" type="checkbox" /><span>{{ t('server.install_nginx') }}</span></label>
       <p v-if="nginx" class="h-hint">{{ t('server.install_nginx_hint') }}</p>
@@ -100,10 +92,8 @@ async function copy() {
         <button type="button" class="btn primary" @click="close">{{ t('common.done') }}</button>
       </template>
       <template v-else>
-        <template v-if="server">
-          <button type="button" class="btn danger" :class="{ primary: asking === 'remove' }" :disabled="busy" @click="remove">{{ t(asking === 'remove' ? 'form.delete_sure' : 'form.delete') }}</button>
-          <button type="button" class="btn" :disabled="busy" @click="rekey">{{ t(asking === 'rekey' ? 'server.rekey_sure' : 'server.rekey') }}</button>
-        </template>
+        <button type="button" class="btn danger" :class="{ primary: asking === 'remove' }" :disabled="busy" @click="remove">{{ t(asking === 'remove' ? 'form.delete_sure' : 'form.delete') }}</button>
+        <button type="button" class="btn" :disabled="busy" @click="rekey">{{ t(asking === 'rekey' ? 'server.rekey_sure' : 'server.rekey') }}</button>
         <span class="spacer" />
         <button type="button" class="btn" @click="close">{{ t('common.cancel') }}</button>
         <button type="button" class="btn primary" :disabled="busy" @click="save">{{ t(busy ? 'common.saving' : 'common.save') }}</button>

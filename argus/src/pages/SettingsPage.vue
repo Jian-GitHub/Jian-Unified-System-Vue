@@ -8,6 +8,7 @@ import AppHead from '@/components/AppHead.vue'
 import ChannelDialog from '@/components/ChannelDialog.vue'
 import Flag from '@/components/Flag.vue'
 import RuleDialog from '@/components/RuleDialog.vue'
+import AddServerDialog from '@/components/AddServerDialog.vue'
 import ServerDialog from '@/components/ServerDialog.vue'
 import ServiceDialog from '@/components/ServiceDialog.vue'
 import { apolloUrl, del, explain, get, live, me, personName, serverName, signOut, type Channel, type Phone, type Rule, type Server, type Service } from '@/api'
@@ -17,6 +18,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
+const adding = ref(false)
 const server = ref<{ open: boolean; item: Server | null }>({ open: false, item: null })
 const service = ref<{ open: boolean; item: Service | null }>({ open: false, item: null })
 const rule = ref<{ open: boolean; item: Rule | null }>({ open: false, item: null })
@@ -53,7 +55,7 @@ onMounted(() => {
   loadPhones().catch(() => {})
   // 两个列表的空状态直接带到各自的“添加”
   const add = route.query.add
-  if (add === 'server') server.value = { open: true, item: null }
+  if (add === 'server') adding.value = true
   if (add === 'service') service.value = { open: true, item: null }
   if (add) router.replace({ query: {} })
 })
@@ -83,7 +85,7 @@ async function logout() {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">{{ t('nav.servers') }}</h2>
-        <button type="button" class="link" @click="server = { open: true, item: null }">{{ t('settings.add') }}</button>
+        <button type="button" class="link" @click="adding = true">{{ t('settings.add') }}</button>
       </div>
       <div class="list">
         <button v-for="s in live.servers.value" :key="s.id" type="button" class="row" @click="server = { open: true, item: s }">
@@ -172,6 +174,7 @@ async function logout() {
     </section>
   </div>
 
+  <AddServerDialog v-model="adding" />
   <ServerDialog v-model="server.open" :server="server.item" />
   <ServiceDialog v-model="service.open" :service="service.item" />
   <RuleDialog v-model="rule.open" :rule="rule.item" @saved="load" />

@@ -12,7 +12,8 @@
     "offline_body": "The network or the service is unavailable. Try again shortly.",
     "stale": "Connection to Argus lost. This is the last known state. Reconnecting…",
     "not_found": "This no longer exists. It may have been deleted elsewhere.",
-    "rate_limited": "Too many requests just now. Wait a moment and try again."
+    "rate_limited": "Too many requests just now. Wait a moment and try again.",
+    "back": "Back"
   },
   "auth": {
     "again": "Sign In Again",
@@ -471,5 +472,48 @@
     "account": "Account",
     "account_sub": "Managed in Apollo",
     "sign_out": "Sign Out"
+  },
+  "add": {
+    "way": "How to add",
+    "command": "One command",
+    "token": "Create a token in Apollo",
+    "token_hint": "Choose the Argus scope. One token works for several servers and expires in 7 days.",
+    "token_open": "Open Apollo",
+    "run": "Run this on the server",
+    "run_hint": "It asks for the token. Paste it and press Return. Run it again later to upgrade.",
+    "arrived": "{name} is connected",
+    "f": {
+      "host": "Address",
+      "port": "Port",
+      "user": "Username",
+      "by": "Sign in with",
+      "password": "Password",
+      "key": "Private key",
+      "passphrase": "Key passphrase (optional)",
+      "sudo": "sudo password (optional)",
+      "sudo_hint": "Leave empty to use the sign-in password.",
+      "name": "Name (optional)",
+      "name_hint": "Leave empty to use the hostname."
+    },
+    "once": "The password or key is used once and never saved.",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "fingerprint": "The host fingerprint of {host} is:",
+    "fingerprint_hint": "Make sure this is your own server. To check, run this on it:",
+    "trust": "It matches, install",
+    "installing": "Installing…",
+    "installed": "{name} is set up. Data appears in a few seconds.",
+    "upgraded": "{name} was already on the panel. Its agent is now up to date.",
+    "err": {
+      "often": "Too many connections. Try again in 10 minutes.",
+      "private": "Only public addresses can be reached. Use the command for servers on a private network.",
+      "unreachable": "Can’t connect. Check the address, port and firewall.",
+      "changed": "The host fingerprint is different from before, so sign-in was stopped. Connect again and check it.",
+      "key": "The private key can’t be read. Check that it is complete and the passphrase is right.",
+      "login": "Sign-in was refused. Check the username, password or key.",
+      "sudo": "Signed in, but sudo doesn’t work. Check the sudo password, or use root.",
+      "dropped": "The connection was lost during installation. Try again later.",
+      "script": "Installation didn’t finish. The server said:"
+    }
   }
 }

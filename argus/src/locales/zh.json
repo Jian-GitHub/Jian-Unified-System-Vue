@@ -12,7 +12,8 @@
     "offline_body": "网络或服务暂时不可用，稍后重试。",
     "stale": "与 Argus 的连接断了，下面是断开前的画面。正在重新连接…",
     "not_found": "这一项已经不存在了，可能在别处被删除。",
-    "rate_limited": "刚才的请求太多了，稍等一下再试。"
+    "rate_limited": "刚才的请求太多了，稍等一下再试。",
+    "back": "返回"
   },
   "auth": {
     "again": "重新登录",
@@ -471,5 +472,48 @@
     "account": "账户",
     "account_sub": "在 Apollo 管理",
     "sign_out": "退出登录"
+  },
+  "add": {
+    "way": "添加方式",
+    "command": "一行命令",
+    "token": "在 Apollo 生成一枚令牌",
+    "token_hint": "作用域选 Argus。一枚令牌可以用在多台服务器上，7 天后到期。",
+    "token_open": "去 Apollo 生成",
+    "run": "在服务器上运行",
+    "run_hint": "它会问你要令牌，粘贴后回车。以后再跑一次就是升级。",
+    "arrived": "{name} 已连上",
+    "f": {
+      "host": "地址",
+      "port": "端口",
+      "user": "用户名",
+      "by": "登录方式",
+      "password": "密码",
+      "key": "私钥",
+      "passphrase": "私钥的密码短语（可选）",
+      "sudo": "sudo 密码（可选）",
+      "sudo_hint": "不填就用登录密码。",
+      "name": "名称（可选）",
+      "name_hint": "不填就用主机名。"
+    },
+    "once": "密码和私钥只用这一次，不会保存。",
+    "connect": "连接",
+    "connecting": "正在连接…",
+    "fingerprint": "{host} 的主机指纹是：",
+    "fingerprint_hint": "确认连到的是你自己的服务器。想核对，就在服务器上运行：",
+    "trust": "指纹无误，安装",
+    "installing": "正在安装…",
+    "installed": "{name} 已装好，几秒后开始显示数据。",
+    "upgraded": "{name} 早就在面板上了，探针已升级。",
+    "err": {
+      "often": "连接得太频繁，等 10 分钟再试。",
+      "private": "只能连接公网地址。内网的服务器请用一行命令。",
+      "unreachable": "连不上。检查地址、端口和防火墙。",
+      "changed": "主机指纹和刚才的不一样，已停止登录。重新连接再核对一次。",
+      "key": "私钥读不出来。确认粘贴了完整内容，密码短语也对。",
+      "login": "登录被拒绝。检查用户名、密码或私钥。",
+      "sudo": "登录成功了，但用不了 sudo。检查 sudo 密码，或换成 root。",
+      "dropped": "安装途中连接断了。稍后再试一次。",
+      "script": "安装没有完成。服务器的输出："
+    }
   }
 }

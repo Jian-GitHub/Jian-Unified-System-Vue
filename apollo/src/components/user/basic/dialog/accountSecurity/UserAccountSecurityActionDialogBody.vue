@@ -9,6 +9,7 @@ import {useSessionStore} from "@/store";
 import {ElMessage} from "element-plus";
 import InputShort from "@/components/Input/InputShort.vue";
 import QuantumLogo from "@/assets/logo/quantum_20x20.svg";
+import {takeTokenRequest} from "@/utils/tokenRequest";
 import TokenScopeSelector from "@/components/user/basic/dialog/accountSecurity/TokenScopeSelector.vue";
 import {
   GenerateSubsystemToken,
@@ -56,7 +57,7 @@ async function copy(text: string) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     return navigator.clipboard.writeText(text).then(() => {
       ElMessage({
-        message: `Token copied successfully!`,
+        message: t('security_page.actions.security.copy.done'),
         type: 'success',
         placement: 'top',
         grouping: true,
@@ -64,7 +65,7 @@ async function copy(text: string) {
       });
     }).catch(e => {
       ElMessage({
-        message: `Token copied failed!`,
+        message: t('security_page.actions.security.copy.failed'),
         type: 'error',
         placement: 'top',
         grouping: true,
@@ -82,7 +83,7 @@ async function copy(text: string) {
     document.body.removeChild(input)
 
     ElMessage({
-      message: `Token copied successfully!`,
+      message: t('security_page.actions.security.copy.done'),
       type: 'success',
       placement: 'top',
       grouping: true,
@@ -92,6 +93,8 @@ async function copy(text: string) {
   }
 }
 
+// 从别的子系统带来的请求：打开就直接问要不要生成，名字与作用域已填好
+let requested: ReturnType<typeof takeTokenRequest> = null
 const innerVisible = ref(false)
 const tokenName = ref('')
 const submitGenerateSubsystemTokenButton = ref(null)
@@ -121,10 +124,12 @@ function tokenDialogOpened() {
 }
 
 function beforeTokenDialogOpened() {
-  scope.value = options.map((option) => option.id)
+  scope.value = requested?.scope ?? options.map((option) => option.id)
+  tokenName.value = requested?.name ?? ''
 }
 
 function closeTokenAliasDialog() {
+  requested = null;
   tokenName.value = '';
   scope.value = [];
 }
@@ -186,6 +191,8 @@ onMounted(async () => {
     console.log(e.message)
   }
   store.userActionDialogLoading = false
+  requested = takeTokenRequest()
+  innerVisible.value = requested !== null
 
   // setTimeout(() => {
   //   store.userActionDialogLoading = false
@@ -238,6 +245,7 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
         <span class="jus-apollo-user-passkeys-dialog-body-content-header-text">{{ contentHeaderText }}</span>
         <button type="button" class="passkey-icon-button" :aria-label="t('security_page.actions.security.generate.title')" @click="innerVisible = true"><AddIcon class="jus-apollo-user-passkeys-dialog-body-content-header-icon" aria-hidden="true"/></button>
       </div>
+      <p v-if="tokens.some((token) => token.value)" class="token-hint">{{ t('security_page.actions.security.copy.hint') }}</p>
       <div class="jus-apollo-user-passkeys-dialog-body-content-rows">
         <div
             v-for="token in tokens"
@@ -283,6 +291,32 @@ const confirmText: ComputedRef<string> = computed(() => t('security_page.actions
   justify-items: center;
   gap: 1rem;
   padding: 1.5rem 0 1rem 0;
+}
+
+/* 窄屏放不下并排的两个框：上下叠，各占满一行 */
+@media (max-width: 640px) {
+  .jus-apollo-user-account-security-dialog-token-alias-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .jus-apollo-user-account-security-dialog-token-alias-input,
+  .jus-apollo-user-account-security-dialog-token-alias-body :deep(.select-scope) {
+    width: 100% !important;
+    max-width: none;
+  }
+
+  .jus-apollo-user-account-security-dialog-token-alias-body :deep(.el-select__wrapper) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.token-hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: max(11px, 0.875rem);
+  line-height: 1.45;
+  color: var(--jus-color-global-neutrals-text-secondary);
 }
 
 .jus-apollo-user-passkeys-dialog-body-content-header {
