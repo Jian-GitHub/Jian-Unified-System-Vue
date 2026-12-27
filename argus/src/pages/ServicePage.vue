@@ -56,7 +56,7 @@ const facts = computed(() => {
       <div v-if="live.status.stale" class="notice error stale" role="status"><span>{{ t('common.stale') }}</span></div>
       <div class="list history">
         <div v-if="rates.length" class="rates"><span v-for="r in rates" :key="r.k"><b>{{ r.v }}</b>{{ t(`service.rate.${r.k}`) }}</span></div>
-        <UptimeBars :days="mine" :latency="s.kind !== 'metric'" tall />
+        <UptimeBars :days="mine" :latency="s.kind !== 'metric'" />
       </div>
 
       <section class="section">
@@ -92,11 +92,12 @@ const facts = computed(() => {
 <style scoped>
 .state { display: inline-flex; align-items: center; gap: .5rem; font-size: max(11px, .875rem); font-weight: 500; }
 .stale { margin-bottom: 1.25rem; }
-.history { padding: 1.125rem calc(1.25rem - 1px) .875rem; }
-.rates { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-bottom: 1rem; font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.history { display: flex; align-items: center; gap: 1rem 3rem; padding: .875rem calc(1.25rem - 1px); }
+.history > :last-child { flex: 0 1 24rem; min-width: 0; margin-left: auto; padding-top: 1.125rem; }
+.rates { display: flex; flex: none; gap: 1.75rem; font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
 .rates b { display: block; font-size: 1.25rem; line-height: 1.625rem; font-weight: 600; color: var(--jus-color-global-neutrals-text-primary); }
 .facts { margin: 0; }
 .why { white-space: normal; overflow-wrap: anywhere; }
 .bar { align-items: center; }
-@media (max-width: 767px) { .history { padding-inline: calc(1rem - 1px); } }
+@media (max-width: 767px) { .history { flex-direction: column; align-items: stretch; padding-inline: calc(1rem - 1px); } .history > :last-child { flex: none; margin-left: 0; padding-top: 0; } .rates { justify-content: space-between; gap: .75rem; } }
 </style>

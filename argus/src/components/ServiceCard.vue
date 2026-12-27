@@ -30,7 +30,7 @@ const state = computed(() => (props.service.paused ? 'paused' : props.service.he
 </template>
 
 <style scoped>
-.svc { height: auto; min-height: 0; padding: .625rem calc(1.25rem - 1px) .75rem; gap: .5rem; overflow: visible; }
+.svc { height: auto; min-height: 0; padding: .625rem calc(1.25rem - 1px) .625rem; gap: .3125rem; overflow: visible; }
 .svc:hover, .svc:active { z-index: 2; } /* 日条的说明会伸到下一张卡上 */
 .top { display: flex; align-items: center; gap: .5rem; min-height: 1.25rem; min-width: 0; }
 .name { font-weight: 600; font-size: max(12px, .875rem); line-height: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -38,5 +38,5 @@ const state = computed(() => (props.service.paused ? 'paused' : props.service.he
 .grow { flex: 1; }
 .fig { flex: none; font-size: max(11px, .75rem); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fig.muted { font-weight: 400; }
-@media (max-width: 767px) { .svc { padding: .625rem calc(1rem - 1px) .75rem; border-radius: 1rem; } }
+@media (max-width: 767px) { .svc { padding: .625rem calc(1rem - 1px); border-radius: 1rem; } }
 </style>

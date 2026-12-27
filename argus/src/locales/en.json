@@ -172,6 +172,7 @@
     "no_data": "No data",
     "failed_n": "{n} failure | {n} failures",
     "days_ago_30": "30 days ago",
+    "d30": "30d",
     "today": "Today",
     "rate": {
       "today": "Today",

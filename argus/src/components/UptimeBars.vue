@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { live, type Day } from '@/api'
 import { ms, uptime, when } from '@/format'
 
-const props = defineProps<{ days: Day[]; latency?: boolean; tall?: boolean; /** 总览的小卡：不写首尾两行字，说明浮在条的下方。 */ compact?: boolean }>()
+const props = defineProps<{ days: Day[]; latency?: boolean; /** 总览的小卡：首尾的字与条排在一行，说明浮在下方。 */ compact?: boolean }>()
 const { t, locale } = useI18n()
 
 const cells = computed(() => {
@@ -40,12 +40,14 @@ function pick(e: PointerEvent) {
 </script>
 
 <template>
-  <div class="wrap">
+  <div class="wrap" :class="{ compact }">
+    <span v-if="compact" class="end">{{ t('service.d30') }}</span>
     <span v-if="compact && text" class="bubble" :style="at! < 15 ? { left: 0 } : { right: 0 }">{{ text }}</span>
-    <div class="days" :class="{ tall, compact }" role="img" :aria-label="label" @pointermove="pick" @pointerdown="pick" @pointerleave="at = null">
+    <div class="days" :class="{ compact }" role="img" :aria-label="label" @pointermove="pick" @pointerdown="pick" @pointerleave="at = null">
       <i v-for="(c, i) in cells" :key="i" :class="[c.level, { on: at === i }]" />
     </div>
-    <div v-if="!compact" class="scale">
+    <span v-if="compact" class="end">{{ t('service.today') }}</span>
+    <div v-else class="scale">
       <template v-if="text"><span class="tip">{{ text }}</span></template>
       <template v-else><span>{{ t('service.days_ago_30') }}</span><span>{{ t('service.today') }}</span></template>
     </div>
@@ -55,13 +57,16 @@ function pick(e: PointerEvent) {
 <style scoped>
 .wrap { position: relative; }
 .bubble {
-  position: absolute; top: calc(100% + .3125rem); z-index: 3; pointer-events: none; padding: .125rem .5rem; border-radius: .375rem; white-space: nowrap;
+  position: absolute; top: calc(100% + .25rem); z-index: 3; pointer-events: none; padding: .125rem .5rem; border-radius: .375rem; white-space: nowrap;
   font-size: max(11px, .75rem); line-height: 1.125rem; font-variant-numeric: tabular-nums;
   background: var(--jus-color-icarus-background); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
 }
-.days { display: flex; gap: 2px; height: 1.5rem; }
-.days.compact { height: 1rem; }
-.days.tall { height: 2.25rem; gap: 3px; }
+.days { display: flex; gap: 2px; height: .75rem; }
+/* 条要小：它是一眼扫过的刻度，不是主角。可触的范围比看见的高 */
+.wrap.compact { display: flex; align-items: center; gap: .5rem; }
+.end { flex: none; font-size: max(11px, .6875rem); line-height: 1rem; color: var(--jus-color-global-neutrals-text-secondary); white-space: nowrap; }
+.days.compact { box-sizing: content-box; flex: 1; min-width: 0; height: .5rem; padding: .5rem 0; margin: -.5rem 0; }
+.days.compact i { border-radius: 1px; }
 .days i { flex: 1; border-radius: 2px; background: var(--argus-none); transition: transform .12s ease; }
 .days i.up { background: var(--argus-up); }
 .days i.partial { background: var(--argus-warn); }
