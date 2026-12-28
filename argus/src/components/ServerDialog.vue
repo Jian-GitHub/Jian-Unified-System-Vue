@@ -120,14 +120,3 @@ async function copy(text = command.value) {
     </template>
   </HDialog>
 </template>
-
-<style>
-.argus-after { margin: .75rem 0 .5rem; }
-.argus-command {
-  margin: 0 0 .75rem; padding: .875rem 1rem; border-radius: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
-  font: 500 max(11px, .8125rem)/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 12%, transparent);
-}
-.argus-command ~ .check { margin: .375rem 0; }
-.h-dialog .wait { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; font-size: max(11px, .9375rem); font-weight: 500; }
-</style>

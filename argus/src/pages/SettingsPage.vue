@@ -86,7 +86,7 @@ async function logout() {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">{{ t('nav.servers') }}</h2>
-        <button type="button" class="link" @click="adding = true">{{ t('settings.add') }}</button>
+        <button type="button" class="link" @click="adding = true">{{ t('settings.add_server') }}</button>
       </div>
       <Paged v-slot="{ rows }" :items="live.servers.value" name="servers">
       <div class="list">
@@ -106,7 +106,7 @@ async function logout() {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">{{ t('nav.services') }}</h2>
-        <button type="button" class="link" @click="service = { open: true, item: null }">{{ t('settings.add') }}</button>
+        <button type="button" class="link" @click="service = { open: true, item: null }">{{ t('settings.add_service') }}</button>
       </div>
       <Paged v-slot="{ rows }" :items="live.services.value" name="services">
       <div class="list">
@@ -130,7 +130,7 @@ async function logout() {
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">{{ t('settings.rules') }}</h2>
-          <button type="button" class="link" @click="rule = { open: true, item: null }">{{ t('settings.add') }}</button>
+          <button type="button" class="link" @click="rule = { open: true, item: null }">{{ t('settings.add_rule') }}</button>
         </div>
         <Paged v-slot="{ rows }" :items="alerts.rules" name="rules">
         <div class="list">
@@ -147,7 +147,7 @@ async function logout() {
       <section class="section">
         <div class="section-head">
           <h2 class="section-title">{{ t('settings.channels') }}</h2>
-          <button type="button" class="link" @click="channel = { open: true, item: null }">{{ t('settings.add') }}</button>
+          <button type="button" class="link" @click="channel = { open: true, item: null }">{{ t('settings.add_channel') }}</button>
         </div>
         <div class="list">
           <button v-for="c in alerts.channels" :key="c.id" type="button" class="row" @click="channel = { open: true, item: c }">

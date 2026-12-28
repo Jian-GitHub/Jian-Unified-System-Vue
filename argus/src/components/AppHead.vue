@@ -186,10 +186,18 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   .nav-items { gap: .75rem; }
   .nav-item { font-size: 11px; }
 }
-/* 窄手机把宽度全让给五个导航词 */
+/* 窄手机把宽度全让给五个导航词；英文与日文的词长，所有手机都要让 */
 @media (max-width: 359px) {
   .mark { display: none; }
   .nav-items { flex: 1; justify-content: space-between; gap: .375rem; }
   .count { width: 6px; min-width: 0; height: 6px; padding: 0; margin: 0 0 .5rem 2px; font-size: 0; }
+}
+@media (max-width: 479px) {
+  .mark:is(:lang(en), :lang(ja)) { display: none; }
+  .nav-items:is(:lang(en), :lang(ja)) { flex: 1; justify-content: space-between; gap: .375rem; }
+  .count:is(:lang(en), :lang(ja)) { width: 6px; min-width: 0; height: 6px; padding: 0; margin: 0 0 .5rem 2px; font-size: 0; }
+}
+@media (max-width: 359px) {
+  .nav-item:lang(ja) { font-size: 10px; letter-spacing: -.02em; }
 }
 </style>

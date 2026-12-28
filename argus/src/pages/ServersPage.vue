@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // 服务器，布局跟着哪吒：四张总数卡（点“在线”“离线”就只看那些），下面是服务器卡，两张一行，或切成一行一台。
-// 页头右边是走着的钟、行视图开关与排序。
+// 页头右边是走着的钟、行视图开关、排序与添加服务器。
 
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AddServerDialog from '@/components/AddServerDialog.vue'
 import AppHead from '@/components/AppHead.vue'
 import ServerCard from '@/components/ServerCard.vue'
 import { SORTS, useSessionStore, type Sort } from '@/appearance'
@@ -51,6 +52,7 @@ const servers = computed(() => {
   if (by === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name, locale.value))
   return [...list].sort((a, b) => figure[by](b) - figure[by](a))
 })
+const adding = ref(false)
 const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 'total_down']
 </script>
 
@@ -65,6 +67,9 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
         <span class="visually-hidden">{{ t('overview.sort') }}</span>
         <select v-model="look.sort"><option v-for="s in SORTS" :key="s" :value="s">{{ t(`overview.sorts.${s}`) }}</option></select>
       </label>
+      <button type="button" class="pill add" :aria-label="t('settings.add_server')" @click="adding = true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg><span>{{ t('settings.add_server') }}</span>
+      </button>
     </template>
   </AppHead>
 
@@ -89,7 +94,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
       <div v-if="!all.length" class="empty">
         <h3>{{ t('overview.empty_title') }}</h3>
         <p>{{ t('overview.empty_body') }}</p>
-        <router-link class="btn primary" :to="{ path: '/settings', query: { add: 'server' } }">{{ t('settings.add_server') }}</router-link>
+        <button type="button" class="btn primary" @click="adding = true">{{ t('settings.add_server') }}</button>
       </div>
       <div v-else-if="!servers.length" class="empty"><p>{{ t(filter === 'offline' ? 'overview.none_offline' : 'overview.none') }}</p></div>
       <template v-else>
@@ -103,6 +108,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
       </template>
     </section>
   </div>
+  <AddServerDialog v-model="adding" />
 </template>
 
 <style scoped>
@@ -123,7 +129,9 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 .tool svg { width: 1.125rem; height: 1.125rem; fill: none; }
 .tool[aria-pressed="true"] { color: #fff; background: var(--jus-color-global-icon-blue); box-shadow: none; }
 .tool:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
-.sort { flex: none; }
+.sort, .add { flex: none; }
+
+.add svg { width: .875rem; height: .875rem; margin-left: -.125rem; }
 
 .grid { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .grid.shown { display: grid; }
@@ -142,5 +150,5 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
   .net { font-size: 11px; line-height: 1rem; }
 }
 /* 窄到一行放不下两个数时，只留此刻的速度 */
-@media (max-width: 419px) { .totals { display: none !important; } .speeds { grid-template-columns: 1fr !important; gap: 0 !important; } }
+@media (max-width: 419px) { .add { min-width: 2.25rem; } .add span { display: none; } .add svg { margin: 0; } .totals { display: none !important; } .speeds { grid-template-columns: 1fr !important; gap: 0 !important; } }
 </style>
