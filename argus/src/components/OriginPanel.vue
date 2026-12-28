@@ -9,7 +9,7 @@ import Paged from '@/components/Paged.vue'
 import type { Origins } from '@/api'
 import { matches, type Picked } from '@/filter'
 import { errors } from '@/flow'
-import { regionName } from '@/format'
+import { hasFlag, regionName } from '@/format'
 
 const props = defineProps<{ data: Origins; picked: Picked; at: string; range: string }>()
 const emit = defineEmits<{ 'update:at': [string] }>()
@@ -60,7 +60,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
         <div class="sum"><b>{{ total.toLocaleString() }}</b><span>{{ t('traffic.globe.sum', { m: ranked.length }) }}</span></div>
         <div class="lands">
           <button v-for="r in ranked" :key="r.code" type="button" class="land" :aria-pressed="r.code === at" @click="emit('update:at', r.code === at ? '' : r.code)">
-            <Flag :code="r.code" /><span class="name">{{ r.name }}</span><span class="n">{{ part(r.n, total) }}</span>
+            <Flag v-if="hasFlag(r.code)" :code="r.code" /><b v-else class="dot" /><span class="name">{{ r.name }}</span><span class="n">{{ part(r.n, total) }}</span>
             <i :style="{ '--w': r.n / ranked[0].n }" />
           </button>
         </div>
@@ -77,7 +77,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
     <Paged v-slot="{ rows: page }" :items="shown" name="places" :of="`${at}|${range}|${JSON.stringify(picked)}`">
       <div class="list">
         <div v-for="r in page" :key="r.id" class="row">
-          <Flag v-if="r.p" :code="r.p.country" /><i v-else class="dot" />
+          <Flag v-if="r.p && hasFlag(r.p.country)" :code="r.p.country" /><b v-else class="dot" />
           <div class="row-main">
             <div class="row-title">{{ r.name }}</div>
             <div class="row-sub">{{ r.p ? [r.city ? r.land : t('traffic.globe.no_city'), [...r.to].join(', ')].filter(Boolean).join(' · ') : t(`traffic.globe.${LOST[r.id] ?? 'nowhere'}_why`) }}</div>
@@ -110,7 +110,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 .key .home { border-radius: 1px; transform: rotate(45deg); background: #f47230; }
 .row-title, .row-sub { white-space: normal; overflow-wrap: anywhere; }
 /* 没有国旗的那几行，名字也要对齐 */
-.row > .dot { margin-inline: .3125rem; }
+:is(.row, .land) > .dot { margin-inline: .3125rem; }
 .much { font-size: max(12px, .875rem); font-weight: 600; font-variant-numeric: tabular-nums; }
 .row-end small { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; }
 .foot { margin: .875rem 0 0; font-size: max(11px, .8125rem); line-height: 1.5; color: var(--jus-text-on-backdrop-secondary); }
