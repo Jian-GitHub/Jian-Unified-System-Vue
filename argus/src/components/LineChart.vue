@@ -45,7 +45,8 @@ const TOP = 8
 const BOTTOM = 20
 const top = computed(() => props.max ?? niceMax(Math.max(0, props.mark ?? 0, ...props.lines.flatMap((l) => l.points.map((p) => p[1] ?? 0))), props.base))
 const ticks = computed(() => [0, top.value / 2, top.value])
-const left = computed(() => Math.max(...ticks.value.map((v) => props.format(v).length)) * 6.2 + 8)
+/** 刻度的位置留得一样宽，并排的几张图起点才对得齐。 */
+const left = computed(() => Math.max(64, Math.max(...ticks.value.map((v) => props.format(v).length)) * 6.2 + 8))
 const x = (at: number) => left.value + ((at - props.from) / Math.max(1, props.to - props.from)) * (width.value - left.value - 1)
 const y = (v: number) => TOP + (props.height - TOP - BOTTOM) * (1 - Math.min(v, top.value) / top.value)
 

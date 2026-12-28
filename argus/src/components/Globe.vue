@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 地球：陆地是一格格的点，来过的国家点得更亮；圆点是城市，越大来得越多；弧线从城市飞向接待它的机器。
+// 地球：陆地是一格格的点，来过的国家点得更亮；蓝点是城市，越大来得越多；绿点是自己的机器；弧线从城市飞向接待它的机器。
 // 拖着转，按钮放大；没人碰就慢慢自转。看不见时、要求减少动态时，不画多余的帧。
 // 陆地的点出自 Natural Earth（公有领域），每行一条纬线，写成“国家码 + 连着几个点”。
 
@@ -40,7 +40,7 @@ let held = false
 let rest = 0
 let frame = 0
 let last = 0
-let color = { ink: '#000000', sea: '#ffffff', rim: '#e0ebfa', hue: '#257de0', home: '#f47230', page: '#ffffff' }
+let color = { ink: '#000000', sea: '#ffffff', rim: '#e0ebfa', hue: '#257de0', home: '#2e9e5b', page: '#ffffff' }
 
 const near = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 /** 四周留一圈给飞过地平线的弧线。 */
@@ -172,17 +172,13 @@ function paint(now: number) {
     const p = turn(spot(x.lat, x.lon))
     if (p[2] < 0.03) continue
     const [px, py] = xy(p)
-    g.save()
-    g.translate(px, py)
-    g.rotate(Math.PI / 4)
     g.beginPath()
-    g.rect(-4, -4, 8, 8)
+    g.arc(px, py, 5, 0, 7)
     g.fillStyle = color.home
     g.fill()
     g.lineWidth = 1.5
     g.strokeStyle = color.page
     g.stroke()
-    g.restore()
     write(x.name, px, py - 11, 600)
   }
   for (const s of spots.slice(0, props.at ? 12 : 6)) write(s.m.name, s.x, s.y + s.r + 14, 500)
@@ -209,7 +205,7 @@ const wake = () => (frame ||= requestAnimationFrame(loop))
 
 function colors() {
   const dark = look.theme === 'dark'
-  color = { ink: dark ? '#f2f4f8' : '#1b2130', sea: dark ? '#141a26' : '#fbfcff', rim: dark ? '#1b2a42' : '#dfebfb', hue: dark ? '#4a9df5' : '#257de0', home: '#f47230', page: dark ? '#10141d' : '#ffffff' }
+  color = { ink: dark ? '#f2f4f8' : '#1b2130', sea: dark ? '#141a26' : '#fbfcff', rim: dark ? '#1b2a42' : '#dfebfb', hue: dark ? '#4a9df5' : '#257de0', home: dark ? '#43b873' : '#2e9e5b', page: dark ? '#10141d' : '#ffffff' }
   wake()
 }
 

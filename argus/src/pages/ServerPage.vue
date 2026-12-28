@@ -161,7 +161,6 @@ const serviceName = (sid: number) => {
 
       <template v-if="s.last_seen && tab === 'detail'">
         <div v-if="failure" class="notice error" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
-        <div v-else-if="history && !history.points.length" class="list"><p class="list-empty">{{ t('server.no_history') }}</p></div>
         <div v-else class="chart-grid">
           <ChartCard v-for="x in charts" :key="x.key" :title="x.title" :now="x.now" :sub="x.sub" :lines="x.lines" :from="from" :to="to" :step="history?.step ?? 1"
                      :format="x.format" :max="x.max" :base="x.base" :loading="!history" />

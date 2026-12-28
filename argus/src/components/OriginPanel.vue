@@ -1,11 +1,14 @@
 <script setup lang="ts">
-// 请求从哪里来：左边一个地球，右边按国家排名，下面是每个城市的明细。选一个国家，三处一起只看它。
+// 请求从哪里来：上面一个地球，下面一个列表，国家一行，点开在原处接着列它的城市。
+// 点开一国，地球转过去只亮它；列表不因此少一行。说不出国家的那几类排在每一页的最后。
 
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import Flag from '@/components/Flag.vue'
 import Globe, { type Mark } from '@/components/Globe.vue'
 import Paged from '@/components/Paged.vue'
+import { size } from '@/components/Pager.vue'
 import type { Origins } from '@/api'
 import { matches, type Picked } from '@/filter'
 import { errors } from '@/flow'
@@ -36,18 +39,54 @@ const rows = computed(() => {
   })
 })
 const total = computed(() => rows.value.reduce((a, r) => a + r.n, 0))
-const lands = computed(() => {
-  const sum = new Map<string, number>()
-  for (const r of rows.value) if (r.p) sum.set(r.p.country, (sum.get(r.p.country) ?? 0) + r.n)
-  return sum
+type Row = { id: number; n: number; bad: number; to: Set<string>; city: string }
+/** 每国一行，下面是它的城市；查不到城市的几处并成一条，加起来正好是这一国的数。 */
+const ranked = computed(() => {
+  const all = new Map<string, { code: string; name: string; n: number; bad: number; to: Set<string>; cities: Row[] }>()
+  for (const r of rows.value) {
+    if (!r.p) continue
+    const c = all.get(r.p.country) ?? { code: r.p.country, name: r.land, n: 0, bad: 0, to: new Set<string>(), cities: [] }
+    all.set(c.code, c)
+    const same = r.city ? undefined : c.cities.find((x) => !x.city)
+    if (!same) c.cities.push({ id: r.id, n: r.n, bad: r.bad, to: new Set(r.to), city: r.city })
+    for (const x of same ? [c, same] : [c]) {
+      x.n += r.n
+      x.bad += r.bad
+      r.to.forEach((v) => x.to.add(v))
+    }
+  }
+  for (const c of all.values()) c.cities.sort((a, b) => b.n - a.n)
+  return [...all.values()].sort((a, b) => b.n - a.n || a.code.localeCompare(b.code))
 })
-const ranked = computed(() => [...lands.value].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, n, name: regionName(code, locale.value) })))
+const lost = computed(() => rows.value.filter((r) => !r.p))
+const lands = computed(() => new Map(ranked.value.map((r) => [r.code, r.n])))
 const at = computed(() => (lands.value.has(props.at) ? props.at : ''))
 const marks = computed<Mark[]>(() => rows.value.flatMap((r) => (r.p ? [{ id: r.id, lat: r.p.lat, lon: r.p.lon, n: r.n, land: r.p.country, name: r.name, to: [...r.to] }] : [])))
-const shown = computed(() => (at.value ? rows.value.filter((r) => r.p?.country === at.value) : rows.value))
 const part = (n: number, of: number) => errors(of ? n / of : 0)
 const count = (n: number) => t('traffic.globe.times', { n: n.toLocaleString() })
 const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleString(), m: ranked.value.length, top: ranked.value.slice(0, 3).map((r) => r.name).join(', ') || '—' }))
+
+// ── 点开与收起；可以同时开着几个
+const open = ref(new Set(props.at ? [props.at] : []))
+const deep = (code: string) => ranked.value.find((r) => r.code === code)?.cities.some((c) => c.city) ?? false
+function toggle(code: string) {
+  const next = new Set(open.value)
+  const on = deep(code) ? !next.delete(code) : at.value !== code
+  if (on && deep(code)) next.add(code)
+  open.value = next
+  if (on || at.value === code) emit('update:at', on ? code : '')
+}
+const route = useRoute()
+const router = useRouter()
+/** 在地球上点的，列表翻到它那一页并展开，但不拽着页面走。 */
+async function pick(code: string) {
+  emit('update:at', code)
+  if (!code) return
+  if (deep(code)) open.value = new Set(open.value).add(code)
+  await nextTick()
+  const page = Math.floor(ranked.value.findIndex((r) => r.code === code) / size.value) + 1
+  router.replace({ query: { ...route.query, 'p-places': page > 1 ? String(page) : undefined } })
+}
 </script>
 
 <template>
@@ -55,35 +94,38 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
   <section class="list" :aria-label="t('traffic.view.globe')">
     <p v-if="!data.configured" class="list-empty">{{ t('traffic.globe.off') }}</p>
     <p v-else-if="!rows.length" class="list-empty">{{ t('traffic.globe.none') }}</p>
-    <div v-else class="origin">
-      <Globe :marks="marks" :homes="data.homes" :lands="lands" :at="at" :label="says" @pick="emit('update:at', $event)" />
-      <aside class="side">
+    <template v-else>
+      <Globe :marks="marks" :homes="data.homes" :lands="lands" :at="at" :label="says" @pick="pick" />
+      <div class="under">
         <div class="sum"><b>{{ total.toLocaleString() }}</b><span>{{ t('traffic.globe.sum', { m: ranked.length }) }}</span></div>
-        <div class="lands">
-          <button v-for="r in ranked" :key="r.code" type="button" class="land" :aria-pressed="r.code === at" @click="emit('update:at', r.code === at ? '' : r.code)">
-            <Flag :code="r.code" /><span class="name">{{ r.name }}</span><span class="n">{{ part(r.n, total) }}</span>
-            <i :style="{ '--w': r.n / ranked[0].n }" />
-          </button>
-        </div>
         <p class="key"><span><i class="from" />{{ t('traffic.globe.key_from') }}</span><span v-if="data.homes.length"><i class="home" />{{ t('traffic.globe.key_home') }}</span></p>
-      </aside>
-    </div>
+      </div>
+    </template>
   </section>
 
   <section v-if="rows.length" class="section">
-    <div class="section-head">
-      <h2 class="section-title">{{ at ? regionName(at, locale) : t('traffic.globe.places') }}</h2>
-      <button v-if="at" type="button" class="link" @click="emit('update:at', '')">{{ t('traffic.globe.all') }}</button>
-    </div>
-    <Paged v-slot="{ rows: page }" :items="shown" name="places" :of="`${at}|${range}|${JSON.stringify(picked)}`">
+    <div class="section-head"><h2 class="section-title">{{ t('traffic.globe.places') }}</h2></div>
+    <Paged v-slot="{ rows: page }" :items="ranked" name="places" :of="`${range}|${JSON.stringify(picked)}`">
       <div class="list">
-        <div v-for="r in page" :key="r.id" class="row">
-          <Flag v-if="r.p" :code="r.p.country" /><i v-else class="dot" />
-          <div class="row-main">
-            <div class="row-title">{{ r.name }}</div>
-            <div class="row-sub">{{ r.p ? [r.city ? r.land : t('traffic.globe.no_city'), [...r.to].join(', ')].filter(Boolean).join(' · ') : t(`traffic.globe.${LOST[r.id] ?? 'nowhere'}_why`) }}</div>
+        <template v-for="r in page" :key="r.code">
+          <button type="button" class="row land" :class="{ at: r.code === at }" :aria-expanded="deep(r.code) ? open.has(r.code) : undefined" :aria-pressed="deep(r.code) ? undefined : r.code === at" @click="toggle(r.code)">
+            <svg class="fold" :class="{ on: open.has(r.code), no: !deep(r.code) }" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" /></svg>
+            <Flag :code="r.code" />
+            <span class="row-main"><span class="row-title">{{ r.name }}</span><span class="row-sub">{{ [...r.to].sort().join(' · ') }}</span></span>
+            <span class="row-end"><span class="much">{{ count(r.n) }}</span><small>{{ part(r.n, total) }}<span v-if="r.bad" class="bad"> · {{ t('traffic.globe.bad', { v: part(r.bad, r.n) }) }}</span></small></span>
+          </button>
+          <div v-if="deep(r.code)" class="cities" :class="{ on: open.has(r.code) }" :inert="!open.has(r.code)">
+            <ul :aria-label="r.name">
+              <li v-for="c in r.cities" :key="c.id" class="row">
+                <span class="row-main"><span class="row-title">{{ c.city || t('traffic.globe.no_city') }}</span><span class="row-sub">{{ [...c.to].sort().join(' · ') }}</span></span>
+                <span class="row-end"><span class="much">{{ count(c.n) }}</span><small>{{ part(c.n, total) }}<span v-if="c.bad" class="bad"> · {{ t('traffic.globe.bad', { v: part(c.bad, c.n) }) }}</span></small></span>
+              </li>
+            </ul>
           </div>
-          <div class="row-end"><span class="much">{{ count(r.n) }}</span><small>{{ part(r.n, total) }}{{ r.bad ? ` · ${t('traffic.globe.bad', { v: part(r.bad, r.n) })}` : '' }}</small></div>
+        </template>
+        <div v-for="r in lost" :key="r.id" class="row lost">
+          <span class="row-main"><span class="row-title">{{ r.name }}</span><span class="row-sub">{{ t(`traffic.globe.${LOST[r.id] ?? 'nowhere'}_why`) }}</span></span>
+          <span class="row-end"><span class="much">{{ count(r.n) }}</span><small>{{ part(r.n, total) }}<span v-if="r.bad" class="bad"> · {{ t('traffic.globe.bad', { v: part(r.bad, r.n) }) }}</span></small></span>
         </div>
       </div>
     </Paged>
@@ -93,35 +135,45 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 
 <style scoped>
 .trouble { margin: 0 0 1rem; }
-.origin { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; }
-.side { box-sizing: border-box; height: 520px; padding: 1.125rem 0 1rem; border-left: .5px solid var(--jus-color-global-neutrals-text-dividers); display: flex; flex-direction: column; gap: .75rem; }
-.sum { padding: 0 calc(1.25rem - 1px); display: flex; flex-direction: column; }
-.sum b { font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.sum span, .key { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
-.lands { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.land { position: relative; display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 36px; padding: 0 calc(1.25rem - 1px); border: 0; background: none; font: inherit; font-size: max(12px, .8125rem); color: inherit; text-align: left; cursor: pointer; }
-.land:hover { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 7%, transparent); }
-.land[aria-pressed="true"] { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 14%, transparent); font-weight: 600; }
-.land:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .5rem; }
-.land .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.land .n { font-variant-numeric: tabular-nums; color: var(--jus-color-global-neutrals-text-secondary); }
-.land > i { position: absolute; left: calc(1.25rem - 1px); bottom: 2px; width: calc((100% - 2.5rem) * var(--w)); height: 2px; border-radius: 1px; background: var(--jus-color-global-icon-blue); opacity: .55; }
-.key { display: flex; flex-wrap: wrap; gap: .25rem .875rem; margin: 0; padding: 0 calc(1.25rem - 1px); }
+.under { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.25rem; padding: .875rem calc(1.25rem - 1px) 1rem; border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
+.sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
+.sum b { font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sum span, .key { font-size: max(11px, .8125rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.key { display: flex; flex-wrap: wrap; gap: .25rem .875rem; margin: 0; }
 .key span { display: inline-flex; align-items: center; gap: .375rem; }
 .key i { width: 8px; height: 8px; border-radius: 50%; background: var(--jus-color-global-icon-blue); }
-.key .home { border-radius: 1px; transform: rotate(45deg); background: #f47230; }
-.row-title, .row-sub { white-space: normal; overflow-wrap: anywhere; }
-/* 没有国旗的那几行，名字也要对齐 */
-.row > .dot { margin-inline: .3125rem; }
+.key .home { background: var(--argus-up); }
+
+.row-main { display: block; }
+.row-title, .row-sub { display: block; white-space: normal; overflow-wrap: anywhere; }
+.land { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+.land.at { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 9%, transparent); }
+.fold { flex: none; width: .5rem; height: .875rem; fill: none; stroke: var(--jus-color-global-neutrals-text-secondary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .22s ease; }
+.fold.on { transform: rotate(90deg); }
+.fold.no { visibility: hidden; }
+/* 展开只把下面的行往下推，国家那一行自己不动 */
+.cities { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .22s ease, visibility .22s; background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 5%, transparent); }
+.cities.on { grid-template-rows: 1fr; visibility: visible; }
+.cities ul { min-height: 0; overflow: hidden; margin: 0; padding: 0; list-style: none; }
+.cities .row { padding-block: .4375rem; padding-left: calc(1.25rem - 1px + var(--in)); }
+.cities .row-title { font-size: max(12px, .875rem); line-height: 1.25rem; font-weight: 400; }
+.lost { padding-left: calc(1.25rem - 1px + var(--in)); }
+.list { --in: 3.375rem; }
+/* 分隔线与名字对齐；行与行之间夹着城市，所以不靠相邻兄弟 */
+.list > .row:not(:first-child)::before, .cities .row::before { content: ""; position: absolute; top: 0; right: 0; left: calc(1.25rem - 1px + var(--in)); height: .5px; background: var(--jus-color-global-neutrals-text-dividers); }
 .much { font-size: max(12px, .875rem); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cities .much { font-weight: 500; }
 .row-end small { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); font-variant-numeric: tabular-nums; }
 .foot { margin: .875rem 0 0; font-size: max(11px, .8125rem); line-height: 1.5; color: var(--jus-text-on-backdrop-secondary); }
 @media (max-width: 767px) {
-  .origin { grid-template-columns: minmax(0, 1fr); }
-  .side { height: auto; border-left: 0; border-top: .5px solid var(--jus-color-global-neutrals-text-dividers); }
-  .lands { max-height: 13.75rem; }
-  .sum, .land, .key { padding-inline: calc(1rem - 1px); }
-  .land { min-height: 44px; }
-  .land > i { left: calc(1rem - 1px); width: calc((100% - 2rem) * var(--w)); }
+  .under { padding-inline: calc(1rem - 1px); }
+  .list { --in: 2.875rem; }
+  .list .row { gap: .625rem; }
+  .row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cities .row, .lost { padding-left: calc(1rem - 1px + var(--in)); }
+  .list > .row:not(:first-child)::before, .cities .row::before { left: calc(1rem - 1px + var(--in)); }
 }
+/* 最窄的手机：右边只留次数与占比 */
+@media (max-width: 374px) { .bad { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fold, .cities { transition: none; } }
 </style>
