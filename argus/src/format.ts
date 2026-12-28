@@ -65,7 +65,3 @@ export function regionName(code: string, locale: string) {
     return code
   }
 }
-
-const PLAIN = new Set(['TW', 'PS', 'XK', 'EH'])
-/** 旗帜或地位有争议的地区不画旗：面板只说请求从哪里来，不替任何一方表态。iOS 那边是 Parts.swift 的 Say.flag，两边一致。 */
-export const hasFlag = (code: string) => !PLAIN.has(code.toUpperCase())
