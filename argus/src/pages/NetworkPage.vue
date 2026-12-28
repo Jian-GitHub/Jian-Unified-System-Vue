@@ -7,6 +7,7 @@ import AppHead from '@/components/AppHead.vue'
 import ChartCard from '@/components/ChartCard.vue'
 import Flag from '@/components/Flag.vue'
 import type { Line } from '@/components/LineChart.vue'
+import Paged from '@/components/Paged.vue'
 import Segmented from '@/components/Segmented.vue'
 import { useSessionStore } from '@/appearance'
 import { explain, get, live, type Point, type Range } from '@/api'
@@ -64,8 +65,9 @@ const charts = computed(() =>
     </div>
     <section class="section">
       <div class="section-head"><h2 class="section-title">{{ t('network.by_server') }}</h2></div>
+      <Paged v-slot="{ rows }" :items="servers" name="servers">
       <div class="list">
-        <router-link v-for="s in servers" :key="s.id" :to="`/servers/${s.id}`" class="row">
+        <router-link v-for="s in rows" :key="s.id" :to="`/servers/${s.id}`" class="row">
           <i class="dot" :class="s.online ? 'up' : 'down'" /><Flag v-if="s.region" :code="s.region" />
           <div class="row-main">
             <div class="row-title">{{ s.name }}</div>
@@ -75,6 +77,7 @@ const charts = computed(() =>
           <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </router-link>
       </div>
+      </Paged>
     </section>
   </div>
 </template>

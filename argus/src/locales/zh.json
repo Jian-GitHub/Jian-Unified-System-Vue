@@ -76,7 +76,6 @@
     },
     "over": "{v}，高于 {a}",
     "lasted": "持续 {span}",
-    "more": "更早的",
     "none_title": "一切安静",
     "none_body": "服务器离线、读数越线或服务中断时，会记在这里。"
   },
@@ -180,7 +179,8 @@
     },
     "view": {
       "flow": "流向",
-      "orbit": "星系"
+      "orbit": "星系",
+      "globe": "地球"
     },
     "find": "搜索",
     "no_match": "没有符合的。",
@@ -222,6 +222,27 @@
       "clear": "取消选中",
       "rest": "其他",
       "open": "在星系图里看"
+    },
+    "globe": {
+      "times": "{n} 次",
+      "sum": "次请求，来自 {m} 个国家和地区",
+      "says": "{n} 次请求，来自 {m} 个国家和地区，最多的是 {top}",
+      "places": "来自哪里",
+      "all": "看全部",
+      "key_from": "来处",
+      "key_home": "你的服务器",
+      "bad": "没答好 {v}",
+      "none": "这段时间没有能说出来处的请求。",
+      "off": "面板还没有装地理库，说不出请求来自哪里。",
+      "partial": "入口网关的日志这会儿读不到，这里只有 nginx 的那部分。",
+      "no_city": "只查得到国家",
+      "inside": "内网",
+      "inside_why": "来自你自己的网络，不在地图上",
+      "relayed": "经 Cloudflare",
+      "relayed_why": "站点的日志只记下了 Cloudflare 的机房，看不到访客",
+      "nowhere": "查不出",
+      "nowhere_why": "地理库里没有这些地址",
+      "about": "城市按地址估算，可能只准到运营商的机房。Argus 不保存访客的地址。地理数据来自 MaxMind GeoLite2。"
     }
   },
   "overview": {
@@ -572,5 +593,15 @@
     "field": "别名（可选）",
     "field_hint": "填了就到处显示它，原名仍留着。",
     "hint": "留空就用原名 {name}。"
+  },
+  "pager": {
+    "label": "翻页",
+    "shown": "第 {a}–{b} 条，共 {n} 条",
+    "size": "每页条数",
+    "per": "每页 {n} 条",
+    "first": "第一页",
+    "prev": "上一页",
+    "next": "下一页",
+    "last": "最后一页"
   }
 }

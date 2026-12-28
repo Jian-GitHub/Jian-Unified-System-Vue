@@ -76,7 +76,6 @@
     },
     "over": "{v}, above {a}",
     "lasted": "Lasted {span}",
-    "more": "Show Earlier",
     "none_title": "All quiet",
     "none_body": "Offline servers, crossed thresholds and service outages are recorded here."
   },
@@ -180,7 +179,8 @@
     },
     "view": {
       "flow": "Flow",
-      "orbit": "Galaxy"
+      "orbit": "Galaxy",
+      "globe": "Globe"
     },
     "find": "Search",
     "no_match": "No matches.",
@@ -222,6 +222,27 @@
       "clear": "Clear selection",
       "rest": "Other",
       "open": "Show in galaxy"
+    },
+    "globe": {
+      "times": "{n} requests",
+      "sum": "requests from {m} countries and regions",
+      "says": "{n} requests from {m} countries and regions, most from {top}",
+      "places": "Where requests come from",
+      "all": "Show all",
+      "key_from": "Origin",
+      "key_home": "Your servers",
+      "bad": "{v} 4xx or 5xx",
+      "none": "No requests with a known origin in this period.",
+      "off": "No location database is installed, so request origins are unknown.",
+      "partial": "The gateway log can’t be read right now, so this shows only the nginx part.",
+      "no_city": "Country only",
+      "inside": "Private network",
+      "inside_why": "From your own network, not on the map",
+      "relayed": "Through Cloudflare",
+      "relayed_why": "The site’s log records only Cloudflare’s address, not the visitor’s",
+      "nowhere": "Unknown",
+      "nowhere_why": "Not in the location database",
+      "about": "Cities are estimated from addresses and may only be as close as the visitor’s network provider. Argus doesn’t store visitor addresses. Location data by MaxMind GeoLite2."
     }
   },
   "overview": {
@@ -572,5 +593,15 @@
     "field": "Alias (optional)",
     "field_hint": "Shown everywhere in place of the name, which is kept.",
     "hint": "Leave empty to use the original name, {name}."
+  },
+  "pager": {
+    "label": "Pages",
+    "shown": "{a}–{b} of {n}",
+    "size": "Rows per page",
+    "per": "{n} per page",
+    "first": "First page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
   }
 }

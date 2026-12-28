@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
 import ChannelDialog from '@/components/ChannelDialog.vue'
 import Flag from '@/components/Flag.vue'
+import Paged from '@/components/Paged.vue'
 import RuleDialog from '@/components/RuleDialog.vue'
 import AddServerDialog from '@/components/AddServerDialog.vue'
 import ServerDialog from '@/components/ServerDialog.vue'
@@ -87,8 +88,9 @@ async function logout() {
         <h2 class="section-title">{{ t('nav.servers') }}</h2>
         <button type="button" class="link" @click="adding = true">{{ t('settings.add') }}</button>
       </div>
+      <Paged v-slot="{ rows }" :items="live.servers.value" name="servers">
       <div class="list">
-        <button v-for="s in live.servers.value" :key="s.id" type="button" class="row" @click="server = { open: true, item: s }">
+        <button v-for="s in rows" :key="s.id" type="button" class="row" @click="server = { open: true, item: s }">
           <i class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" />
           <div class="row-main">
             <div class="row-title with-flag"><Flag v-if="s.region" :code="s.region" /><span>{{ s.name }}</span></div>
@@ -98,6 +100,7 @@ async function logout() {
         </button>
         <div v-if="!live.servers.value.length" class="list-empty">{{ t('overview.empty_body') }}</div>
       </div>
+      </Paged>
     </section>
 
     <section class="section">
@@ -105,8 +108,9 @@ async function logout() {
         <h2 class="section-title">{{ t('nav.services') }}</h2>
         <button type="button" class="link" @click="service = { open: true, item: null }">{{ t('settings.add') }}</button>
       </div>
+      <Paged v-slot="{ rows }" :items="live.services.value" name="services">
       <div class="list">
-        <button v-for="s in live.services.value" :key="s.id" type="button" class="row" @click="service = { open: true, item: s }">
+        <button v-for="s in rows" :key="s.id" type="button" class="row" @click="service = { open: true, item: s }">
           <i class="dot" :class="s.paused ? 'paused' : s.health" />
           <div class="row-main">
             <div class="row-title">{{ s.name }}</div>
@@ -118,6 +122,7 @@ async function logout() {
         </button>
         <div v-if="!live.services.value.length" class="list-empty">{{ t('settings.services_empty') }}</div>
       </div>
+      </Paged>
     </section>
 
     <div v-if="failure" class="notice error section" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
@@ -127,14 +132,16 @@ async function logout() {
           <h2 class="section-title">{{ t('settings.rules') }}</h2>
           <button type="button" class="link" @click="rule = { open: true, item: null }">{{ t('settings.add') }}</button>
         </div>
+        <Paged v-slot="{ rows }" :items="alerts.rules" name="rules">
         <div class="list">
-          <button v-for="r in alerts.rules" :key="r.id" type="button" class="row" @click="rule = { open: true, item: r }">
+          <button v-for="r in rows" :key="r.id" type="button" class="row" @click="rule = { open: true, item: r }">
             <div class="row-main"><div class="row-title">{{ ruleTitle(r) }}</div><div class="row-sub">{{ ruleSub(r) }}</div></div>
             <span v-if="!r.enabled" class="badge">{{ t('settings.disabled') }}</span>
             <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
           <div v-if="!alerts.rules.length" class="list-empty">{{ t('settings.rules_empty') }}</div>
         </div>
+        </Paged>
       </section>
 
       <section class="section">

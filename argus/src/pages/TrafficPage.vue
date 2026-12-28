@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 流量：谁在找谁。上面是图，下面是同一份数据的列表，再下面是这段时间没有流量的工作负载。
-// 图有两种看法：流向（从左到右，说得清请求怎么走）与星系（谁和谁连得紧）。点多了，流向图默认按命名空间收成组，点开一组再看里面。
+// 图有三种看法：流向（从左到右，说得清请求怎么走）、星系（谁和谁连得紧）、地球（请求从哪里来，OriginPanel）。点多了，流向图默认按命名空间收成组，点开一组再看里面。
 // 每 15 秒取一次；时段、筛选、展开了哪几组都记在网址里，返回时还在原处。
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -10,9 +10,11 @@ import AppHead from '@/components/AppHead.vue'
 import EdgeRows from '@/components/EdgeRows.vue'
 import FlowGraph from '@/components/FlowGraph.vue'
 import OrbitGraph from '@/components/OrbitGraph.vue'
+import OriginPanel from '@/components/OriginPanel.vue'
+import Paged from '@/components/Paged.vue'
 import PickMenu from '@/components/PickMenu.vue'
 import Segmented from '@/components/Segmented.vue'
-import { explain, get, SPANS, type Flow, type Span } from '@/api'
+import { explain, get, SPANS, type Flow, type Origins, type Span } from '@/api'
 import { choices, fold, FOLDS, matches, PICKS, sift, type Fold, type Pick, type Picked } from '@/filter'
 import { LABELS, nodeLink, nodeName, rate, type Label } from '@/flow'
 
@@ -23,40 +25,51 @@ const one = <T extends string>(k: string, all: readonly T[], or: T) =>
   computed<T>({ get: () => (all.includes(route.query[k] as T) ? (route.query[k] as T) : or), set: (v) => router.replace({ query: { ...route.query, [k]: v === or ? undefined : v } }) })
 const range = one('range', SPANS, '1h' as Span)
 const label = one('label', LABELS, 'rate' as Label)
-const view = one('view', ['flow', 'orbit'] as const, 'flow')
-const views = computed(() => (['flow', 'orbit'] as const).map((v) => ({ value: v, label: t(`traffic.view.${v}`) })))
+const VIEWS = ['flow', 'orbit', 'globe'] as const
+const view = one('view', VIEWS, 'flow')
+const views = computed(() => VIEWS.map((v) => ({ value: v, label: t(`traffic.view.${v}`) })))
 const depth = one('depth', ['1', '2'] as const, '1')
 const query = (q: Record<string, string | string[] | undefined>) => router.replace({ query: { ...route.query, ...q } })
 const many = (k: string) => [route.query[k] ?? []].flat().map(String)
 const picked = computed(() => Object.fromEntries(PICKS.map((k) => [k, many(k)])) as Picked)
-const filtered = computed(() => PICKS.some((k) => picked.value[k].length))
+const filtered = computed(() => usable.value.some((k) => picked.value[k].length))
 const clear = () => query(Object.fromEntries(PICKS.map((k) => [k, undefined])))
 const at = computed({ get: () => String(route.query.at ?? ''), set: (v) => query({ at: v || undefined }) })
+const from = computed({ get: () => String(route.query.from ?? ''), set: (v) => query({ from: v || undefined }) })
 const ranges = computed(() => SPANS.map((v) => ({ value: v, label: t(`traffic.span.${v}`) })))
 
 const flow = ref<Flow | null>(null)
+const origins = ref<Origins | null>(null)
 const failure = ref('')
 let turn = 0
 async function load() {
   const mine = ++turn
   try {
-    const f = await get<Flow>(`/traffic?range=${range.value}`)
+    const globe = view.value === 'globe'
+    const [f, o] = await Promise.all([get<Flow>(`/traffic?range=${range.value}`), globe ? get<Origins>(`/traffic/origins?range=${range.value}`) : null])
     if (mine !== turn) return
     flow.value = f
+    if (o) origins.value = o
     failure.value = ''
   } catch (e) {
     if (mine === turn) failure.value = explain(e, t)
   }
 }
-watch(range, load, { immediate: true })
+watch([range, () => view.value === 'globe'], load, { immediate: true })
 const poll = window.setInterval(() => !document.hidden && load(), 15_000)
 onBeforeUnmount(() => {
   clearInterval(poll)
   turn++
 })
 
-const all = computed(() => choices(flow.value?.nodes ?? [], flow.value?.edges ?? []))
-const menus = computed(() => PICKS.map((k) => {
+// 来处只说得出是谁接待的，所以地球上只剩关于点的三个条件
+const all = computed(() => {
+  if (view.value !== 'globe') return choices(flow.value?.nodes ?? [], flow.value?.edges ?? [])
+  const nodes = origins.value?.nodes ?? []
+  return choices(nodes, [], new Set(nodes.map((n) => n.id)))
+})
+const usable = computed(() => (view.value === 'globe' ? PICKS.slice(0, 3) : PICKS))
+const menus = computed(() => usable.value.map((k) => {
   // 网址里带着、此刻没有流量的，也列出来，否则去不掉
   const values = [...new Set([...all.value[k], ...picked.value[k]])]
   return { k, values, options: values.map((v) => ({ value: v, ...said(k, v) })) }
@@ -87,6 +100,7 @@ const quiet = computed(() => {
   const order = { down: 0, partial: 1, up: 2 }
   return (flow.value?.nodes ?? []).filter((n) => !busy.has(n.id) && matches(n, picked.value)).sort((a, b) => order[a.health] - order[b.health] || a.id.localeCompare(b.id))
 })
+const condition = computed(() => `${range.value}|${JSON.stringify(picked.value)}`)
 const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 </script>
 
@@ -106,7 +120,11 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
         <PickMenu v-for="m in menus" :key="m.k" :model-value="picked[m.k]" :label="t(`traffic.pick.${m.k}`)" :options="m.options" @update:model-value="query({ [m.k]: $event.length ? $event : undefined })" />
         <button v-if="filtered" type="button" class="link" @click="clear">{{ t('traffic.clear') }}</button>
       </div>
-      <section class="list map" :aria-label="t('nav.traffic')">
+      <template v-if="view === 'globe'">
+        <OriginPanel v-if="origins" v-model:at="from" :data="origins" :picked="picked" :range="range" />
+        <section v-else class="list"><div class="wait"><span class="skeleton" /></div></section>
+      </template>
+      <section v-else class="list map" :aria-label="t('nav.traffic')">
         <div v-if="!flow" class="wait"><span class="skeleton" /></div>
         <p v-else-if="!edges.length" class="list-empty">{{ t(filtered ? 'traffic.none_match' : 'traffic.none') }}</p>
         <OrbitGraph v-else-if="view === 'orbit'" v-model:at="at" v-model:depth="depth" :nodes="drawn.nodes" :edges="drawn.edges" :range="range" />
@@ -126,18 +144,20 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
         </FlowGraph>
       </section>
 
-      <section v-if="edges.length" class="section">
+      <section v-if="view !== 'globe' && edges.length" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('traffic.lines') }}</h2><span class="section-note">{{ t('traffic.sum', { n: edges.length, v: rate(total, t) }) }}</span></div>
-        <EdgeRows :edges="ranked" :nodes="nodes" :range="range" />
+        <EdgeRows :edges="ranked" :nodes="nodes" :range="range" :of="condition" />
       </section>
 
-      <section v-if="quiet.length" class="section">
+      <section v-if="view !== 'globe' && quiet.length" class="section">
         <div class="section-head"><h2 class="section-title">{{ t('traffic.quiet') }}</h2></div>
+        <Paged v-slot="{ rows }" :items="quiet" name="quiet" :of="condition">
         <div class="list quiet">
-          <router-link v-for="n in quiet" :key="n.id" :to="nodeLink(n.id, range)" class="cell">
+          <router-link v-for="n in rows" :key="n.id" :to="nodeLink(n.id, range)" class="cell">
             <i class="dot" :class="n.health" /><span class="who"><b>{{ nodeName(n, t) }}</b><small>{{ [n.ns, n.replicas && t('traffic.ready', { a: n.replicas[0], b: n.replicas[1] })].filter(Boolean).join(' · ') }}</small></span>
           </router-link>
         </div>
+        </Paged>
       </section>
       <p v-if="flow?.cluster && !flow.kubernetes" class="foot">{{ t('traffic.no_k8s') }}</p>
     </template>

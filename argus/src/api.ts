@@ -210,6 +210,19 @@ export interface Flow {
   edges: FlowEdge[]
 }
 
+/** 请求从哪里来。nodes 是谁接待的，places 是地方；说不出地方的用 0（查不出）、-1（内网）、-2（只看得到 Cloudflare 的机房）。 */
+export interface Origins {
+  at: number
+  configured: boolean
+  /** 入口网关的日志没读到，只有 nginx 的那一半。 */
+  partial: boolean
+  nodes: FlowNode[]
+  places: { id: number; country: string; names: { en?: string | null; zh?: string | null; ja?: string | null }; lat: number; lon: number }[]
+  homes: { name: string; lat: number; lon: number }[]
+  /** [nodes 里的第几个, 地方, 次数, 其中答了 4xx、5xx 的] */
+  hits: [number, number, number, number][]
+}
+
 export interface Curve {
   from: number
   to: number

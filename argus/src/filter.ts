@@ -31,9 +31,8 @@ export function sift(nodes: FlowNode[], edges: FlowEdge[], p: Picked): FlowEdge[
 export const matches = (n: FlowNode, p: Picked) => (['server', 'ns', 'svc'] as const).every((k) => any(p[k], ofNode[k](n)))
 
 /** 每个条件里有哪些可选：这张图上真的有的。 */
-export function choices(nodes: FlowNode[], edges: FlowEdge[]): Record<Pick, string[]> {
+export function choices(nodes: FlowNode[], edges: FlowEdge[], busy = new Set(edges.flatMap((e) => [e.from, e.to]))): Record<Pick, string[]> {
   const sorted = (all: string[]) => [...new Set(all)].sort((a, b) => a.localeCompare(b))
-  const busy = new Set(edges.flatMap((e) => [e.from, e.to]))
   return {
     server: sorted(nodes.flatMap(ofNode.server)),
     ns: sorted(nodes.flatMap(ofNode.ns)),

@@ -2,12 +2,13 @@
 // 连线的列表：图的文字版，手机上比图好读。每行点进去是这条线的详情。
 
 import { useI18n } from 'vue-i18n'
+import Paged from '@/components/Paged.vue'
 import type { FlowEdge, FlowNode } from '@/api'
 import { edgeLink, errors, failing, nodeName, plainTcp, rate, tone } from '@/flow'
 import { ms, speed } from '@/format'
 
 /** side：只写对面那一端（工作负载的详情页里，这一端就是它自己）。 */
-const props = defineProps<{ edges: FlowEdge[]; nodes: FlowNode[]; range: string; side?: 'from' | 'to' }>()
+const props = defineProps<{ edges: FlowEdge[]; nodes: FlowNode[]; range: string; side?: 'from' | 'to'; of?: string }>()
 const { t } = useI18n()
 const node = (id: string) => props.nodes.find((n) => n.id === id) ?? { kind: 'workload' as const, name: id, ns: '' }
 const name = (id: string) => nodeName(node(id), t)
@@ -23,8 +24,9 @@ const sub = (e: FlowEdge) => {
 </script>
 
 <template>
+  <Paged v-slot="{ rows }" :items="edges" :name="side ?? 'lines'" :of="of">
   <div class="list">
-    <router-link v-for="e in edges" :key="`${e.from}>${e.to}`" :to="edgeLink(e, range)" class="row">
+    <router-link v-for="e in rows" :key="`${e.from}>${e.to}`" :to="edgeLink(e, range)" class="row">
       <i class="dot" :class="plainTcp(e) ? 'total' : tone(failing(e))" />
       <div class="row-main">
         <div class="row-title">
@@ -40,6 +42,7 @@ const sub = (e: FlowEdge) => {
       <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </router-link>
   </div>
+  </Paged>
 </template>
 
 <style scoped>
