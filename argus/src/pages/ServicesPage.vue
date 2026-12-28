@@ -85,7 +85,7 @@ const services = computed(() =>
 <style scoped>
 .stale { margin-bottom: 1.25rem; }
 .filters { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.grid { display: grid; grid-auto-rows: 1fr; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 @media (max-width: 979px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .grid { gap: .625rem; } }
 </style>

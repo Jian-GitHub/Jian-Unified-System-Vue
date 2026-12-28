@@ -10,7 +10,10 @@ export interface Host {
   kernel: string
   arch: string
   cpu: string
+  /** 线程数。 */
   cores: number
+  /** 物理核心数；旧探针没有这一项。 */
+  physical?: number
   mem_total: number
   swap_total: number
   disk_total: number

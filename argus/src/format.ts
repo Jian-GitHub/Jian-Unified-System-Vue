@@ -65,3 +65,12 @@ export function regionName(code: string, locale: string) {
     return code
   }
 }
+
+/** 卡片上的规格：12G、7.6G、1.5T。 */
+export function size(v: number): string {
+  const g = v / 1024 ** 3
+  const [n, unit] = g >= 999.5 ? [g / 1024, 'T'] : [g, 'G']
+  return `${n >= 9.95 ? Math.round(n) : Number(n.toFixed(1))}${unit}`
+}
+/** 2C4T；不知道几个物理核心就只写线程。 */
+export const cores = (h: { cores: number; physical?: number }) => `${h.physical ? `${h.physical}C` : ''}${h.cores}T`

@@ -133,7 +133,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 
 .add svg { width: .875rem; height: .875rem; margin-left: -.125rem; }
 
-.grid { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.grid { display: none; grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .grid.shown { display: grid; }
 /* 表头与每一行同一组列宽 */
 .table { --cols: 3.75rem 4.5rem repeat(3, 3.25rem) 4.75rem 4.75rem 5rem 5rem; --w: 44.5rem; }

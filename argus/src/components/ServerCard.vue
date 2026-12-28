@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Flag from '@/components/Flag.vue'
 import { live, type Server } from '@/api'
-import { bytes, daysUntil, percent, share, span, speed } from '@/format'
+import { bytes, cores, daysUntil, percent, share, size, span, speed } from '@/format'
 
 const props = defineProps<{ server: Server; inline?: boolean }>()
 const { t, locale } = useI18n()
@@ -16,9 +16,9 @@ const meters = computed(() => {
   const { state: x, host: h } = s.value
   if (!x) return []
   return [
-    { key: 'cpu', value: x.cpu },
-    { key: 'mem', value: share(x.mem, h?.mem_total ?? 0) },
-    { key: 'disk', value: share(x.disk, h?.disk_total ?? 0) },
+    { key: 'cpu', value: x.cpu, has: h ? cores(h) : '' },
+    { key: 'mem', value: share(x.mem, h?.mem_total ?? 0), has: h ? size(h.mem_total) : '' },
+    { key: 'disk', value: share(x.disk, h?.disk_total ?? 0), has: h ? size(h.disk_total) : '' },
   ].map((m) => ({ ...m, level: m.value > 90 ? 'down' : m.value > 70 ? 'warn' : 'up' }))
 })
 const up = computed(() => (s.value.host?.boot ? span(live.now() - s.value.host.boot, locale.value) : ''))
@@ -49,7 +49,7 @@ const renew = computed(() => {
       <div v-if="inline" class="fig"><span class="v">{{ s.host?.os.split(' ')[0] || '—' }}</span></div>
       <div v-if="inline" class="fig"><span class="v">{{ up || '—' }}</span></div>
       <div v-for="m in meters" :key="m.key" class="fig">
-        <span v-if="!inline" class="k">{{ t(`metric.short.${m.key}`) }}</span>
+        <span v-if="!inline" class="k cap">{{ t(`metric.short.${m.key}`) }} <em>{{ m.has }}</em></span>
         <span class="v"><span class="full">{{ percent(m.value) }}</span><span class="brief" aria-hidden="true">{{ percent(m.value, 0) }}</span></span>
         <span class="meter" :class="m.level"><i :style="{ width: `${m.value}%` }" /></span>
       </div>
@@ -81,9 +81,10 @@ const renew = computed(() => {
 .about { grid-column: 2; display: flex; align-items: center; gap: .375rem; min-width: 0; min-height: 1.125rem; }
 .about .k { overflow: hidden; text-overflow: ellipsis; }
 .srv .name { font-size: max(12px, .875rem); }
-.srv .figures { grid-template-columns: repeat(3, max(2.75rem, 38px)) repeat(2, max(4.125rem, 60px)); gap: .5rem; }
+.srv .figures { grid-template-columns: repeat(3, auto) repeat(2, max(4.125rem, 60px)); gap: .5rem; }
 .arrow { display: none; font-size: max(11px, .75rem); line-height: max(.9375rem, 14px); color: var(--jus-color-global-neutrals-text-secondary); }
 .near, .chip + .k, .brief { display: none; }
+.cap em { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
 .srv .fig { gap: 0; }
 .srv .k, .srv .v { line-height: max(.9375rem, 14px); }
 .srv .meter { margin-top: .375rem; }
@@ -102,7 +103,7 @@ const renew = computed(() => {
 .line .gone { text-align: right; }
 
 /* 一半的宽度放不下名字加五列，就上下排 */
-@media (max-width: 1399px) {
+@media (max-width: 1699px) {
   .srv { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .srv .who { display: flex; }
   .near { display: block; }
@@ -110,6 +111,11 @@ const renew = computed(() => {
   .about { margin-left: auto; flex: none; }
   .srv .figures { grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, max(4.25rem, 66px)); gap: .5rem; }
   .srv .gone { text-align: left; }
+}
+/* 列太窄，标题旁写不下规格：挪到进度条下面，与右边的累计同一行 */
+@media (max-width: 979px) {
+  .cap { display: contents; font-size: max(11px, .6875rem); }
+  .cap em { order: 1; margin-top: .1875rem; font-size: max(11px, .6875rem); line-height: max(.9375rem, 14px); font-weight: 400; color: var(--jus-color-global-neutrals-text-secondary); }
 }
 /* 手机竖屏一行两张：名字、国旗与运行时间、三个占用率、再上下行各一行（速度在左，累计在右） */
 @media (max-width: 767px) {
@@ -126,7 +132,7 @@ const renew = computed(() => {
   .sum { margin-left: auto; }
 }
 /* 半张卡放不下五列小数的宽度，占用率只写整数 */
-@media (max-width: 374px), (min-width: 768px) and (max-width: 1399px) {
+@media (max-width: 374px), (min-width: 768px) and (max-width: 1699px) {
   .srv .full { display: none; }
   .srv .brief { display: inline; }
 }
