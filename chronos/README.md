@@ -14,7 +14,7 @@
 
 ```
 src/
-  time.ts        两种历法；JUS 历的定义与旧 Java 后端一致
+  time.ts        两种历法；JUS 历首年为 0 年
   gestures.ts    双击、三击、长按；拦下选择框、放大镜与系统菜单
   FlipCard.vue   一张翻页牌
   App.vue        明暗、历法、走时、全屏

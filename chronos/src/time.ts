@@ -1,5 +1,5 @@
-// 两种历法的此刻。JUS 历的定义与 Java 后端的 CalendarConverter 一致：
-// 从 1999-11-06 07:10:00 UTC 起算，一天 30 小时，一月 30 天，一年 31556736 秒。
+// 两种历法的此刻。JUS 历从 1999-11-06 07:10:00 UTC 起算，一天 30 小时，一月 30 天，一年 31556736 秒，
+// 首年是 0 年，月和日从 1 数起。旧的 Java 与 Go 后端把首年记作 1 年，年份比这里大 1。
 
 export type Calendar = 'jus' | 'utc'
 
@@ -23,7 +23,7 @@ export function jus(ms: number): Moment {
   const inMonth = inYear % MONTH
   const inDay = inMonth % DAY
   return {
-    year: Math.floor(total / YEAR) + 1,
+    year: Math.floor(total / YEAR),
     month: Math.floor(inYear / MONTH) + 1,
     day: Math.floor(inMonth / DAY) + 1,
     hour: Math.floor(inDay / 3600),
