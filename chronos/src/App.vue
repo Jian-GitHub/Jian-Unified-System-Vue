@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 整页就是一只钟。双击换明暗，三击进出全屏，长按换历法。
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { version } from '../package.json'
 import FlipCard from './FlipCard.vue'
 import { listen } from './gestures'
 import { dateText, jus, localClock, timeText, two, type Calendar } from './time'
@@ -88,6 +89,12 @@ function onKey(e: KeyboardEvent) {
 const stage = ref<HTMLElement>()
 let stopGestures = () => {}
 onMounted(() => {
+  // 与 Apollo 同一种写法：控制台里的一行版本信息
+  console.info(
+    '%c Chronos - Jian Unified System %c v' + version,
+    'padding: 2px 6px; border-radius: 3px 0 0 3px; color: #fff; background: #FF6699; font-weight: bold;',
+    'padding: 2px 6px; border-radius: 0 3px 3px 0; color: #fff; background: #FF9999; font-weight: bold;',
+  )
   stopGestures = listen(stage.value!, {
     double: switchTheme,
     triple: canFullscreen ? toggleFullscreen : undefined,
