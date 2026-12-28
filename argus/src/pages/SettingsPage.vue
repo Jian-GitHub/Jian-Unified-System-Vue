@@ -13,7 +13,7 @@ import CloudflareDialog from '@/components/CloudflareDialog.vue'
 import AddServerDialog from '@/components/AddServerDialog.vue'
 import ServerDialog from '@/components/ServerDialog.vue'
 import ServiceDialog from '@/components/ServiceDialog.vue'
-import { apolloUrl, del, explain, get, live, me, personName, serverName, signOut, type Channel, type Cloudflare, type Phone, type Rule, type Server, type Service } from '@/api'
+import { del, explain, get, live, serverName, signOut, type Channel, type Cloudflare, type Phone, type Rule, type Server, type Service } from '@/api'
 import { moment, plain, span } from '@/format'
 
 const { t, locale } = useI18n()
@@ -185,16 +185,6 @@ async function logout() {
           <div class="row-main"><div class="row-title">{{ p.name }}</div><div class="row-sub">{{ t(p.bell ? 'settings.phone_on' : 'settings.phone_off') }} · {{ t('settings.phone_seen', { at: moment(p.seen_at, locale) }) }}</div></div>
           <button type="button" class="link" @click="drop(p.id)" @blur="doubt = 0">{{ t(doubt === p.id ? 'form.delete_sure' : 'form.delete') }}</button>
         </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h2 class="section-title">{{ t('settings.account') }}</h2></div>
-      <div class="list">
-        <a class="row" :href="apolloUrl()">
-          <div class="row-main"><div class="row-title">{{ personName(me, locale) }}</div><div class="row-sub">{{ t('settings.account_sub') }}</div></div>
-          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
       </div>
     </section>
   </div>

@@ -543,8 +543,6 @@
     "phone_on": "通知オン",
     "phone_off": "通知オフ",
     "phone_seen": "最終利用 {at}",
-    "account": "アカウント",
-    "account_sub": "Apollo で管理",
     "sign_out": "ログアウト",
     "origins": "アクセス元"
   },

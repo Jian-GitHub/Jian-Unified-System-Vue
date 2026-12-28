@@ -543,8 +543,6 @@
     "phone_on": "알림 켜짐",
     "phone_off": "알림 꺼짐",
     "phone_seen": "마지막 사용 {at}",
-    "account": "계정",
-    "account_sub": "Apollo에서 관리",
     "sign_out": "로그아웃",
     "origins": "요청 출처"
   },
