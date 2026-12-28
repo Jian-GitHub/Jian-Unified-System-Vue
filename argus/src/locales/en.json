@@ -340,7 +340,7 @@
     "edit": "Edit Server",
     "f": {
       "region": "Region code (optional)",
-      "region_hint": "Two letters, such as JP or NZ. Sets the flag.",
+      "region_hint": "Two letters, such as JP or NZ. Sets the flag and the position on the globe.",
       "plan": "Plan or note (optional)",
       "expires": "Renewal date (optional)"
     },
