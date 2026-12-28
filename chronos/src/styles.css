@@ -52,7 +52,7 @@ main.awake {
   cursor: default;
 }
 
-/* --w 是一张牌的宽，其余尺寸都按它算。横着放一行，竖着放三行。 */
+/* --w 是一张牌的宽，其余尺寸都按它算；横屏竖屏都是一行，按宽度缩放。 */
 .clock {
   --w: min(11.4vw, 46dvh);
   --r: calc(var(--w) * 0.08);
@@ -79,17 +79,6 @@ main.awake {
   border-radius: 25%;
   background: var(--digit);
   transition: background-color 0.3s;
-}
-
-@media (orientation: portrait) {
-  .clock {
-    --w: min(37vw, 15dvh);
-    flex-direction: column;
-  }
-
-  .colon {
-    display: none;
-  }
 }
 
 .date {
