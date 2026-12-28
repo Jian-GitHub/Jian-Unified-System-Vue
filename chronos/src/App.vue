@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// 整页就是一只钟。双击换明暗，长按换历法；全屏按钮平时看不见，动一下鼠标或点一下屏幕才出来。
+// 整页就是一只钟。双击换明暗，三击进出全屏，长按换历法。
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
-import { Maximize, Minimize } from '@lucide/vue'
 import FlipCard from './FlipCard.vue'
 import { listen } from './gestures'
 import { dateText, jus, localClock, timeText, two, type Calendar } from './time'
@@ -50,10 +49,11 @@ function tick() {
 
 // ---- 全屏 ----
 const canFullscreen = document.fullscreenEnabled
-const fullscreen = ref(false)
+let lock: WakeLockSentinel | undefined
+
+/** 鼠标停住 2.5 秒就藏起指针。 */
 const awake = ref(false)
 let resting = 0
-let lock: WakeLockSentinel | undefined
 
 function wake() {
   awake.value = true
@@ -68,8 +68,7 @@ function toggleFullscreen() {
 
 /** 全屏时屏幕常亮；切到别的标签页系统会收回，回来再要一次。 */
 async function keepScreenOn() {
-  fullscreen.value = !!document.fullscreenElement
-  if (fullscreen.value && !document.hidden) lock = await navigator.wakeLock?.request('screen').catch(() => undefined)
+  if (document.fullscreenElement && !document.hidden) lock = await navigator.wakeLock?.request('screen').catch(() => undefined)
   else await lock?.release()
 }
 
@@ -86,19 +85,14 @@ function onKey(e: KeyboardEvent) {
   else if (key === 'j') switchCalendar()
 }
 
-const lang = ['zh', 'ja', 'ko'].find((l) => navigator.language.startsWith(l)) ?? 'en'
-document.documentElement.lang = lang
-const words = {
-  zh: ['全屏', '退出全屏'],
-  ja: ['フルスクリーン', 'フルスクリーンを終了'],
-  ko: ['전체 화면', '전체 화면 종료'],
-  en: ['Full screen', 'Exit full screen'],
-}[lang]!
-
 const stage = ref<HTMLElement>()
 let stopGestures = () => {}
 onMounted(() => {
-  stopGestures = listen(stage.value!, { double: switchTheme, hold: switchCalendar, single: wake })
+  stopGestures = listen(stage.value!, {
+    double: switchTheme,
+    triple: canFullscreen ? toggleFullscreen : undefined,
+    hold: switchCalendar,
+  })
   tick()
   system.addEventListener('change', followSystem)
   document.addEventListener('visibilitychange', onVisible)
@@ -129,7 +123,4 @@ onBeforeUnmount(() => {
       </template>
     </div>
   </main>
-  <button v-if="canFullscreen" type="button" :class="{ awake }" :aria-label="words[+fullscreen]" @click="toggleFullscreen" @pointermove="wake">
-    <component :is="fullscreen ? Minimize : Maximize" :size="22" aria-hidden="true" />
-  </button>
 </template>
