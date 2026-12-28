@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 流量：谁在找谁。上面是图，下面是同一份数据的列表，再下面是这段时间没有流量的工作负载。
-// 图、列表里的每一样都点得进去。每 15 秒取一次；时段、命名空间、线上写什么都记在网址里，返回时还在原处。
+// 图有两种看法：流向（从左到右，说得清请求怎么走）与星系（谁和谁连得紧）。点多了，流向图默认按命名空间收成组，点开一组再看里面。
+// 每 15 秒取一次；时段、筛选、展开了哪几组都记在网址里，返回时还在原处。
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -8,9 +9,12 @@ import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
 import EdgeRows from '@/components/EdgeRows.vue'
 import FlowGraph from '@/components/FlowGraph.vue'
+import OrbitGraph from '@/components/OrbitGraph.vue'
+import PickMenu from '@/components/PickMenu.vue'
 import Segmented from '@/components/Segmented.vue'
 import { explain, get, SPANS, type Flow, type Span } from '@/api'
-import { LABELS, nodeLink, rate, type Label } from '@/flow'
+import { choices, fold, FOLDS, matches, PICKS, sift, type Fold, type Pick, type Picked } from '@/filter'
+import { LABELS, nodeLink, nodeName, rate, type Label } from '@/flow'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -19,7 +23,15 @@ const one = <T extends string>(k: string, all: readonly T[], or: T) =>
   computed<T>({ get: () => (all.includes(route.query[k] as T) ? (route.query[k] as T) : or), set: (v) => router.replace({ query: { ...route.query, [k]: v === or ? undefined : v } }) })
 const range = one('range', SPANS, '1h' as Span)
 const label = one('label', LABELS, 'rate' as Label)
-const ns = computed({ get: () => String(route.query.ns ?? ''), set: (v) => router.replace({ query: { ...route.query, ns: v || undefined } }) })
+const view = one('view', ['flow', 'orbit'] as const, 'flow')
+const views = computed(() => (['flow', 'orbit'] as const).map((v) => ({ value: v, label: t(`traffic.view.${v}`) })))
+const depth = one('depth', ['1', '2'] as const, '1')
+const query = (q: Record<string, string | string[] | undefined>) => router.replace({ query: { ...route.query, ...q } })
+const many = (k: string) => [route.query[k] ?? []].flat().map(String)
+const picked = computed(() => Object.fromEntries(PICKS.map((k) => [k, many(k)])) as Picked)
+const filtered = computed(() => PICKS.some((k) => picked.value[k].length))
+const clear = () => query(Object.fromEntries(PICKS.map((k) => [k, undefined])))
+const at = computed({ get: () => String(route.query.at ?? ''), set: (v) => query({ at: v || undefined }) })
 const ranges = computed(() => SPANS.map((v) => ({ value: v, label: t(`traffic.span.${v}`) })))
 
 const flow = ref<Flow | null>(null)
@@ -43,51 +55,70 @@ onBeforeUnmount(() => {
   turn++
 })
 
-const spaces = computed(() => [...new Set((flow.value?.nodes ?? []).map((n) => n.ns).filter(Boolean))].sort())
-// 选了命名空间：至少一端在里面的线都留着，看得见它与外面的往来
-const edges = computed(() => {
-  const f = flow.value
-  if (!f) return []
-  const home = new Map(f.nodes.map((n) => [n.id, n.ns]))
-  return f.edges.filter((e) => !ns.value || home.get(e.from) === ns.value || home.get(e.to) === ns.value)
-})
+const all = computed(() => choices(flow.value?.nodes ?? [], flow.value?.edges ?? []))
+const menus = computed(() => PICKS.map((k) => {
+  // 网址里带着、此刻没有流量的，也列出来，否则去不掉
+  const values = [...new Set([...all.value[k], ...picked.value[k]])]
+  return { k, values, options: values.map((v) => ({ value: v, ...said(k, v) })) }
+}).filter((m) => m.values.length > 1 || picked.value[m.k].length))
+function said(k: Pick, v: string): { label: string; sub?: string } {
+  if (k === 'source' || k === 'state') return { label: t(`traffic.${k}.${v}`) }
+  if (k === 'proto') return { label: v.toUpperCase() }
+  const n = k === 'svc' ? flow.value?.nodes.find((x) => x.id === v) : undefined
+  return n ? { label: nodeName(n, t), sub: n.ns || t(`traffic.kind.${n.kind}`) } : { label: v }
+}
+const edges = computed(() => (flow.value ? sift(flow.value.nodes, flow.value.edges, picked.value) : []))
 const nodes = computed(() => {
   const on = new Set(edges.value.flatMap((e) => [e.from, e.to]))
   return (flow.value?.nodes ?? []).filter((n) => on.has(n.id))
 })
 // 来客不画：每个站点上已经写着来了多少，画出来只是多一列、把整张图挤小；列表里仍有
 const drawn = computed(() => ({ nodes: nodes.value.filter((n) => n.kind !== 'visitors'), edges: edges.value.filter((e) => e.from !== 'visitors') }))
+// 十来个点还看得清，再多就先收成组；人自己选过就听人的
+const by = computed<Fold>({
+  get: () => (FOLDS.includes(route.query.fold as Fold) ? (route.query.fold as Fold) : drawn.value.nodes.length > 12 ? 'ns' : 'none'),
+  set: (v) => query({ fold: v, open: undefined }),
+})
+const opened = computed(() => many('open'))
+const folded = computed(() => fold(drawn.value.nodes, drawn.value.edges, by.value, opened.value))
 const ranked = computed(() => [...edges.value].sort((a, b) => b.failed - a.failed || b.rps - a.rps || b.bytes - a.bytes))
 const quiet = computed(() => {
   const busy = new Set((flow.value?.edges ?? []).flatMap((e) => [e.from, e.to]))
   const order = { down: 0, partial: 1, up: 2 }
-  return (flow.value?.nodes ?? []).filter((n) => !busy.has(n.id) && (!ns.value || n.ns === ns.value)).sort((a, b) => order[a.health] - order[b.health] || a.id.localeCompare(b.id))
+  return (flow.value?.nodes ?? []).filter((n) => !busy.has(n.id) && matches(n, picked.value)).sort((a, b) => order[a.health] - order[b.health] || a.id.localeCompare(b.id))
 })
 const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 </script>
 
 <template>
-  <AppHead :title="t('nav.traffic')">
-    <label v-if="spaces.length > 1" class="popup" :class="{ active: ns }">
-      <span class="visually-hidden">{{ t('traffic.namespace') }}</span>
-      <select v-model="ns"><option value="">{{ t('traffic.all_namespaces') }}</option><option v-for="s in spaces" :key="s" :value="s">{{ s }}</option></select>
-    </label>
-  </AppHead>
+  <AppHead :title="t('nav.traffic')" />
 
   <div class="page">
     <div v-if="failure" class="notice error top" role="alert"><span>{{ failure }}</span><button type="button" class="link" @click="load">{{ t('common.retry') }}</button></div>
     <div v-if="flow && !flow.configured" class="empty"><h3>{{ t('traffic.off_title') }}</h3><p>{{ t('traffic.off_body') }}</p></div>
     <template v-else-if="flow || !failure">
       <div class="page-bar tools">
+        <Segmented v-model="view" :options="views" :label="t('server.view')" />
+        <span class="grow" />
         <Segmented v-model="range" :options="ranges" :label="t('range.label')" />
+      </div>
+      <div v-if="menus.length" class="filters">
+        <PickMenu v-for="m in menus" :key="m.k" :model-value="picked[m.k]" :label="t(`traffic.pick.${m.k}`)" :options="m.options" @update:model-value="query({ [m.k]: $event.length ? $event : undefined })" />
+        <button v-if="filtered" type="button" class="link" @click="clear">{{ t('traffic.clear') }}</button>
       </div>
       <section class="list map" :aria-label="t('nav.traffic')">
         <div v-if="!flow" class="wait"><span class="skeleton" /></div>
-        <p v-else-if="!edges.length" class="list-empty">{{ t('traffic.none') }}</p>
-        <FlowGraph v-else :nodes="drawn.nodes" :edges="drawn.edges" :label="label" :range="range">
+        <p v-else-if="!edges.length" class="list-empty">{{ t(filtered ? 'traffic.none_match' : 'traffic.none') }}</p>
+        <OrbitGraph v-else-if="view === 'orbit'" v-model:at="at" v-model:depth="depth" :nodes="drawn.nodes" :edges="drawn.edges" :range="range" />
+        <FlowGraph v-else :nodes="folded.nodes" :edges="folded.edges" :label="label" :range="range" :folded="by !== 'none'"
+                   @open="query({ open: [...new Set([...opened, ...$event])], fold: by })" @close="query({ open: opened.filter((x) => x !== $event) })">
           <div class="legend">
             <span><i class="up" />{{ t('traffic.tone.up') }}</span><span><i class="partial" />{{ t('traffic.tone.partial') }}</span><span><i class="down" />{{ t('traffic.tone.down') }}</span><span><i class="tcp" />TCP</span>
           </div>
+          <label class="popup">
+            <span class="visually-hidden">{{ t('traffic.fold.label') }}</span>
+            <select v-model="by"><option v-for="f in FOLDS" :key="f" :value="f">{{ t(`traffic.fold.${f}`) }}</option></select>
+          </label>
           <label class="popup">
             <span class="visually-hidden">{{ t('traffic.label') }}</span>
             <select v-model="label"><option v-for="l in LABELS" :key="l" :value="l">{{ t(`traffic.show.${l}`) }}</option></select>
@@ -104,7 +135,7 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
         <div class="section-head"><h2 class="section-title">{{ t('traffic.quiet') }}</h2></div>
         <div class="list quiet">
           <router-link v-for="n in quiet" :key="n.id" :to="nodeLink(n.id, range)" class="cell">
-            <i class="dot" :class="n.health" /><span class="who"><b>{{ n.name }}</b><small>{{ [n.ns, n.replicas && t('traffic.ready', { a: n.replicas[0], b: n.replicas[1] })].filter(Boolean).join(' · ') }}</small></span>
+            <i class="dot" :class="n.health" /><span class="who"><b>{{ nodeName(n, t) }}</b><small>{{ [n.ns, n.replicas && t('traffic.ready', { a: n.replicas[0], b: n.replicas[1] })].filter(Boolean).join(' · ') }}</small></span>
           </router-link>
         </div>
       </section>
@@ -117,6 +148,8 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
 .section-title { white-space: normal; }
 .top { margin-bottom: 1.25rem; }
 .tools { margin: 0 0 1rem; padding: 0; gap: .625rem; }
+.filters { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.filters .link { min-height: 2.25rem; padding-inline: .375rem; font-size: max(12px, .875rem); }
 .wait { padding: 1.25rem calc(1.25rem - 1px); }
 .wait .skeleton { height: 22rem; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.125rem; flex: 1 1 14rem; font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }

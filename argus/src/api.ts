@@ -37,7 +37,9 @@ export interface Reading {
 
 export interface Server {
   id: number
+  /** 给人看的名字：有别名就是别名，原名在 original。 */
   name: string
+  original: string
   sort: number
   region: string
   plan: string
@@ -55,6 +57,7 @@ export type Health = 'waiting' | 'up' | 'partial' | 'down'
 export interface Service {
   id: number
   name: string
+  original: string
   kind: Kind
   target: string
   expect: string
@@ -155,12 +158,18 @@ export const SPANS: Span[] = ['5m', '1h', '6h', '1d', '7d']
 export interface FlowNode {
   id: string
   /** service：只知道服务名；outside：集群外面；unknown：没有边车的来客。
-      site：某台机器上 nginx 的站点；port：那台机器本机的端口；visitors：nginx 前面的来客。后三样的 ns 是机器的名字。 */
-  kind: 'workload' | 'service' | 'outside' | 'unknown' | 'site' | 'port' | 'visitors'
+      site：某台机器上 nginx 的站点；port：那台机器本机的端口；visitors：nginx 前面的来客。后三样的 ns 是机器的名字。
+      group：图上收成一个的一组（filter.ts），后端没有它。 */
+  kind: 'workload' | 'service' | 'outside' | 'unknown' | 'site' | 'port' | 'visitors' | 'group'
+  /** group 里有几个点。 */
+  members?: number
   ns: string
   /** 站点与端口在哪台服务器上。 */
   server: number | null
+  /** 在哪几台机器上：面板里的名字，没登记的集群节点用节点名。 */
+  on: string[]
   name: string
+  original: string
   rps_in: number
   failed_in: number
   refused_in: number

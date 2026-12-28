@@ -101,8 +101,6 @@
     "visitors": "来客",
     "passthrough": "集群外部",
     "blackhole": "被拦下的去处",
-    "namespace": "命名空间",
-    "all_namespaces": "全部范围",
     "label": "线上显示",
     "show": {
       "rate": "请求数",
@@ -157,7 +155,8 @@
       "protocol": "协议",
       "sends": "发出请求",
       "sidecar": "边车",
-      "image": "镜像"
+      "image": "镜像",
+      "original": "原名"
     },
     "code": {
       "ok": "成功",
@@ -178,6 +177,51 @@
     "pod": {
       "ready": "就绪",
       "not_ready": "未就绪"
+    },
+    "view": {
+      "flow": "流向",
+      "orbit": "星系"
+    },
+    "find": "搜索",
+    "no_match": "没有符合的。",
+    "clear": "清除筛选",
+    "none_match": "没有符合筛选的流量。",
+    "only": "只看它的流量",
+    "pick": {
+      "server": "服务器",
+      "ns": "命名空间",
+      "svc": "服务",
+      "source": "来源",
+      "proto": "协议",
+      "state": "状态"
+    },
+    "source": {
+      "mesh": "集群内（Istio）",
+      "nginx": "nginx"
+    },
+    "state": {
+      "failing": "有出错",
+      "fine": "正常"
+    },
+    "fold": {
+      "label": "分组",
+      "none": "不分组",
+      "ns": "按命名空间分组",
+      "server": "按服务器分组",
+      "members": "{n} 个 · {v}",
+      "close": "收起 {name}"
+    },
+    "orbit": {
+      "hint": "每颗星是一个服务，连得越多越大。点一颗，看谁连着它。",
+      "most": "连接最多",
+      "depth": "看几层",
+      "depth_1": "直接相连",
+      "depth_2": "两层以内",
+      "nobody": "没有。",
+      "detail": "查看详情",
+      "clear": "取消选中",
+      "rest": "其他",
+      "open": "在星系图里看"
     }
   },
   "overview": {
@@ -269,7 +313,8 @@
       "plan": "套餐",
       "expires": "到期",
       "boot": "启动于",
-      "seen": "最后上报"
+      "seen": "最后上报",
+      "original": "原名"
     },
     "edit": "编辑服务器",
     "f": {
@@ -293,7 +338,10 @@
     "confirm": {
       "rekey": "旧密钥会立刻失效，要在这台服务器上重新运行安装命令。",
       "remove": "它的历史曲线会一起删除，无法恢复。"
-    }
+    },
+    "remove": "删除服务器",
+    "remove_title": "删除 {name}？",
+    "uninstall": "探针不会自己停。想连它一起去掉，就在那台机器上运行："
   },
   "service": {
     "count": {
@@ -335,7 +383,8 @@
       "every": "间隔",
       "target": "目标",
       "expect": "期望",
-      "cert": "证书剩余"
+      "cert": "证书剩余",
+      "original": "原名"
     },
     "cert_expired": "已过期",
     "days_left": "{n} 天",
@@ -449,7 +498,8 @@
     "copy": "复制命令",
     "copied": "已复制",
     "delete": "删除",
-    "delete_sure": "确认删除"
+    "delete_sure": "确认删除",
+    "edit": "编辑"
   },
   "settings": {
     "add": "添加",
@@ -515,5 +565,12 @@
       "dropped": "安装途中连接断了。稍后再试一次。",
       "script": "安装没有完成。服务器的输出："
     }
+  },
+  "alias": {
+    "title": "别名",
+    "label": "别名",
+    "field": "别名（可选）",
+    "field_hint": "填了就到处显示它，原名仍留着。",
+    "hint": "留空就用原名 {name}。"
   }
 }

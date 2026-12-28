@@ -10,17 +10,17 @@ import { del, me, post, put, type Kind, type Service } from '@/api'
 import { useSubmit, whole } from '@/form'
 
 const props = defineProps<{ modelValue: boolean; service: Service | null }>()
-const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
+const emit = defineEmits<{ 'update:modelValue': [boolean]; removed: [] }>()
 const { t } = useI18n()
 const { busy, failure, asking, run, sure, reset } = useSubmit()
 
-const blank = { name: '', kind: 'http' as Kind, target: '', expect: '', every_s: '60', timeout_s: '10', tolerance: '3', panel: true, servers: [] as number[], notify: true, paused: false, sort: '0' }
+const blank = { name: '', alias: '', kind: 'http' as Kind, target: '', expect: '', every_s: '60', timeout_s: '10', tolerance: '3', panel: true, servers: [] as number[], notify: true, paused: false, sort: '0' }
 const form = reactive({ ...blank })
 const errors = reactive<Record<string, string>>({})
 watch(() => props.modelValue, (open) => {
   if (!open) return
   const s = props.service
-  Object.assign(form, blank, { servers: [] }, s && { ...s, servers: [...s.servers], every_s: String(s.every_s), timeout_s: String(s.timeout_s), tolerance: String(s.tolerance), sort: String(s.sort) })
+  Object.assign(form, blank, { servers: [] }, s && { ...s, name: s.original, alias: s.name !== s.original ? s.name : '', servers: [...s.servers], every_s: String(s.every_s), timeout_s: String(s.timeout_s), tolerance: String(s.tolerance), sort: String(s.sort) })
   for (const k of Object.keys(errors)) delete errors[k]
   reset()
 }, { immediate: true })
@@ -45,10 +45,19 @@ async function save() {
   if (form.kind !== 'metric' && !form.panel && !form.servers.length) errors.from = t('service.err.from')
   if (Object.keys(errors).length) return
   const body = { name: form.name, kind: form.kind, target: form.target, expect: form.kind === 'http' ? form.expect : '', every_s, timeout_s, tolerance, panel: form.panel, servers: form.servers, notify: form.notify, paused: form.paused, sort }
-  if (await run(() => (props.service ? put(`/services/${props.service.id}`, body) : post('/services', body)))) close()
+  const saved = await run(async () => {
+    const id = props.service?.id
+    if (!id) return post('/services', body)
+    await put(`/services/${id}`, body)
+    await put('/alias', { thing: `service:${id}`, alias: form.alias })
+  })
+  if (saved) close()
 }
 async function remove() {
-  if (sure('remove') && (await run(() => del(`/services/${props.service!.id}`)))) close()
+  if (sure('remove') && (await run(() => del(`/services/${props.service!.id}`)))) {
+    emit('removed')
+    close()
+  }
 }
 </script>
 
@@ -59,6 +68,7 @@ async function remove() {
         <Field v-model="form.name" :label="t('form.name')" :maxlength="60" :error="errors.name" />
         <Field v-model="form.kind" type="select" :label="t('service.f.kind')" :options="kinds" />
       </div>
+      <Field v-if="service" v-model="form.alias" class="span" :label="t('alias.field')" :maxlength="60" :hint="t('alias.field_hint')" />
       <Field v-model="form.target" :class="{ span: form.kind !== 'http' }" :label="t(`service.f.target.${form.kind}`)" :error="errors.target" />
       <Field v-if="form.kind === 'http'" v-model="form.expect" :label="t('service.f.expect')" :maxlength="200" />
       <div class="span three">

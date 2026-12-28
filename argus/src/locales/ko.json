@@ -101,8 +101,6 @@
     "visitors": "방문자",
     "passthrough": "클러스터 외부",
     "blackhole": "차단된 대상",
-    "namespace": "네임스페이스",
-    "all_namespaces": "전체",
     "label": "선에 표시",
     "show": {
       "rate": "요청 수",
@@ -157,7 +155,8 @@
       "protocol": "프로토콜",
       "sends": "발신 요청",
       "sidecar": "사이드카",
-      "image": "이미지"
+      "image": "이미지",
+      "original": "원래 이름"
     },
     "code": {
       "ok": "성공",
@@ -178,6 +177,51 @@
     "pod": {
       "ready": "준비됨",
       "not_ready": "준비 안 됨"
+    },
+    "view": {
+      "flow": "흐름",
+      "orbit": "은하"
+    },
+    "find": "검색",
+    "no_match": "결과가 없습니다.",
+    "clear": "필터 지우기",
+    "none_match": "조건에 맞는 트래픽이 없습니다.",
+    "only": "이 트래픽만 보기",
+    "pick": {
+      "server": "서버",
+      "ns": "네임스페이스",
+      "svc": "서비스",
+      "source": "출처",
+      "proto": "프로토콜",
+      "state": "상태"
+    },
+    "source": {
+      "mesh": "클러스터 내부 (Istio)",
+      "nginx": "nginx"
+    },
+    "state": {
+      "failing": "오류 있음",
+      "fine": "정상"
+    },
+    "fold": {
+      "label": "그룹",
+      "none": "그룹 없음",
+      "ns": "네임스페이스별",
+      "server": "서버별",
+      "members": "{n}개 · {v}",
+      "close": "{name} 접기"
+    },
+    "orbit": {
+      "hint": "별 하나가 서비스 하나입니다. 연결이 많을수록 커집니다. 선택하면 무엇이 연결되는지 보입니다.",
+      "most": "연결이 많은 순",
+      "depth": "범위",
+      "depth_1": "직접 연결",
+      "depth_2": "두 단계",
+      "nobody": "없습니다.",
+      "detail": "자세히 보기",
+      "clear": "선택 해제",
+      "rest": "기타",
+      "open": "은하에서 보기"
     }
   },
   "overview": {
@@ -269,7 +313,8 @@
       "plan": "요금제",
       "expires": "만료일",
       "boot": "부팅 시각",
-      "seen": "마지막 보고"
+      "seen": "마지막 보고",
+      "original": "원래 이름"
     },
     "edit": "서버 편집",
     "f": {
@@ -293,7 +338,10 @@
     "confirm": {
       "rekey": "이전 키는 즉시 무효가 되며 서버에서 설치 명령을 다시 실행해야 합니다.",
       "remove": "기록도 함께 삭제되며 복구할 수 없습니다."
-    }
+    },
+    "remove": "서버 삭제",
+    "remove_title": "{name}을(를) 삭제할까요?",
+    "uninstall": "에이전트는 저절로 멈추지 않습니다. 함께 지우려면 그 서버에서 실행하세요:"
   },
   "service": {
     "count": {
@@ -335,7 +383,8 @@
       "every": "간격",
       "target": "대상",
       "expect": "기대값",
-      "cert": "인증서 잔여"
+      "cert": "인증서 잔여",
+      "original": "원래 이름"
     },
     "cert_expired": "만료됨",
     "days_left": "{n}일",
@@ -449,7 +498,8 @@
     "copy": "명령 복사",
     "copied": "복사됨",
     "delete": "삭제",
-    "delete_sure": "삭제 확인"
+    "delete_sure": "삭제 확인",
+    "edit": "편집"
   },
   "settings": {
     "add": "추가",
@@ -515,5 +565,12 @@
       "dropped": "설치 중 연결이 끊겼습니다. 나중에 다시 시도하세요.",
       "script": "설치를 마치지 못했습니다. 서버 출력:"
     }
+  },
+  "alias": {
+    "title": "별칭",
+    "label": "별칭",
+    "field": "별칭 (선택)",
+    "field_hint": "입력하면 어디서나 이 이름으로 표시됩니다. 원래 이름은 남습니다.",
+    "hint": "비워 두면 원래 이름 {name}을(를) 씁니다."
   }
 }

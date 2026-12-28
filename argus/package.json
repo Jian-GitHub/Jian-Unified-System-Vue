@@ -13,6 +13,10 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",
+    "d3-drag": "^3.0.1",
+    "d3-force": "^3.0.1",
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1",
     "element-plus": "^2.11.1",
     "flag-icons": "^7.10.0",
     "vue": "^3.5.18",
@@ -21,6 +25,10 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250913.0",
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-zoom": "^3.0.9",
     "@vitejs/plugin-vue": "^6.0.1",
     "typescript": "^5.9.2",
     "unplugin-auto-import": "^20.1.0",

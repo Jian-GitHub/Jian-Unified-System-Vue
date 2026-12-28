@@ -5,10 +5,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FlowEdge, FlowNode } from '@/api'
+import { GROUP } from '@/filter'
 import { NODE_H, arrange, edgeLink, edgeText, errors, failing, healthOf, nodeLink, nodeName, plainTcp, rate, tone, type Label } from '@/flow'
 import { speed } from '@/format'
 
-const props = defineProps<{ nodes: FlowNode[]; edges: FlowEdge[]; label: Label; range: string }>()
+/** folded：正在归并，框的标题点一下就收起来。 */
+const props = defineProps<{ nodes: FlowNode[]; edges: FlowEdge[]; label: Label; range: string; folded?: boolean }>()
+const emit = defineEmits<{ open: [string[]]; close: [string] }>()
 const { t, locale } = useI18n()
 
 const box = ref<HTMLElement | null>(null)
@@ -130,6 +133,11 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', pull)
 })
 
+// ── 归并的组：点一下展开，点不进详情页
+const isGroup = (id: string) => id.startsWith(GROUP)
+const grouped = (e: FlowEdge) => isGroup(e.from) || isGroup(e.to)
+const unfold = (...ids: string[]) => emit('open', ids.filter(isGroup).map((id) => id.slice(GROUP.length)))
+
 // ── 指着谁
 const focus = ref<string | null>(null)
 const near = computed(() => {
@@ -157,7 +165,7 @@ const spoken = (e: (typeof live.value.edges)[number]) => {
     <div ref="box" class="view" :class="{ grabbing: drag?.moved }" @pointerdown="grab" @touchend="pinch = 0" @dragstart.prevent>
       <div v-if="placed" class="sheet" :style="{ width: `${placed.width * zoom}px`, height: `${placed.height * zoom}px` }">
         <div class="plane" :style="{ width: `${placed.width}px`, height: `${placed.height}px`, transform: `scale(${zoom})` }">
-          <div v-for="s in placed.spaces" :key="s.ns" class="space" :style="{ left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px` }"><span>{{ s.ns }}</span></div>
+          <div v-for="s in placed.spaces" :key="s.ns" class="space" :style="{ left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px` }"><button v-if="folded" type="button" :aria-label="t('traffic.fold.close', { name: s.ns })" @click="emit('close', s.ns)">{{ s.ns }}<i aria-hidden="true">−</i></button><span v-else>{{ s.ns }}</span></div>
           <svg :width="placed.width" :height="placed.height" aria-hidden="true">
             <defs>
               <marker v-for="k in ['up', 'partial', 'down', 'tcp']" :id="`tip-${k}`" :key="k" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L8,4L0,8Z" :class="k" /></marker>
@@ -165,17 +173,17 @@ const spoken = (e: (typeof live.value.edges)[number]) => {
             <g v-for="e in live.edges" :key="e.key" class="edge" :class="[e.tone, { dim: dim(e.key) }]">
               <path :d="e.d" fill="none" :stroke-width="e.width" :marker-end="`url(#tip-${e.tone})`" class="wire" />
               <circle v-for="(o, i) in e.dots" :key="i" r="3" :class="['dot-on', { red: o.red }]"><animateMotion :dur="`${e.dur}s`" :begin="`${o.begin}s`" repeatCount="indefinite" :path="e.d" /></circle>
-              <router-link v-slot="{ navigate }" :to="edgeLink(e, range)" custom><path :d="e.d" fill="none" class="hit" @click="navigate" @pointerenter="focus = e.key" @pointerleave="focus = null" /></router-link>
+              <router-link v-slot="{ navigate }" :to="edgeLink(e, range)" custom><path :d="e.d" fill="none" class="hit" @click="grouped(e) ? unfold(e.from, e.to) : navigate($event)" @pointerenter="focus = e.key" @pointerleave="focus = null" /></router-link>
             </g>
           </svg>
-          <router-link v-for="e in live.edges" :key="e.key" :to="edgeLink(e, range)" class="tag" :class="[e.tone, { dim: dim(e.key) }]" :style="{ left: `${e.lx}px`, top: `${e.ly}px` }"
-                       :aria-label="spoken(e)" draggable="false" @pointerenter="focus = e.key" @pointerleave="focus = null" @focus="focus = e.key" @blur="focus = null">{{ edgeText(e, label, t) }}</router-link>
-          <router-link v-for="n in live.nodes" :key="n.id" :to="nodeLink(n.id, range)" class="node" :class="[n.kind, { dim: dim(n.id) }]" :title="nodeName(n, t)" draggable="false"
+          <component :is="grouped(e) ? 'button' : 'router-link'" v-for="e in live.edges" :key="e.key" :to="grouped(e) ? undefined : edgeLink(e, range)" :type="grouped(e) ? 'button' : undefined" class="tag" :class="[e.tone, { dim: dim(e.key) }]" :style="{ left: `${e.lx}px`, top: `${e.ly}px` }"
+                       :aria-label="spoken(e)" draggable="false" @click="grouped(e) && unfold(e.from, e.to)" @pointerenter="focus = e.key" @pointerleave="focus = null" @focus="focus = e.key" @blur="focus = null">{{ edgeText(e, label, t) }}</component>
+          <component :is="isGroup(n.id) ? 'button' : 'router-link'" v-for="n in live.nodes" :key="n.id" :to="isGroup(n.id) ? undefined : nodeLink(n.id, range)" :type="isGroup(n.id) ? 'button' : undefined" class="node" :class="[n.kind, { dim: dim(n.id) }]" :title="nodeName(n, t)" draggable="false"
                        :style="{ left: `${n.x}px`, top: `${n.y}px`, width: `${n.w}px`, height: `${NODE_H}px` }"
-                       @pointerenter="focus = n.id" @pointerleave="focus = null" @focus="focus = n.id" @blur="focus = null">
+                       @click="unfold(n.id)" @pointerenter="focus = n.id" @pointerleave="focus = null" @focus="focus = n.id" @blur="focus = null">
             <span class="top"><i class="dot" :class="healthOf(n)" /><b>{{ nodeName(n, t) }}</b></span>
-            <small>{{ under(n) }}</small>
-          </router-link>
+            <small>{{ n.members ? t('traffic.fold.members', { n: n.members, v: under(n) }) : under(n) }}</small>
+          </component>
         </div>
       </div>
     </div>
@@ -201,6 +209,11 @@ const spoken = (e: (typeof live.value.edges)[number]) => {
 .space { position: absolute; box-sizing: border-box; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 38%, transparent); background: color-mix(in srgb, var(--jus-color-global-neutrals-text-secondary) 5%, transparent); }
 .space span { position: absolute; left: 10px; top: 0; transform: translateY(-50%); padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--jus-color-global-neutrals-text-secondary); background: var(--jus-color-icarus-surface); }
 
+.space button { position: absolute; z-index: 1; left: 10px; top: 0; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border: 0; border-radius: 6px; font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; color: var(--jus-color-global-text-blue); background: color-mix(in srgb, var(--jus-color-global-icon-blue) 12%, var(--jus-color-icarus-surface)); }
+.space button::after { content: ""; position: absolute; inset: -8px; }
+.space button i { font-style: normal; font-size: 13px; line-height: 1; }
+.space button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 2px; }
+
 .edge { --c: var(--argus-up); transition: opacity .2s ease; }
 .edge.partial { --c: var(--argus-warn); }
 .edge.down { --c: var(--argus-down); }
@@ -215,11 +228,12 @@ marker .partial { fill: var(--argus-warn); }
 marker .down { fill: var(--argus-down); }
 marker .tcp { fill: var(--jus-color-global-icon-blue); }
 
-.node, .tag { position: absolute; text-decoration: none; text-shadow: none; color: var(--jus-color-global-neutrals-text-primary); transition: opacity .2s ease; -webkit-user-drag: none; }
+.node, .tag { position: absolute; font: inherit; border: 0; text-align: left; cursor: pointer; text-decoration: none; text-shadow: none; color: var(--jus-color-global-neutrals-text-primary); transition: opacity .2s ease; -webkit-user-drag: none; }
 .node {
   display: flex; flex-direction: column; justify-content: center; gap: 1px; box-sizing: border-box; padding: 0 11px; border-radius: 11px;
   background: var(--jus-color-icarus-surface); border: 1px solid var(--jus-color-global-neutrals-text-dividers); box-shadow: 0 2px 8px rgb(0 0 0 / 7%);
 }
+.node.group { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 7%, var(--jus-color-icarus-surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--jus-color-icarus-surface) 70%, transparent), 3px 3px 0 3px color-mix(in srgb, var(--jus-color-global-icon-blue) 16%, var(--jus-color-icarus-surface)); }
 .node:hover { border-color: var(--jus-color-global-icon-blue); }
 .node.service, .node.outside, .node.unknown, .node.port, .node.visitors { border-style: dashed; box-shadow: none; }
 .top { display: flex; align-items: center; gap: 6px; min-width: 0; }

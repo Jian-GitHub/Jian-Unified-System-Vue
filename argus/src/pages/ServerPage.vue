@@ -4,13 +4,14 @@
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
 import ChartCard from '@/components/ChartCard.vue'
 import Flag from '@/components/Flag.vue'
 import LatencyPanel from '@/components/LatencyPanel.vue'
 import type { Line } from '@/components/LineChart.vue'
 import Segmented from '@/components/Segmented.vue'
+import ServerDialog from '@/components/ServerDialog.vue'
 import { useSessionStore } from '@/appearance'
 import { explain, get, live, type Point, type Range } from '@/api'
 import { SERIES } from '@/charts'
@@ -19,6 +20,9 @@ import { bytes, date, daysUntil, moment, percent, plain, regionName, share, span
 const { t, locale } = useI18n()
 const look = useSessionStore()
 const route = useRoute()
+const router = useRouter()
+/** 开着的编辑框；remove = 直接停在确认删除那一步。 */
+const editing = ref<'' | 'edit' | 'remove'>('')
 const id = computed(() => Number(route.params.id))
 const s = computed(() => live.servers.value.find((x) => x.id === id.value))
 
@@ -35,6 +39,7 @@ watch(tab, (v) => v === 'network' && range.value === 'live' && (range.value = '1
 const history = ref<{ step: number; points: Point[] } | null>(null)
 const failure = ref('')
 let turn = 0
+let filling = false
 async function load() {
   const mine = ++turn
   failure.value = ''
@@ -58,7 +63,16 @@ watch(live.snap, () => {
   const x = s.value
   const h = history.value
   if (range.value !== 'live' || !h || !x?.state) return
-  if (x.last_seen <= (h.points[h.points.length - 1]?.at ?? 0)) return
+  const last = h.points[h.points.length - 1]?.at ?? x.last_seen - h.step
+  if (x.last_seen <= last) return
+  // 隔得久了（电脑睡过、连接断过）直接接上会断成几截：重新取一次，补上之前旧的曲线先留着
+  if (x.last_seen - last > h.step * 2.5) {
+    if (!filling) {
+      filling = true
+      load().finally(() => (filling = false))
+    }
+    return
+  }
   const r = x.state
   const p: Point = { at: x.last_seen, cpu: r.cpu, mem: r.mem, swap: r.swap, disk: r.disk, load: r.load[0], net_in: r.net_in_speed, net_out: r.net_out_speed, tcp: r.tcp, udp: r.udp, procs: r.procs }
   history.value = { step: h.step, points: [...h.points.slice(-199), p] }
@@ -96,6 +110,7 @@ const facts = computed(() => {
   const h = x.host
   const out: { k: string; v: string; wide?: boolean }[] = []
   const add = (k: string, v: string | null | undefined, wide = false) => v && out.push({ k, v, wide })
+  add('original', x.name !== x.original ? x.original : null)
   add('up_for', x.online && h?.boot ? span(live.now() - h.boot, locale.value, 'long') : null)
   add('os', h?.os, (h?.os.length ?? 0) > 24)
   add('kernel', h?.kernel)
@@ -125,7 +140,8 @@ const serviceName = (sid: number) => {
     <template #before>
       <Flag v-if="s?.region" :code="s.region" />
     </template>
-    <span v-if="s" class="state"><i class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" />{{ t(s.online ? 'server.online' : 'server.offline') }}</span>
+    <span v-if="s" class="state"><i class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" /><span class="word">{{ t(s.online ? 'server.online' : 'server.offline') }}</span></span>
+    <button v-if="s" type="button" class="btn" @click="editing = 'edit'">{{ t('form.edit') }}</button>
   </AppHead>
 
   <div class="page">
@@ -152,12 +168,17 @@ const serviceName = (sid: number) => {
         </div>
       </template>
       <LatencyPanel v-else-if="s.last_seen && range !== 'live'" :key="s.id" :query="`server=${s.id}`" by="service" :range="range" :name="serviceName" />
+      <div class="end"><button type="button" class="btn danger" @click="editing = 'remove'">{{ t('server.remove') }}</button></div>
+      <ServerDialog :model-value="!!editing" :server="s" :removing="editing === 'remove'" @update:model-value="editing = ''" @removed="router.replace('/')" />
     </template>
   </div>
 </template>
 
 <style scoped>
+.end { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
 .state { display: inline-flex; align-items: center; gap: .5rem; font-size: max(11px, .875rem); font-weight: 500; }
+/* 窄手机上只留圆点，字交给读屏，名字才不会被挤碎 */
+@media (max-width: 399px) { .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .stale { margin-bottom: 1.25rem; }
 .facts { margin: 0; }
 .tools { margin: 1.25rem 0 1rem; padding: 0; gap: .625rem; }

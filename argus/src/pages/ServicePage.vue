@@ -3,16 +3,19 @@
 
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppHead from '@/components/AppHead.vue'
 import LatencyPanel from '@/components/LatencyPanel.vue'
 import Segmented from '@/components/Segmented.vue'
+import ServiceDialog from '@/components/ServiceDialog.vue'
 import UptimeBars from '@/components/UptimeBars.vue'
 import { get, live, serverName, type Range, type Uptime } from '@/api'
 import { ms, span, uptime } from '@/format'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
+const editing = ref(false)
 const id = computed(() => Number(route.params.id))
 const s = computed(() => live.services.value.find((x) => x.id === id.value))
 const state = computed(() => (s.value?.paused ? 'paused' : (s.value?.health ?? 'waiting')))
@@ -39,6 +42,7 @@ const facts = computed(() => {
     { k: 'every', v: span(x.every_s, locale.value, 'long') },
     { k: 'target', v: x.target, wide: true },
   ]
+  if (x.name !== x.original) out.unshift({ k: 'original', v: x.original })
   if (x.expect) out.push({ k: 'expect', v: x.expect, wide: false })
   if (x.cert_days !== null) out.push({ k: 'cert', v: x.cert_days < 0 ? t('service.cert_expired') : t('service.days_left', { n: x.cert_days }, x.cert_days), wide: false })
   return out
@@ -47,12 +51,14 @@ const facts = computed(() => {
 
 <template>
   <AppHead :title="s?.name ?? t('service.missing')" back="/services">
-    <span v-if="s" class="state"><i class="dot" :class="state" />{{ t(`service.state.${state}`) }}</span>
+    <span v-if="s" class="state"><i class="dot" :class="state" /><span class="word">{{ t(`service.state.${state}`) }}</span></span>
+    <button v-if="s" type="button" class="btn" @click="editing = true">{{ t('form.edit') }}</button>
   </AppHead>
 
   <div class="page">
     <div v-if="!s" class="empty"><p>{{ t('common.not_found') }}</p><router-link class="btn" to="/services">{{ t('nav.back') }}</router-link></div>
     <template v-else>
+      <ServiceDialog v-model="editing" :service="s" @removed="router.replace('/services')" />
       <div v-if="live.status.stale" class="notice error stale" role="status"><span>{{ t('common.stale') }}</span></div>
       <div class="list history">
         <div v-if="rates.length" class="rates"><span v-for="r in rates" :key="r.k"><b>{{ r.v }}</b>{{ t(`service.rate.${r.k}`) }}</span></div>
@@ -91,6 +97,8 @@ const facts = computed(() => {
 
 <style scoped>
 .state { display: inline-flex; align-items: center; gap: .5rem; font-size: max(11px, .875rem); font-weight: 500; }
+/* 窄手机上只留圆点，字交给读屏，名字才不会被挤碎 */
+@media (max-width: 399px) { .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .stale { margin-bottom: 1.25rem; }
 .history { display: flex; align-items: center; gap: 1rem 3rem; padding: .875rem calc(1.25rem - 1px); }
 .history > :last-child { flex: 0 1 24rem; min-width: 0; margin-left: auto; padding-top: 1.125rem; }

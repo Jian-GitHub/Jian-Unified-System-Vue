@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import AliasDialog from '@/components/AliasDialog.vue'
 import AppHead from '@/components/AppHead.vue'
 import ChartCard from '@/components/ChartCard.vue'
 import EdgeRows from '@/components/EdgeRows.vue'
@@ -28,6 +29,7 @@ const ranges = computed(() => SPANS.map((v) => ({ value: v, label: t(`traffic.sp
 const node = ref<NodeDetail | null>(null)
 const edge = ref<EdgeDetail | null>(null)
 const failure = ref('')
+const naming = ref(false)
 const key = computed(() => (isEdge.value ? `/traffic/edge?${new URLSearchParams({ from: q('from'), to: q('to') })}` : `/traffic/node?${new URLSearchParams({ id: q('id') })}`))
 let turn = 0
 async function load() {
@@ -90,6 +92,7 @@ const facts = computed<Fact[]>(() => {
   const n = node.value
   if (n) {
     const x = n.node
+    add('original', x.name !== x.original && x.original)
     if (x.server) out.push({ k: 'server', v: x.ns, to: `/servers/${x.server}` })
     else add('namespace', x.ns)
     add('kind', x.kind !== 'workload' && t(`traffic.kind.${x.kind}`), true)
@@ -139,7 +142,8 @@ const charts = computed<Spec[]>(() => {
 
 <template>
   <AppHead :title="title" :back="back">
-    <span v-if="state" class="state"><i class="dot" :class="state" />{{ t(`traffic.health.${state}`) }}</span>
+    <span v-if="state" class="state"><i class="dot" :class="state" /><span class="word">{{ t(`traffic.health.${state}`) }}</span></span>
+    <button v-if="node" type="button" class="btn" @click="naming = true">{{ t('alias.title') }}</button>
   </AppHead>
 
   <div class="page">
@@ -156,7 +160,15 @@ const charts = computed<Spec[]>(() => {
         </router-link>
       </div>
 
-      <div class="page-bar tools"><Segmented v-model="range" :options="ranges" :label="t('range.label')" /></div>
+      <div class="page-bar tools">
+        <Segmented v-model="range" :options="ranges" :label="t('range.label')" />
+        <template v-if="node">
+          <span class="grow" />
+          <router-link class="btn" :to="{ path: '/traffic', query: { view: 'orbit', at: node.node.id } }">{{ t('traffic.orbit.open') }}</router-link>
+          <router-link class="btn" :to="{ path: '/traffic', query: { svc: node.node.id, fold: 'none' } }">{{ t('traffic.only') }}</router-link>
+        </template>
+      </div>
+      <AliasDialog v-if="node" v-model="naming" :node="node.node" @saved="load" />
       <div v-if="!curve" class="chart-grid"><div v-for="i in 3" :key="i" class="card wait"><span class="skeleton" /></div></div>
       <div v-else-if="!charts.length" class="list"><p class="list-empty">{{ t('traffic.none') }}</p></div>
       <div v-else class="chart-grid">
@@ -202,13 +214,15 @@ const charts = computed<Spec[]>(() => {
 
 <style scoped>
 .state { display: inline-flex; align-items: center; gap: .5rem; font-size: max(11px, .875rem); font-weight: 500; }
+/* 窄手机上只留圆点，字交给读屏，名字才不会被挤碎 */
+@media (max-width: 399px) { .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .top { margin-bottom: 1.25rem; }
 .facts { margin: 0; }
 .ends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .75rem; }
 .ends .end { padding: .625rem calc(1.25rem - 1px); }
 .end .row-main { display: flex; flex-direction: column; }
 .end::before { display: none; }
-.tools { margin: 1.25rem 0 1rem; padding: 0; }
+.tools { margin: 1.25rem 0 1rem; padding: 0; gap: .625rem; }
 .wait { height: auto; padding: .875rem calc(1.25rem - 1px); }
 .wait .skeleton { height: 11rem; }
 .codes { padding: .75rem calc(1.25rem - 1px); display: grid; gap: .5rem; font-size: max(12px, .875rem); }

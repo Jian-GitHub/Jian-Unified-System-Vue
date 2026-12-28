@@ -177,11 +177,12 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   }
   .title-row { min-height: 2.75rem; }
   /* 放不下就折行，名字要看得全 */
-  .title { white-space: normal; overflow-wrap: anywhere; padding-block: .125rem; }
+  .title { white-space: normal; overflow-wrap: break-word; padding-block: .125rem; }
   .title, .nav-item { text-shadow: none; }
   .nav-item { opacity: .75; }
 }
 @media (max-width: 399px) {
+  .actions { gap: .625rem; }
   .nav-items { gap: .75rem; }
   .nav-item { font-size: 11px; }
 }

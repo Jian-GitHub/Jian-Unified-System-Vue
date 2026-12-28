@@ -11,7 +11,8 @@ export const nodeLink = (id: string, range?: string) => ({ path: '/traffic/node'
 export const edgeLink = (e: { from: string; to: string }, range?: string) => ({ path: '/traffic/edge', query: { from: e.from, to: e.to, range } })
 
 /** Istio 自己的几个特别名字换成人话。 */
-export function nodeName(n: Pick<FlowNode, 'kind' | 'name'>, t: T) {
+export function nodeName(n: Pick<FlowNode, 'kind' | 'name'> & { original?: string }, t: T) {
+  if (n.original !== undefined && n.name !== n.original) return n.name
   if (n.kind === 'unknown') return t('traffic.unknown')
   if (n.kind === 'visitors') return t('traffic.visitors')
   if (n.name === 'PassthroughCluster') return t('traffic.passthrough')
@@ -26,7 +27,7 @@ export function rate(v: number, t: T, like = v) {
   return t(`traffic.per.${unit}`, { n: n >= 100 || n === 0 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2).replace(/\.?0+$/, '') })
 }
 /** 有好坏可说的点：工作负载与 nginx 的站点。 */
-export const healthOf = (n: FlowNode) => (n.kind === 'workload' || n.kind === 'site' ? n.health : null)
+export const healthOf = (n: FlowNode) => (n.kind === 'workload' || n.kind === 'site' || n.kind === 'group' ? n.health : null)
 export const failing = (e: FlowEdge) => (e.rps > 0 ? e.failed / e.rps : 0)
 /** 与后端 mesh::verdict 同一条线：一成是坏了，百分之一是有异样。 */
 export const tone = (share: number) => (share >= 0.1 ? 'down' : share >= 0.01 ? 'partial' : 'up')

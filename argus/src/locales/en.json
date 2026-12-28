@@ -101,8 +101,6 @@
     "visitors": "Visitors",
     "passthrough": "Outside cluster",
     "blackhole": "Blocked destination",
-    "namespace": "Namespace",
-    "all_namespaces": "Everywhere",
     "label": "Show on lines",
     "show": {
       "rate": "Requests",
@@ -157,7 +155,8 @@
       "protocol": "Protocol",
       "sends": "Sends",
       "sidecar": "Sidecar",
-      "image": "Image"
+      "image": "Image",
+      "original": "Original name"
     },
     "code": {
       "ok": "Succeeded",
@@ -178,6 +177,51 @@
     "pod": {
       "ready": "Ready",
       "not_ready": "Not ready"
+    },
+    "view": {
+      "flow": "Flow",
+      "orbit": "Galaxy"
+    },
+    "find": "Search",
+    "no_match": "No matches.",
+    "clear": "Clear filters",
+    "none_match": "No traffic matches these filters.",
+    "only": "Show only its traffic",
+    "pick": {
+      "server": "Server",
+      "ns": "Namespace",
+      "svc": "Service",
+      "source": "Source",
+      "proto": "Protocol",
+      "state": "Status"
+    },
+    "source": {
+      "mesh": "In cluster (Istio)",
+      "nginx": "nginx"
+    },
+    "state": {
+      "failing": "With errors",
+      "fine": "Healthy"
+    },
+    "fold": {
+      "label": "Group",
+      "none": "No grouping",
+      "ns": "Group by namespace",
+      "server": "Group by server",
+      "members": "{n} inside · {v}",
+      "close": "Collapse {name}"
+    },
+    "orbit": {
+      "hint": "Each star is a service; the more it connects, the bigger it is. Select one to see what connects to it.",
+      "most": "Most connected",
+      "depth": "Depth",
+      "depth_1": "Direct",
+      "depth_2": "Two hops",
+      "nobody": "None.",
+      "detail": "View details",
+      "clear": "Clear selection",
+      "rest": "Other",
+      "open": "Show in galaxy"
     }
   },
   "overview": {
@@ -269,7 +313,8 @@
       "plan": "Plan",
       "expires": "Renews",
       "boot": "Booted",
-      "seen": "Last report"
+      "seen": "Last report",
+      "original": "Original name"
     },
     "edit": "Edit Server",
     "f": {
@@ -293,7 +338,10 @@
     "confirm": {
       "rekey": "The old key stops working at once, and you'll need to run the install command on the server again.",
       "remove": "Its history is deleted too and can't be recovered."
-    }
+    },
+    "remove": "Delete server",
+    "remove_title": "Delete {name}?",
+    "uninstall": "The agent won’t stop by itself. To remove it too, run this on that machine:"
   },
   "service": {
     "count": {
@@ -335,7 +383,8 @@
       "every": "Interval",
       "target": "Target",
       "expect": "Expects",
-      "cert": "Certificate"
+      "cert": "Certificate",
+      "original": "Original name"
     },
     "cert_expired": "Expired",
     "days_left": "{n} day | {n} days",
@@ -449,7 +498,8 @@
     "copy": "Copy Command",
     "copied": "Copied",
     "delete": "Delete",
-    "delete_sure": "Confirm Delete"
+    "delete_sure": "Confirm Delete",
+    "edit": "Edit"
   },
   "settings": {
     "add": "Add",
@@ -515,5 +565,12 @@
       "dropped": "The connection was lost during installation. Try again later.",
       "script": "Installation didn’t finish. The server said:"
     }
+  },
+  "alias": {
+    "title": "Alias",
+    "label": "Alias",
+    "field": "Alias (optional)",
+    "field_hint": "Shown everywhere in place of the name, which is kept.",
+    "hint": "Leave empty to use the original name, {name}."
   }
 }
