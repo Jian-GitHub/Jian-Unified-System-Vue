@@ -548,7 +548,7 @@
     "way": "How to add",
     "command": "One command",
     "token": "Create a token in Apollo",
-    "token_hint": "Choose the Argus scope. One token works for several servers and expires in 7 days.",
+    "token_hint": "Choose the Argus scope. The token is only used during installation and can add several servers within 7 days. Servers already added keep working after it expires.",
     "token_open": "Open Apollo",
     "run": "Run this on the server",
     "run_hint": "It asks for the token. Paste it and press Return. Run it again later to upgrade.",
