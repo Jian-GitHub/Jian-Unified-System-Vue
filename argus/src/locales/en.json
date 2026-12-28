@@ -235,7 +235,7 @@
       "none": "No requests with a known origin in this period.",
       "off": "No location database is installed, so request origins are unknown.",
       "partial": "The gateway log can’t be read right now, so this shows only the nginx part.",
-      "no_city": "Country only",
+      "no_city": "Country or region only",
       "inside": "Private network",
       "inside_why": "From your own network, not on the map",
       "relayed": "Through Cloudflare",
