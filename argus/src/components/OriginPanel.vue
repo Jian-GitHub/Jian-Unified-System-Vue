@@ -51,6 +51,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 </script>
 
 <template>
+  <p v-if="data.cloudflare?.problem" class="notice error trouble" role="status"><span>{{ t(`cloudflare.problem.${data.cloudflare.problem}`) }}</span><router-link v-if="data.cloudflare.problem !== 'unreachable'" class="link" to="/settings">{{ t('nav.settings') }}</router-link></p>
   <section class="list" :aria-label="t('traffic.view.globe')">
     <p v-if="!data.configured" class="list-empty">{{ t('traffic.globe.off') }}</p>
     <p v-else-if="!rows.length" class="list-empty">{{ t('traffic.globe.none') }}</p>
@@ -86,11 +87,12 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
         </div>
       </div>
     </Paged>
-    <p class="foot">{{ t('traffic.globe.about') }}<template v-if="data.partial"> {{ t('traffic.globe.partial') }}</template></p>
+    <p class="foot">{{ t('traffic.globe.about') }}<template v-if="data.cloudflare"> {{ t('traffic.globe.estimate') }}</template><template v-if="data.partial"> {{ t('traffic.globe.partial') }}</template></p>
   </section>
 </template>
 
 <style scoped>
+.trouble { margin: 0 0 1rem; }
 .origin { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; }
 .side { box-sizing: border-box; height: 520px; padding: 1.125rem 0 1rem; border-left: .5px solid var(--jus-color-global-neutrals-text-dividers); display: flex; flex-direction: column; gap: .75rem; }
 .sum { padding: 0 calc(1.25rem - 1px); display: flex; flex-direction: column; }

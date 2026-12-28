@@ -85,7 +85,8 @@
       "1h": "1 hr",
       "6h": "6 hr",
       "1d": "1 day",
-      "7d": "7 days"
+      "7d": "7 days",
+      "30d": "30 days"
     },
     "per": {
       "s": "{n}/s",
@@ -135,7 +136,8 @@
       "unknown": "A caller without a sidecar",
       "site": "nginx site, counted from its access log",
       "port": "Local port nginx forwards to",
-      "visitors": "Whoever reaches nginx"
+      "visitors": "Whoever reaches nginx",
+      "domain": "Domain on Cloudflare"
     },
     "health": {
       "up": "Healthy",
@@ -242,7 +244,8 @@
       "relayed_why": "The site’s log records only Cloudflare’s address, not the visitor’s",
       "nowhere": "Unknown",
       "nowhere_why": "Not in the location database",
-      "about": "Cities are estimated from addresses and may only be as close as the visitor’s network provider. Argus doesn’t store visitor addresses. Location data by MaxMind GeoLite2."
+      "about": "Cities are estimated from addresses and may only be as close as the visitor’s network provider. Argus doesn’t store visitor addresses. Location data by MaxMind GeoLite2.",
+      "estimate": "Cloudflare counts are sampled estimates, updated about every 5 minutes."
     }
   },
   "overview": {
@@ -440,7 +443,8 @@
       "ping": "Enter only a hostname or IP.",
       "metric": "Enter a PromQL query.",
       "from": "Choose at least one place to check from."
-    }
+    },
+    "from": "Checked from"
   },
   "rule": {
     "metric": {
@@ -542,7 +546,8 @@
     "phone_seen": "Last opened {at}",
     "account": "Account",
     "account_sub": "Managed in Apollo",
-    "sign_out": "Sign Out"
+    "sign_out": "Sign Out",
+    "origins": "Request Origins"
   },
   "add": {
     "way": "How to add",
@@ -603,5 +608,28 @@
     "prev": "Previous page",
     "next": "Next page",
     "last": "Last page"
+  },
+  "cloudflare": {
+    "on": "Connected, updated about every 5 minutes",
+    "off": "Connect to see where visitors come from on sites that bypass nginx",
+    "why": "Services behind a tunnel and sites on Pages bypass nginx, so only Cloudflare knows where their visitors come from. Once connected, the last 30 days are filled in too.",
+    "create": "Create a token in Cloudflare",
+    "create_how": ". Its permissions are already chosen: read domains and analytics only. Continue through the steps, then copy the token.",
+    "paste": "Paste the token below.",
+    "token": "API token",
+    "token_hint": "Stored encrypted and never shown again.",
+    "connect": "Connect",
+    "checking": "Checking…",
+    "filling": "Filling in the last 30 days. You don’t need to wait here.",
+    "hosts": "Domains counted on the globe, with requests in the last 30 days. If nginx already counts a site under another name, turn it off here so it isn’t counted twice.",
+    "by_gateway": "Counted by gateway",
+    "replace": "Replace Token",
+    "remove": "Disconnect",
+    "remove_sure": "Disconnect?",
+    "problem": {
+      "token": "This token is wrong or no longer valid. Use another one.",
+      "scope": "This token lacks access. It needs Zone Read and Analytics Read for the domains you want to see.",
+      "unreachable": "Can’t reach Cloudflare right now. Argus will try again shortly."
+    }
   }
 }

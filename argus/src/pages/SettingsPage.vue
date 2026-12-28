@@ -9,10 +9,11 @@ import ChannelDialog from '@/components/ChannelDialog.vue'
 import Flag from '@/components/Flag.vue'
 import Paged from '@/components/Paged.vue'
 import RuleDialog from '@/components/RuleDialog.vue'
+import CloudflareDialog from '@/components/CloudflareDialog.vue'
 import AddServerDialog from '@/components/AddServerDialog.vue'
 import ServerDialog from '@/components/ServerDialog.vue'
 import ServiceDialog from '@/components/ServiceDialog.vue'
-import { apolloUrl, del, explain, get, live, me, personName, serverName, signOut, type Channel, type Phone, type Rule, type Server, type Service } from '@/api'
+import { apolloUrl, del, explain, get, live, me, personName, serverName, signOut, type Channel, type Cloudflare, type Phone, type Rule, type Server, type Service } from '@/api'
 import { moment, plain, span } from '@/format'
 
 const { t, locale } = useI18n()
@@ -51,8 +52,14 @@ async function drop(id: number) {
   doubt.value = 0
 }
 
+// 不经过 nginx 与网关的域名从哪里来，要问 Cloudflare；取不到就不显示
+const cloudflare = ref<Cloudflare | null>(null)
+const linking = ref(false)
+const loadCloudflare = async () => (cloudflare.value = await get<Cloudflare>('/cloudflare'))
+
 onMounted(() => {
   load()
+  loadCloudflare().catch(() => {})
   loadPhones().catch(() => {})
   // 两个列表的空状态直接带到各自的“添加”
   const add = route.query.add
@@ -160,6 +167,17 @@ async function logout() {
       </section>
     </template>
 
+    <section v-if="cloudflare" class="section">
+      <div class="section-head"><h2 class="section-title">{{ t('settings.origins') }}</h2></div>
+      <div class="list">
+        <button type="button" class="row" @click="linking = true">
+          <i v-if="cloudflare.connected" class="dot" :class="cloudflare.problem ? 'down' : 'up'" />
+          <div class="row-main"><div class="row-title">Cloudflare</div><div class="row-sub">{{ cloudflare.problem ? t(`cloudflare.problem.${cloudflare.problem}`) : cloudflare.connected ? t('cloudflare.on') : t('cloudflare.off') }}</div></div>
+          <svg class="row-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+    </section>
+
     <section v-if="phones.length" class="section">
       <div class="section-head"><h2 class="section-title">{{ t('settings.phones') }}</h2></div>
       <div class="list">
@@ -185,6 +203,7 @@ async function logout() {
   <ServerDialog v-model="server.open" :server="server.item" />
   <ServiceDialog v-model="service.open" :service="service.item" />
   <RuleDialog v-model="rule.open" :rule="rule.item" @saved="load" />
+  <CloudflareDialog v-model="linking" @saved="loadCloudflare" />
   <ChannelDialog v-model="channel.open" :channel="channel.item" @saved="load" />
 </template>
 

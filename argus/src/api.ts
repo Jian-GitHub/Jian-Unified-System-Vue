@@ -130,6 +130,15 @@ export interface Channel {
 }
 
 /** 登录过 iOS 应用的手机；bell：开着通知。 */
+export type CloudflareProblem = 'token' | 'scope' | 'unreachable'
+export interface Cloudflare {
+  connected: boolean
+  problem: CloudflareProblem | null
+  synced: number | null
+  /** 近三十天它看见的域名。gateway：入口网关已经记着，不重复算；nginx：算在同名的站点上；off：人关掉的。 */
+  hosts: { host: string; hits: number; state: 'on' | 'off' | 'nginx' | 'gateway' }[]
+}
+
 export interface Phone {
   id: number
   name: string
@@ -154,6 +163,9 @@ export interface Incident {
 
 export type Span = '5m' | '1h' | '6h' | '1d' | '7d'
 export const SPANS: Span[] = ['5m', '1h', '6h', '1d', '7d']
+/** 只有“从哪里来”留得这么久。 */
+export type Reach = Span | '30d'
+export const REACHES: Reach[] = [...SPANS, '30d']
 
 export interface FlowNode {
   id: string
@@ -216,6 +228,8 @@ export interface Origins {
   configured: boolean
   /** 入口网关的日志没读到，只有 nginx 的那一半。 */
   partial: boolean
+  /** 接上了 Cloudflare 才有；有毛病时这里只剩别处记着的与它上次说的。 */
+  cloudflare: { problem: CloudflareProblem | null; synced: number | null } | null
   nodes: FlowNode[]
   places: { id: number; country: string; names: { en?: string | null; zh?: string | null; ja?: string | null }; lat: number; lon: number }[]
   homes: { name: string; lat: number; lon: number }[]

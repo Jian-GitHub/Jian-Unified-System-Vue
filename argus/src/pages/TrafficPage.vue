@@ -14,7 +14,7 @@ import OriginPanel from '@/components/OriginPanel.vue'
 import Paged from '@/components/Paged.vue'
 import PickMenu from '@/components/PickMenu.vue'
 import Segmented from '@/components/Segmented.vue'
-import { explain, get, SPANS, type Flow, type Origins, type Span } from '@/api'
+import { explain, get, REACHES, SPANS, type Flow, type Origins, type Reach, type Span } from '@/api'
 import { choices, fold, FOLDS, matches, PICKS, sift, type Fold, type Pick, type Picked } from '@/filter'
 import { LABELS, nodeLink, nodeName, rate, type Label } from '@/flow'
 
@@ -23,10 +23,14 @@ const route = useRoute()
 const router = useRouter()
 const one = <T extends string>(k: string, all: readonly T[], or: T) =>
   computed<T>({ get: () => (all.includes(route.query[k] as T) ? (route.query[k] as T) : or), set: (v) => router.replace({ query: { ...route.query, [k]: v === or ? undefined : v } }) })
-const range = one('range', SPANS, '1h' as Span)
 const label = one('label', LABELS, 'rate' as Label)
 const VIEWS = ['flow', 'orbit', 'globe'] as const
 const view = one('view', VIEWS, 'flow')
+// 地球看得到三十天；从那里切回图，图没有这么久，回到一小时
+const spans = computed<Reach[]>(() => (view.value === 'globe' ? REACHES : SPANS))
+const reach = computed<Reach>({ get: () => spans.value.find((v) => v === route.query.range) ?? '1h', set: (v) => query({ range: v === '1h' ? undefined : v }) })
+/** 图与点的页面用的时段。 */
+const range = computed<Span>(() => (reach.value === '30d' ? '7d' : reach.value))
 const views = computed(() => VIEWS.map((v) => ({ value: v, label: t(`traffic.view.${v}`) })))
 const depth = one('depth', ['1', '2'] as const, '1')
 const query = (q: Record<string, string | string[] | undefined>) => router.replace({ query: { ...route.query, ...q } })
@@ -36,7 +40,7 @@ const filtered = computed(() => usable.value.some((k) => picked.value[k].length)
 const clear = () => query(Object.fromEntries(PICKS.map((k) => [k, undefined])))
 const at = computed({ get: () => String(route.query.at ?? ''), set: (v) => query({ at: v || undefined }) })
 const from = computed({ get: () => String(route.query.from ?? ''), set: (v) => query({ from: v || undefined }) })
-const ranges = computed(() => SPANS.map((v) => ({ value: v, label: t(`traffic.span.${v}`) })))
+const ranges = computed(() => spans.value.map((v) => ({ value: v, label: t(`traffic.span.${v}`) })))
 
 const flow = ref<Flow | null>(null)
 const origins = ref<Origins | null>(null)
@@ -46,7 +50,7 @@ async function load() {
   const mine = ++turn
   try {
     const globe = view.value === 'globe'
-    const [f, o] = await Promise.all([get<Flow>(`/traffic?range=${range.value}`), globe ? get<Origins>(`/traffic/origins?range=${range.value}`) : null])
+    const [f, o] = await Promise.all([get<Flow>(`/traffic?range=${range.value}`), globe ? get<Origins>(`/traffic/origins?range=${reach.value}`) : null])
     if (mine !== turn) return
     flow.value = f
     if (o) origins.value = o
@@ -55,7 +59,7 @@ async function load() {
     if (mine === turn) failure.value = explain(e, t)
   }
 }
-watch([range, () => view.value === 'globe'], load, { immediate: true })
+watch([reach, () => view.value === 'globe'], load, { immediate: true })
 const poll = window.setInterval(() => !document.hidden && load(), 15_000)
 onBeforeUnmount(() => {
   clearInterval(poll)
@@ -77,7 +81,7 @@ const menus = computed(() => usable.value.map((k) => {
 function said(k: Pick, v: string): { label: string; sub?: string } {
   if (k === 'source' || k === 'state') return { label: t(`traffic.${k}.${v}`) }
   if (k === 'proto') return { label: v.toUpperCase() }
-  const n = k === 'svc' ? flow.value?.nodes.find((x) => x.id === v) : undefined
+  const n = k === 'svc' ? [...(flow.value?.nodes ?? []), ...(origins.value?.nodes ?? [])].find((x) => x.id === v) : undefined
   return n ? { label: nodeName(n, t), sub: n.ns || t(`traffic.kind.${n.kind}`) } : { label: v }
 }
 const edges = computed(() => (flow.value ? sift(flow.value.nodes, flow.value.edges, picked.value) : []))
@@ -114,14 +118,14 @@ const total = computed(() => edges.value.reduce((a, e) => a + e.rps, 0))
       <div class="page-bar tools">
         <Segmented v-model="view" :options="views" :label="t('server.view')" />
         <span class="grow" />
-        <Segmented v-model="range" :options="ranges" :label="t('range.label')" />
+        <Segmented v-model="reach" :options="ranges" :label="t('range.label')" />
       </div>
       <div v-if="menus.length" class="filters">
         <PickMenu v-for="m in menus" :key="m.k" :model-value="picked[m.k]" :label="t(`traffic.pick.${m.k}`)" :options="m.options" @update:model-value="query({ [m.k]: $event.length ? $event : undefined })" />
         <button v-if="filtered" type="button" class="link" @click="clear">{{ t('traffic.clear') }}</button>
       </div>
       <template v-if="view === 'globe'">
-        <OriginPanel v-if="origins" v-model:at="from" :data="origins" :picked="picked" :range="range" />
+        <OriginPanel v-if="origins" v-model:at="from" :data="origins" :picked="picked" :range="reach" />
         <section v-else class="list"><div class="wait"><span class="skeleton" /></div></section>
       </template>
       <section v-else class="list map" :aria-label="t('nav.traffic')">

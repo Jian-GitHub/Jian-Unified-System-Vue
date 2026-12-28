@@ -85,7 +85,8 @@
       "1h": "1 小时",
       "6h": "6 小时",
       "1d": "1 天",
-      "7d": "7 天"
+      "7d": "7 天",
+      "30d": "30 天"
     },
     "per": {
       "s": "{n} 次/秒",
@@ -135,7 +136,8 @@
       "unknown": "没有边车的来客",
       "site": "nginx 站点，数据来自它的访问日志",
       "port": "nginx 转去的本机端口",
-      "visitors": "nginx 前面的访客"
+      "visitors": "nginx 前面的访客",
+      "domain": "Cloudflare 上的域名"
     },
     "health": {
       "up": "正常",
@@ -242,7 +244,8 @@
       "relayed_why": "站点的日志只记下了 Cloudflare 的机房，看不到访客",
       "nowhere": "查不出",
       "nowhere_why": "地理库里没有这些地址",
-      "about": "城市按地址估算，可能只准到运营商的机房。Argus 不保存访客的地址。地理数据来自 MaxMind GeoLite2。"
+      "about": "城市按地址估算，可能只准到运营商的机房。Argus 不保存访客的地址。地理数据来自 MaxMind GeoLite2。",
+      "estimate": "Cloudflare 的次数是抽样估算，约每 5 分钟更新。"
     }
   },
   "overview": {
@@ -440,7 +443,8 @@
       "ping": "只写主机名或 IP。",
       "metric": "写一条 PromQL。",
       "from": "至少选一个探测点。"
-    }
+    },
+    "from": "探测位置"
   },
   "rule": {
     "metric": {
@@ -542,7 +546,8 @@
     "phone_seen": "最近打开 {at}",
     "account": "账户",
     "account_sub": "在 Apollo 管理",
-    "sign_out": "退出登录"
+    "sign_out": "退出登录",
+    "origins": "请求来源"
   },
   "add": {
     "way": "添加方式",
@@ -603,5 +608,28 @@
     "prev": "上一页",
     "next": "下一页",
     "last": "最后一页"
+  },
+  "cloudflare": {
+    "on": "已接上，约每 5 分钟更新",
+    "off": "接上后，不经过 nginx 的网站也看得到访客来自哪里",
+    "why": "隧道直通后端的服务、Pages 上的网站，请求不经过 nginx，只有 Cloudflare 知道访客来自哪里。接上后，最近 30 天的也会补上。",
+    "create": "在 Cloudflare 创建令牌",
+    "create_how": "。权限已经选好，只能读域名和统计。一直点继续，然后复制令牌。",
+    "paste": "把令牌粘贴到下面。",
+    "token": "API 令牌",
+    "token_hint": "加密保存，之后不再显示。",
+    "connect": "接上",
+    "checking": "正在验证…",
+    "filling": "正在补最近 30 天，不用等在这里。",
+    "hosts": "算进地球的域名，以及最近 30 天的次数。同一个网站若已由 nginx 记着、只是名字不同，在这里关掉，免得算两遍。",
+    "by_gateway": "网关已记着",
+    "replace": "换令牌",
+    "remove": "断开",
+    "remove_sure": "确定断开？",
+    "problem": {
+      "token": "令牌不对或已经失效，请换一枚。",
+      "scope": "令牌缺少权限，需要“区域 · 读取”和“分析 · 读取”，并选上要看的域名。",
+      "unreachable": "暂时连不上 Cloudflare，稍后会自动再试。"
+    }
   }
 }
