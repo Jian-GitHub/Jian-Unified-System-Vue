@@ -9,6 +9,7 @@ import Settings from '@apollo/components/login/setting/Settings.vue'
 import { useSessionStore, type Theme } from '@/appearance'
 import Mark from '@/components/Mark.vue'
 import { live, loadSession, signIn, whenSignedOut } from '@/api'
+import { version } from '../package.json'
 
 const appearance = useSessionStore()
 const { t, locale } = useI18n()
@@ -62,6 +63,12 @@ async function boot() {
 whenSignedOut(() => signIn())
 
 onMounted(async () => {
+  // 与 Apollo 同款的一行版本信息。写成 window.console：生产构建会去掉所有的 console.xxx，这一行要留着
+  window.console.info(
+    `%c Argus - Jian Unified System %c v${version}`,
+    'padding: 2px 6px; border-radius: 3px 0 0 3px; color: #fff; background: #FF6699; font-weight: bold;',
+    'padding: 2px 6px; border-radius: 0 3px 3px 0; color: #fff; background: #FF9999; font-weight: bold;',
+  )
   pickLanguage()
   window.addEventListener('languagechange', pickLanguage)
   setTheme((appearance.preferredTheme as Theme) || (dark.matches ? 'dark' : 'light'))
