@@ -8,6 +8,7 @@ import HdrBackdrop from '@apollo/components/HdrBackdrop.vue'
 import Settings from '@apollo/components/login/setting/Settings.vue'
 import { useSessionStore, type Theme } from '@/appearance'
 import { loadBook, loadSession, signIn, whenSignedOut } from '@/api'
+import { version } from '../package.json'
 
 const appearance = useSessionStore()
 const { t, locale } = useI18n()
@@ -61,6 +62,12 @@ async function boot() {
 whenSignedOut(() => signIn())
 
 onMounted(async () => {
+  // 与 Apollo 同一行版本信息：格式与配色相同，只换名字与版本。写 window.console：生产构建会去掉直接写的 console
+  window.console.info(
+    '%c Hephaestus - Jian Unified System %c v' + version,
+    'padding: 2px 6px; border-radius: 3px 0 0 3px; color: #fff; background: #FF6699; font-weight: bold;',
+    'padding: 2px 6px; border-radius: 0 3px 3px 0; color: #fff; background: #FF9999; font-weight: bold;',
+  )
   pickLanguage()
   window.addEventListener('languagechange', pickLanguage)
   setTheme((appearance.preferredTheme as Theme) || (dark.matches ? 'dark' : 'light'))
