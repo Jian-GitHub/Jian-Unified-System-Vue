@@ -13,7 +13,7 @@ npm run dev
 npm run build
 ```
 
-页面右上角和账户页顶部提供 Hephaestus 入口，开发环境默认跳转到当前主机的 `15173` 端口。部署到其他来源时设置 `VITE_HEPHAESTUS_URL`。
+账户页顶栏提供 Hephaestus 与 Argus 入口。开发时默认使用当前主机的 `15173` 和 `16173` 端口，可分别用 `VITE_HEPHAESTUS_URL` 和 `VITE_ARGUS_URL` 指定站点。生产构建默认打开 [Argus 首页](https://argus.jianunifiedsystem.com/)，由 Argus 检查会话并按需发起单点登录。
 
 进一步阅读：
 

@@ -67,7 +67,6 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
         <p class="key">
           <span><i class="from" />{{ t('traffic.globe.key_from') }}</span>
           <span v-if="data.homes.length"><i class="home" />{{ t('traffic.globe.key_home') }}</span>
-          <span><i class="daylight" />{{ t('traffic.globe.key_daylight') }}</span>
         </p>
       </aside>
     </div>
@@ -111,9 +110,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 .key { display: flex; flex-wrap: wrap; gap: .25rem .875rem; margin: 0; padding: 0 calc(1.25rem - 1px); }
 .key span { display: inline-flex; align-items: center; gap: .375rem; }
 .key i { width: 8px; height: 8px; border-radius: 50%; background: var(--jus-color-global-icon-blue); }
-.key .home { border-radius: 1px; transform: rotate(45deg); background: #f47230; }
-.key .daylight { width: 11px; height: 11px; background: linear-gradient(115deg, #f4f8ff 30%, #8caace 70%); box-shadow: inset 0 0 0 .5px var(--jus-color-global-neutrals-text-dividers); }
-[data-theme="dark"] .key .daylight { background: linear-gradient(115deg, #436088 30%, #0e1729 70%); }
+.key .home { background: var(--argus-up); }
 .row-title, .row-sub { white-space: normal; overflow-wrap: anywhere; }
 /* 没有国旗的那几行，名字也要对齐 */
 .row > .dot { margin-inline: .3125rem; }

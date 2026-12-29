@@ -42,7 +42,7 @@ let held = false
 let rest = 0
 let frame = 0
 let last = 0
-let color = { ink: '#000000', sea: '#ffffff', rim: '#e0ebfa', hue: '#257de0', home: '#f47230', page: '#ffffff' }
+let color = { ink: '#000000', sea: '#ffffff', rim: '#e0ebfa', hue: '#257de0', home: '#2e9e5b', page: '#ffffff' }
 
 const near = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 /** 四周留一圈给飞过地平线的弧线。 */
@@ -216,17 +216,13 @@ function paint(now: number) {
     const p = turn(spot(x.lat, x.lon))
     if (p[2] < 0.03) continue
     const [px, py] = xy(p)
-    g.save()
-    g.translate(px, py)
-    g.rotate(Math.PI / 4)
     g.beginPath()
-    g.rect(-4, -4, 8, 8)
+    g.arc(px, py, 5, 0, 2 * Math.PI)
     g.fillStyle = color.home
     g.fill()
     g.lineWidth = 1.5
     g.strokeStyle = color.page
     g.stroke()
-    g.restore()
     write(x.name, px, py - 11, 600)
   }
   for (const s of spots.slice(0, props.at ? 12 : 6)) write(s.m.name, s.x, s.y + s.r + 14, 500)
@@ -268,7 +264,7 @@ function syncClock() {
 
 function colors() {
   const dark = look.theme === 'dark'
-  color = { ink: dark ? '#f2f4f8' : '#1b2130', sea: dark ? '#141a26' : '#fbfcff', rim: dark ? '#1b2a42' : '#dfebfb', hue: dark ? '#4a9df5' : '#257de0', home: '#f47230', page: dark ? '#10141d' : '#ffffff' }
+  color = { ink: dark ? '#f2f4f8' : '#1b2130', sea: dark ? '#141a26' : '#fbfcff', rim: dark ? '#1b2a42' : '#dfebfb', hue: dark ? '#4a9df5' : '#257de0', home: getComputedStyle(document.documentElement).getPropertyValue('--argus-up').trim(), page: dark ? '#10141d' : '#ffffff' }
   wake()
 }
 

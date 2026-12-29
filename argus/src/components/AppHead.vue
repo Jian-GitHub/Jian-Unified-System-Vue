@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// 页头：与 Apollo 账户页同一个页头（UserHead + UserPage 的吸顶玻璃），只是第一行是本应用的导航。
+// 页头沿用 Apollo 账户页的两行布局，第一行是本应用的导航。
 // 第一行：标志 + 服务器 / 服务 / 流量 / 事件 / 设置（宽屏再加 Apollo 账户的入口）；第二行：返回、页面标题 + 右侧的内容（插槽）；下面一条分界线。
-// 静止时与页面融为一体；内容滚到它下面时，背后浮起下沿渐隐的模糊，再叠一层通栏直角的液态玻璃。
+// 页面顶部保持透明，滚动时仅模糊页头下方的内容，模糊沿分界线下方渐隐。
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import GlassSurface from '@apollo/components/GlassSurface.vue'
 import Settings from '@apollo/components/login/setting/Settings.vue'
 import Mark from '@/components/Mark.vue'
 import { apolloUrl, live } from '@/api'
@@ -32,7 +31,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 <template>
   <!-- jus-apollo-user-head-bar：Apollo 的全局样式据此在 <980 用 16px 根字号（main.css） -->
   <header :class="['jus-apollo-user-head-bar', 'bar', { scrolled }]">
-    <GlassSurface class="bar-glass" />
     <div class="head">
       <nav class="nav-row" :aria-label="t('nav.label')">
         <router-link to="/" class="mark" :aria-label="t('nav.servers')">
@@ -68,27 +66,25 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
 .bar::before {
   content: "";
   position: absolute;
-  inset: 0 0 -2rem 0;
+  inset: 0 0 -1.5rem;
   pointer-events: none;
   opacity: 0;
   transition: opacity .25s ease;
-  -webkit-backdrop-filter: blur(10px) saturate(1.4);
-  backdrop-filter: blur(10px) saturate(1.4);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to bottom, #fff calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(to bottom, #fff calc(100% - 1.5rem), transparent);
 }
 .bar.scrolled::before { opacity: 1; }
-.bar > :deep(.bar-glass) { position: absolute; inset: 0; border-radius: 0; opacity: 0; transition: opacity .25s ease; }
-.bar.scrolled > :deep(.bar-glass) { opacity: 1; }
-.bar > :not(.bar-glass) { position: relative; }
 @media (prefers-reduced-transparency: reduce) {
   .bar::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--jus-color-icarus-surface); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar::before, .bar > :deep(.bar-glass) { transition: none; }
+  .bar::before { transition: none; }
 }
 
 .head {
+  position: relative;
   margin: 0 auto;
   width: 62.5rem;
   box-sizing: border-box;
@@ -119,13 +115,11 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   color: inherit;
   text-decoration: none;
   opacity: .7;
-  text-shadow: 0 4px 4px rgba(0, 0, 0, .25);
   transition: opacity .2s ease, color .2s ease;
 }
 .nav-item:hover { opacity: 1; }
-.nav-item.current { opacity: 1; color: var(--jus-color-global-text-blue); text-shadow: none; }
+.nav-item.current { opacity: 1; color: var(--jus-color-global-text-blue); }
 .nav-item:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: 4px; border-radius: 2px; opacity: 1; }
-.bar.scrolled .nav-item, .bar.scrolled .title { text-shadow: none; }
 
 .title-row { min-height: 2.9375rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .title {
@@ -133,7 +127,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   font-size: 1.25rem;
   line-height: 1.75rem;
   letter-spacing: -.08px;
-  text-shadow: rgba(0, 0, 0, .25) 0 4px 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -162,7 +155,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   .head {
     width: 100%;
     max-width: 42rem;
-    position: relative;
     padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
   }
   /* 第一行右端给 22px 的外观按钮让出位置（图标 + .75rem） */
@@ -178,7 +170,6 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll))
   .title-row { min-height: 2.75rem; }
   /* 放不下就折行，名字要看得全 */
   .title { white-space: normal; overflow-wrap: break-word; padding-block: .125rem; }
-  .title, .nav-item { text-shadow: none; }
   .nav-item { opacity: .75; }
 }
 @media (max-width: 399px) {

@@ -2,14 +2,16 @@
 // 服务器，布局跟着哪吒：四张总数卡（点“在线”“离线”就只看那些），下面是服务器卡，两张一行，或切成一行一台。
 // 页头右边是走着的钟、行视图开关、排序与添加服务器。
 
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AddServerDialog from '@/components/AddServerDialog.vue'
 import AppHead from '@/components/AppHead.vue'
 import ServerCard from '@/components/ServerCard.vue'
-import { SORTS, useSessionStore, type Sort } from '@/appearance'
+import { useSessionStore } from '@/appearance'
+import { SORTS, defaultDirection, orderedServers, moveServer, type Sort } from '@/serverOrder'
+import { useServerDrag } from '@/useServerDrag'
 import { live, type Server } from '@/api'
-import { bytes, clock, share, speed, when } from '@/format'
+import { bytes, clock, speed, when } from '@/format'
 
 const { t, locale } = useI18n()
 const look = useSessionStore()
@@ -37,23 +39,53 @@ const tiles = computed(() => [
   { key: 'offline' as Filter, dot: all.value.length > online.value ? 'down' : '', title: t('overview.offline'), n: all.value.length - online.value },
 ])
 
-const figure: Record<Exclude<Sort, 'default' | 'name'>, (s: Server) => number> = {
-  cpu: (s) => s.state?.cpu ?? -1,
-  mem: (s) => (s.state ? share(s.state.mem, s.host?.mem_total ?? 0) : -1),
-  disk: (s) => (s.state ? share(s.state.disk, s.host?.disk_total ?? 0) : -1),
-  up: (s) => s.state?.net_out_speed ?? -1,
-  down: (s) => s.state?.net_in_speed ?? -1,
-  total: (s) => (s.state ? s.state.net_in + s.state.net_out : -1),
-}
-const servers = computed(() => {
-  const list = all.value.filter((s) => filter.value === 'all' || s.online === (filter.value === 'online'))
-  const by = look.sort
-  if (by === 'default') return list
-  if (by === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name, locale.value))
-  return [...list].sort((a, b) => figure[by](b) - figure[by](a))
-})
+const ordered = computed(() => orderedServers(all.value, look.sort, look.direction, look.serverOrder, locale.value))
+const visible = computed(() => ordered.value.filter(s => filter.value === 'all' || s.online === (filter.value === 'online')))
+const cols = ['name', 'os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 'total_down'] as const
 const adding = ref(false)
-const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 'total_down']
+const announcement = ref('')
+
+// 新服务器按首次出现的顺序排在末尾。只有成员变化时才更新保存的 ID。
+watch(ordered, list => {
+  if (look.sort !== 'custom' || !list.length) return
+  if (list.length !== look.serverOrder.length || list.some((s, i) => s.id !== look.serverOrder[i])) {
+    look.serverOrder = list.map(s => s.id)
+  }
+}, { immediate: true })
+
+function sortBy(by: Sort) {
+  look.direction = look.sort === by ? (look.direction === 'asc' ? 'desc' : 'asc') : defaultDirection(by)
+  look.sort = by
+}
+const selection = computed({ get: () => look.sort, set: sortBy })
+
+function reorder(start: Server[], rows: Server[], from: number, to: number) {
+  const current = new Set(all.value.map(s => s.id))
+  if (!current.has(from) || !current.has(to) || from === to) return
+  const order = moveServer(start.map(s => s.id), rows.map(s => s.id), from, to)
+  look.serverOrder = order.filter(id => current.has(id))
+  look.sort = 'custom'
+  look.direction = 'asc'
+  announcement.value = t('overview.moved', { name: rows.find(s => s.id === from)?.name, n: rows.findIndex(s => s.id === to) + 1 })
+}
+const { servers, moving, press, guard } = useServerDrag(ordered, visible, reorder)
+
+function moveByKey(e: KeyboardEvent) {
+  if (!e.ctrlKey || moving.value != null || !['ArrowUp', 'ArrowDown'].includes(e.key)) return
+  const link = (e.target as Element).closest<HTMLElement>('[data-server-id]')
+  if (!link) return
+  e.preventDefault()
+  const id = Number(link.dataset.serverId)
+  const index = servers.value.findIndex(s => s.id === id)
+  if (index < 0) return
+  const target = servers.value[index + (e.key === 'ArrowUp' ? -1 : 1)]
+  if (!target) return
+  reorder(ordered.value, servers.value, id, target.id)
+  nextTick(() => {
+    link.focus({ preventScroll: true })
+    link.scrollIntoView({ block: 'nearest' })
+  })
+}
 </script>
 
 <template>
@@ -65,7 +97,7 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
       </button>
       <label class="popup sort" :class="{ active: look.sort !== 'default' }">
         <span class="visually-hidden">{{ t('overview.sort') }}</span>
-        <select v-model="look.sort"><option v-for="s in SORTS" :key="s" :value="s">{{ t(`overview.sorts.${s}`) }}</option></select>
+        <select v-model="selection"><option v-for="s in SORTS" :key="s" :value="s">{{ t(`overview.sorts.${s}`) }}</option></select>
       </label>
       <button type="button" class="pill add" :aria-label="t('settings.add_server')" @click="adding = true">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg><span>{{ t('settings.add_server') }}</span>
@@ -90,7 +122,10 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
       </router-link>
     </div>
 
-    <section class="board" :aria-label="t('nav.servers')">
+    <section class="board" :class="{ dragging: moving != null }" :aria-label="t('nav.servers')"
+             @dragstart.prevent @mousedown="press" @touchstart="press" @click.capture="guard" @keydown="moveByKey">
+      <span id="reorder-hint" class="visually-hidden">{{ t('overview.reorder') }}</span>
+      <span class="visually-hidden" role="status">{{ announcement }}</span>
       <div v-if="!all.length" class="empty">
         <h3>{{ t('overview.empty_title') }}</h3>
         <p>{{ t('overview.empty_body') }}</p>
@@ -99,11 +134,19 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
       <div v-else-if="!servers.length" class="empty"><p>{{ t(filter === 'offline' ? 'overview.none_offline' : 'overview.none') }}</p></div>
       <template v-else>
         <div v-if="look.inline" class="list table">
-          <div class="thead" aria-hidden="true"><span>{{ t('overview.server') }}</span><div><span v-for="c in cols" :key="c" :class="c">{{ t(`metric.short.${c}`) }}</span></div></div>
-          <ServerCard v-for="s in servers" :key="s.id" :server="s" inline />
+          <div class="thead" role="group" :aria-label="t('overview.sort')">
+            <button v-for="c in cols" :key="c" type="button" :data-column="c" :aria-pressed="look.sort === c" @click="sortBy(c)">
+              {{ t(c === 'name' ? 'overview.server' : `metric.short.${c}`) }}
+              <template v-if="look.sort === c">
+                <svg :class="look.direction" viewBox="0 0 10 10" aria-hidden="true"><path d="m1.5 6.5 3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+                <span class="visually-hidden">{{ t(look.direction === 'asc' ? 'overview.ascending' : 'overview.descending') }}</span>
+              </template>
+            </button>
+          </div>
+          <ServerCard v-for="s in servers" :key="s.id" :server="s" :class="{ moving: moving === s.id }" inline />
         </div>
         <div class="grid" :class="{ shown: !look.inline }">
-          <ServerCard v-for="s in servers" :key="s.id" :server="s" />
+          <ServerCard v-for="s in servers" :key="s.id" :server="s" :class="{ moving: moving === s.id }" />
         </div>
       </template>
     </section>
@@ -137,8 +180,22 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
 .grid.shown { display: grid; }
 /* 表头与每一行同一组列宽 */
 .table { --cols: 3.75rem 4.5rem repeat(3, 3.25rem) 4.75rem 4.75rem 5rem 5rem; --w: 44.5rem; }
-.thead { display: grid; grid-template-columns: minmax(0, 1fr) var(--w); gap: 1rem; padding: .625rem calc(1.25rem - 1px) .25rem; font-size: max(11px, .75rem); font-weight: 600; color: var(--jus-color-global-neutrals-text-secondary); }
-.thead div { display: grid; grid-template-columns: var(--cols); gap: .875rem; white-space: nowrap; }
+.thead { display: grid; grid-template-columns: minmax(0, 1fr) var(--cols); gap: .875rem; padding: 0 calc(1.25rem - 1px); color: var(--jus-color-global-neutrals-text-secondary); }
+.thead button {
+  position: relative; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left;
+  font: inherit; font-size: max(11px, .75rem); font-weight: 600; min-height: max(36px, 2.5rem); white-space: nowrap;
+}
+.thead button:hover, .thead button[aria-pressed="true"] { color: var(--jus-color-global-text-blue); }
+.thead button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .375rem; }
+.thead button svg { position: absolute; top: 50%; left: -.8rem; width: .625rem; height: .625rem; transform: translateY(-50%); }
+.thead button svg.desc { transform: translateY(-50%) rotate(180deg); }
+.board [data-server-id] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; scroll-margin-top: 7rem; }
+.board .moving { opacity: .35; outline: 1px dashed var(--jus-color-global-icon-blue); outline-offset: -2px; }
+.drag-copy {
+  position: fixed; z-index: 100; pointer-events: none; transition: none; cursor: grabbing; border-radius: .75rem;
+  background: var(--jus-color-icarus-surface); box-shadow: 0 .5rem 1.75rem rgb(0 0 0 / 18%); opacity: .95;
+}
+.board.dragging, .board.dragging [data-server-id] { cursor: grabbing; }
 
 @media (max-width: 979px) {
   .tool, .table { display: none; }
@@ -150,5 +207,6 @@ const cols = ['os', 'uptime', 'cpu', 'mem', 'disk', 'up', 'down', 'total_up', 't
   .net { font-size: 11px; line-height: 1rem; }
 }
 /* 窄到一行放不下两个数时，只留此刻的速度 */
-@media (max-width: 419px) { .add { min-width: 2.25rem; } .add span { display: none; } .add svg { margin: 0; } .totals { display: none !important; } .speeds { grid-template-columns: 1fr !important; gap: 0 !important; } }
+@media (max-width: 479px) { .add { min-width: 2.25rem; } .add span { display: none; } .add svg { margin: 0; } }
+@media (max-width: 419px) { .totals { display: none !important; } .speeds { grid-template-columns: 1fr !important; gap: 0 !important; } }
 </style>

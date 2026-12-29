@@ -34,8 +34,9 @@ const renew = computed(() => {
 </script>
 
 <template>
-  <router-link :to="`/servers/${s.id}`" :class="inline ? ['row', 'line'] : ['card', 'srv']">
-    <div class="who">
+  <router-link :to="`/servers/${s.id}`" :class="inline ? ['row', 'line'] : ['card', 'srv']" :data-server-id="s.id"
+               draggable="false" aria-describedby="reorder-hint" aria-keyshortcuts="Control+ArrowUp Control+ArrowDown">
+    <div class="who" :title="t('overview.reorder')">
       <span class="dot" :class="s.online ? 'up' : s.last_seen ? 'down' : ''" role="img" :aria-label="t(s.online ? 'server.online' : 'server.offline')" />
       <Flag v-if="s.region" :class="{ near: !inline }" :code="s.region" />
       <span class="name" :title="s.name">{{ s.name }}</span>
@@ -63,7 +64,7 @@ const renew = computed(() => {
 </template>
 
 <style scoped>
-.who { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.who { cursor: grab; display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .name { font-weight: 600; font-size: max(12px, .9375rem); line-height: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .figures { display: grid; }
 .fig { min-width: 0; display: flex; flex-direction: column; gap: .1875rem; }

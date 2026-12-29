@@ -14,7 +14,7 @@ import router from "@/router";
 import axios from "@/api/axiosInstance";
 import {ElMessage} from "element-plus";
 import {clearAuthorization} from "@/utils/sso";
-import {hephaestusUrl} from "@/config/apps";
+import {argusUrl, hephaestusUrl} from "@/config/apps";
 
 const {t, locale} = useI18n()
 
@@ -53,7 +53,7 @@ const logout = async () => {
       <div class="jus-apollo-header-nav-items">
         <a class="jus-apollo-header-nav-item app-link" :href="hephaestusUrl()">Hephaestus</a>
         <div class="jus-apollo-header-nav-item">{{ menu_alfheim }}</div>
-        <div class="jus-apollo-header-nav-item">{{ menu_argus }}</div>
+        <a class="jus-apollo-header-nav-item app-link" :href="argusUrl()">{{ menu_argus }}</a>
         <div class="jus-apollo-header-nav-item">{{ menu_hermes }}</div>
         <div class="jus-apollo-header-nav-item">
           <SearchIcon class="search-icon"/>
@@ -220,9 +220,8 @@ const logout = async () => {
   background: var(--jus-color-global-neutrals-text-dividers);
 }
 
-/* 紧凑布局（<980）：页头与内容同宽（最多 42rem）居中；只保留可用的入口（Hephaestus），占位的 Alfheim/Argus/Hermes/搜索 隐藏。
-   页头第一行右端的外观与语言按钮（Settings.vue，22px 图标，随页头一起动）右缘就落在这一栏的右文字线上，第一行右侧给它让出 图标 + 0.75rem 间隔，
-   所以缩到最小也不会被盖住；第二行（标题、退出登录）在它下方，退出登录的右缘和图标同一条线。 */
+/* 紧凑布局（<980）只保留 Hephaestus 和 Argus。链接至少宽 44px，避免点击区向右伸入设置按钮。
+   设置图标右缘与第二行的退出登录对齐，第一行右侧为图标留出 22px 和 0.75rem 间隔。 */
 @media (max-width: 979px) {
   .jus-apollo-head {
     width: 100%;
@@ -235,6 +234,7 @@ const logout = async () => {
     border-radius: 0;
   }
   .jus-apollo-header-nav-item:not(.app-link) { display: none; }
+  .app-link { min-width: 44px; text-align: center; }
   .jus-apollo-header { padding-right: calc(22px + 0.75rem); }
   .jus-apollo-head { position: relative; }
   /* 图标右缘落在页头右文字线上（44px 点击区比 22px 图标每侧多 11px），竖直与第一行（2.875rem）同一中线 */

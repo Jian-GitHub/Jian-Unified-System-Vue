@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --port 16173 --host",
-    "test": "tsx --test test/solar.test.ts",
+    "test": "tsx --test test/solar.test.ts test/serverOrder.test.ts",
     "build": "vite build",
     "preview": "vite preview"
   },
