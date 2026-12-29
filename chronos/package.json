@@ -1,0 +1,24 @@
+{
+  "name": "chronos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
+  "scripts": {
+    "dev": "vite --port 16174 --host",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 16174",
+    "test": "node --test test/time.test.ts"
+  },
+  "dependencies": {
+    "vue": "^3.5.18"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.0.6",
+    "vue-tsc": "^3.0.5"
+  }
+}
