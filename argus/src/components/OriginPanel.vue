@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Flag from '@/components/Flag.vue'
 import Globe, { type Mark } from '@/components/Globe.vue'
+import MetricNumber from '@/components/MetricNumber.vue'
 import Paged from '@/components/Paged.vue'
 import type { Origins } from '@/api'
 import { matches, type Picked } from '@/filter'
@@ -57,11 +58,12 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
     <div v-else class="origin">
       <Globe :marks="marks" :homes="data.homes" :lands="lands" :at="at" :label="says" @pick="emit('update:at', $event)" />
       <aside class="side">
-        <div class="sum"><b>{{ total.toLocaleString() }}</b><span>{{ t('traffic.globe.sum', { m: ranked.length }) }}</span></div>
+        <div class="sum"><b><MetricNumber :value="total" :text="total.toLocaleString()" /></b><span>{{ t('traffic.globe.sum', { m: ranked.length }) }}</span></div>
         <div class="lands">
           <button v-for="r in ranked" :key="r.code" type="button" class="land" :aria-pressed="r.code === at" @click="emit('update:at', r.code === at ? '' : r.code)">
-            <Flag :code="r.code" /><span class="name">{{ r.name }}</span><span class="n">{{ part(r.n, total) }}</span>
-            <i :style="{ '--w': r.n / ranked[0].n }" />
+            <Flag :code="r.code" /><span class="name">{{ r.name }}</span>
+            <MetricNumber class="n" :value="total ? r.n / total : 0" :text="part(r.n, total)" subtle />
+            <i :style="{ '--w': ranked[0].n ? r.n / ranked[0].n : 0 }" />
           </button>
         </div>
         <p class="key">
@@ -98,7 +100,7 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 .side { box-sizing: border-box; height: 520px; padding: 1.125rem 0 1rem; border-left: .5px solid var(--jus-color-global-neutrals-text-dividers); display: flex; flex-direction: column; gap: .75rem; }
 .sum { padding: 0 calc(1.25rem - 1px); display: flex; flex-direction: column; }
 .sum b { font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.sum span, .key { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
+.sum > span, .key { font-size: max(11px, .75rem); color: var(--jus-color-global-neutrals-text-secondary); }
 .lands { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .land { position: relative; display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 36px; padding: 0 calc(1.25rem - 1px); border: 0; background: none; font: inherit; font-size: max(12px, .8125rem); color: inherit; text-align: left; cursor: pointer; }
 .land:hover { background: color-mix(in srgb, var(--jus-color-global-icon-blue) 7%, transparent); }
@@ -106,7 +108,12 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 .land:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .5rem; }
 .land .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .land .n { font-variant-numeric: tabular-nums; color: var(--jus-color-global-neutrals-text-secondary); }
-.land > i { position: absolute; left: calc(1.25rem - 1px); bottom: 2px; width: calc((100% - 2.5rem) * var(--w)); height: 2px; border-radius: 1px; background: var(--jus-color-global-icon-blue); opacity: .55; }
+.land > i {
+  position: absolute; left: calc(1.25rem - 1px); bottom: 2px; width: calc(100% - 2.5rem); height: 2px;
+  border-radius: 1px; background: var(--jus-color-global-icon-blue); opacity: .55;
+  transform-origin: left; transform: scaleX(var(--w)); transition: transform .32s ease-out;
+}
+@media (prefers-reduced-motion: reduce) { .land > i { transition: none; } }
 .key { display: flex; flex-wrap: wrap; gap: .25rem .875rem; margin: 0; padding: 0 calc(1.25rem - 1px); }
 .key span { display: inline-flex; align-items: center; gap: .375rem; }
 .key i { width: 8px; height: 8px; border-radius: 50%; background: var(--jus-color-global-icon-blue); }
@@ -123,6 +130,6 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
   .lands { max-height: 13.75rem; }
   .sum, .land, .key { padding-inline: calc(1rem - 1px); }
   .land { min-height: 44px; }
-  .land > i { left: calc(1rem - 1px); width: calc((100% - 2rem) * var(--w)); }
+  .land > i { left: calc(1rem - 1px); width: calc(100% - 2rem); }
 }
 </style>

@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHead from '@/components/AppHead.vue'
+import MetricNumber from '@/components/MetricNumber.vue'
 import ServiceCard from '@/components/ServiceCard.vue'
 import { get, live, type Service, type Uptime } from '@/api'
 
@@ -51,7 +52,7 @@ const services = computed(() =>
       <div class="cards tiles three">
         <button v-for="(x, i) in tiles" :key="x.key" v-reveal="i * 50" v-spotlight type="button" class="card tile" :aria-pressed="filter === x.key" @click="filter = x.key">
           <span class="card-title">{{ x.title }}</span>
-          <span class="n"><i class="dot" :class="x.dot" />{{ x.n }}</span>
+          <span class="n"><i class="dot" :class="x.dot" /><MetricNumber :value="x.n" /></span>
         </button>
       </div>
       <section class="board grid" :aria-label="t('nav.services')">

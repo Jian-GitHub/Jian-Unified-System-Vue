@@ -6,6 +6,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AddServerDialog from '@/components/AddServerDialog.vue'
 import AppHead from '@/components/AppHead.vue'
+import MetricNumber from '@/components/MetricNumber.vue'
 import ServerCard from '@/components/ServerCard.vue'
 import { useSessionStore } from '@/appearance'
 import { SORTS, defaultDirection, orderedServers, moveServer, type Sort } from '@/serverOrder'
@@ -111,7 +112,7 @@ function moveByKey(e: KeyboardEvent) {
     <div v-if="all.length" class="cards tiles">
       <button v-for="(x, i) in tiles" :key="x.key" v-reveal="i * 50" v-spotlight type="button" class="card tile" :aria-pressed="filter === x.key" @click="filter = x.key">
         <span class="card-title">{{ x.title }}</span>
-        <span class="n"><i class="dot" :class="x.dot" />{{ x.n }}</span>
+        <span class="n"><i class="dot" :class="x.dot" /><MetricNumber :value="x.n" /></span>
       </button>
       <router-link v-reveal="150" v-spotlight to="/network" class="card tile go">
         <span class="card-title">{{ t('overview.network') }}</span>
