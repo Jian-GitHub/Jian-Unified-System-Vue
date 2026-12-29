@@ -231,6 +231,7 @@
       "all": "Show all",
       "key_from": "Origin",
       "key_home": "Your servers",
+      "key_daylight": "Live day & night",
       "bad": "{v} 4xx or 5xx",
       "none": "No requests with a known origin in this period.",
       "off": "No location database is installed, so request origins are unknown.",

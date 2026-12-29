@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite --port 16173 --host",
+    "test": "tsx --test test/solar.test.ts",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -30,6 +31,7 @@
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9",
     "@vitejs/plugin-vue": "^6.0.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.2",
     "unplugin-auto-import": "^20.1.0",
     "unplugin-vue-components": "^29.0.0",

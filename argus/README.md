@@ -12,6 +12,7 @@ src/
   format.ts        容量、速率、时长、日期、地区名
   charts.ts        图表的系列色与取整
   flow.ts          流量图：节点怎么叫、好坏怎么分、dagre 排布
+  solar.ts         按 UTC 计算太阳在地球坐标系中的方向，供 Globe.vue 绘制实时昼夜
   incident.ts      事件的标题与说明，列表与详情共用
   form.ts          编辑对话框共用的提交、报错、两次点击删除
   appearance.ts    外观偏好与列表的显示选择（替代 Apollo 的 @/store）
@@ -22,11 +23,14 @@ src/
 
 复用源码而不复制：`@apollo/*`（主题、背景、玻璃、设置胶囊）与 `@heph/*`（页面骨架、对话框、输入框）指向相邻应用的 `src`。界面规范以 `apollo/DESIGN-RULES.md` 为准；与哪吒的布局冲突时以哪吒为先。
 
+「流量 → 地球」中，地球背光面带有淡淡的阴影，晨昏交界处自然过渡。切换流量统计时段不会改变光照时间。开启「减少动态效果」时，每 30 秒更新一次光照。页面或地球不可见时暂停绘制，重新可见时按当前时间刷新。
+
 ## 开发
 
 ```sh
 npm install
 ARGUS_API_TARGET=http://localhost:21700 npm run dev   # http://localhost:16173，/api 代理到本地 argus
+npm test
 npm run build
 ```
 

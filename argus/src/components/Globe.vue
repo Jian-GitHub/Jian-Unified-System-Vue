@@ -7,6 +7,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSessionStore } from '@/appearance'
 import land from '@/land.txt?raw'
+import { sunDirection } from '../solar'
 
 export interface Mark { id: number; lat: number; lon: number; n: number; land: string; name: string; to: string[] }
 const props = defineProps<{ marks: Mark[]; homes: { name: string; lat: number; lon: number }[]; lands: Map<string, number>; at: string; label: string }>()
@@ -31,7 +32,8 @@ const DOTS: { v: V; land: string }[] = land.trim().split('\n').flatMap((row, i, 
 const box = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const tip = ref<{ x: number; y: number; name: string; n: number } | null>(null)
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let clock = 0
 let [lon, lat, zoom] = [0, 18, 1]
 let [w, h] = [0, 0]
 let goal: { lon: number; lat: number } | null = null
@@ -55,14 +57,55 @@ function turner() {
   }
 }
 
+// 把投影后的太阳转到右边。晨昏处的等高度圈投影成一段椭圆，和左侧球缘围出夜面。
+// 沿太阳高度分层过渡，避免放大时出现硬边，也不会改变点阵、标记和飞线的颜色。
+const layers = 16
+const twilight = Array.from({ length: layers }, (_, i) => {
+  const t = 0.095 * Math.asin(2 * (i + 0.5) / layers - 1)
+  return { t, length: Math.sqrt(1 - t * t) }
+})
+function shade(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, [x, y, z]: V) {
+  const a = Math.hypot(x, y)
+  const dark = look.theme === 'dark'
+  g.save()
+  g.translate(cx, cy)
+  g.rotate(Math.atan2(-y, x))
+  g.fillStyle = dark ? '#030919' : '#315b9c'
+  g.globalAlpha = 1 - Math.pow(1 - (dark ? 0.55 : 0.18), 1 / twilight.length)
+  for (const { t, length } of twilight) {
+    const radius = r * length
+    const path = new Path2D()
+    if (Math.abs(t) < a) {
+      const edge = Math.acos(t / a)
+      const angle = Math.acos(Math.max(-1, Math.min(1, -z * t / (a * length))))
+      if (z > 0) path.ellipse(a * t * r, 0, z * radius, radius, 0, Math.PI + angle, Math.PI - angle, true)
+      else path.ellipse(a * t * r, 0, -z * radius, radius, 0, -angle, angle)
+      path.arc(0, 0, r, edge, 2 * Math.PI - edge)
+    } else {
+      // 接近正午或午夜时，等高度圈可能完整地落在可见半球内，或完全不可见。
+      if (t > 0) path.arc(0, 0, r, 0, 2 * Math.PI)
+      if (t * z > 0) {
+        path.moveTo(a * t * r + Math.abs(z) * radius, 0)
+        path.ellipse(a * t * r, 0, Math.abs(z) * radius, radius, 0, 0, 2 * Math.PI)
+      }
+    }
+    g.fill(path, 'evenodd')
+  }
+  g.restore()
+}
+
 function paint(now: number) {
-  const g = canvas.value?.getContext('2d')
-  if (!g || !w) return
+  const el = canvas.value
+  const g = el?.getContext('2d')
+  if (!el || !g || !w || !h) return
   const dpr = Math.min(2, devicePixelRatio || 1)
+  const width = Math.round(w * dpr), height = Math.round(h * dpr)
+  if (el.width !== width || el.height !== height) [el.width, el.height] = [width, height]
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.clearRect(0, 0, w, h)
   const [cx, cy, r] = [w / 2, h / 2, radius()]
   const turn = turner()
+  const sun = turn(sunDirection(Date.now()))
   const xy = (p: V, up = 1): [number, number] => [cx + p[0] * r * up, cy - p[1] * r * up]
 
   const glow = g.createRadialGradient(cx, cy, r * 0.92, cx, cy, r * 1.14)
@@ -77,6 +120,7 @@ function paint(now: number) {
   g.beginPath()
   g.arc(cx, cy, r, 0, 7)
   g.fill()
+  shade(g, cx, cy, r, sun)
 
   // 陆地：按国家来得多少分五档深浅，同一档一次画完
   const most = Math.max(1, ...props.lands.values())
@@ -129,7 +173,7 @@ function paint(now: number) {
         g.stroke()
       }
       draw(0, 1, 0.3, 1 + Math.sqrt(m.n / top))
-      if (still) continue
+      if (motion.matches) continue
       const k = ((now / 2600 + i * 0.381) % 1) * 1.25
       draw(Math.max(0, k - 0.22), Math.min(1, k), 0.95, 1.6 + Math.sqrt(m.n / top))
     }
@@ -194,7 +238,8 @@ const tone = (c: string, a: number) => `rgb(${[1, 3, 5].map((i) => parseInt(c.sl
 function loop(now: number) {
   frame = 0
   if (!seen || document.hidden) return
-  const dt = Math.min(60, now - last || 16)
+  const still = motion.matches
+  const dt = Math.max(0, Math.min(60, now - last || 16))
   last = now
   if (goal) {
     const k = still ? 1 : 1 - Math.exp(-dt / 160)
@@ -205,7 +250,21 @@ function loop(now: number) {
   paint(now)
   if (!still || goal) wake()
 }
-const wake = () => (frame ||= requestAnimationFrame(loop))
+function wake() {
+  if (seen && !document.hidden && w && h && !frame) frame = requestAnimationFrame(loop)
+}
+
+/** 静止模式也要校准太阳；不可见时取消计时，恢复时立即以当前时间重绘。 */
+function syncClock() {
+  cancelAnimationFrame(frame)
+  frame = 0
+  window.clearInterval(clock)
+  clock = 0
+  if (!seen || document.hidden) return
+  last = performance.now()
+  if (motion.matches) clock = window.setInterval(wake, 30_000)
+  wake()
+}
 
 function colors() {
   const dark = look.theme === 'dark'
@@ -288,16 +347,19 @@ let ro: ResizeObserver | null = null
 let io: IntersectionObserver | null = null
 onMounted(() => {
   ro = new ResizeObserver(() => {
-    const dpr = Math.min(2, devicePixelRatio || 1)
-    ;[w, h] = [box.value!.clientWidth, box.value!.clientHeight]
-    ;[canvas.value!.width, canvas.value!.height] = [w * dpr, h * dpr]
-    paint(performance.now())
+    if (!box.value) return
+    w = box.value.clientWidth
+    h = box.value.clientHeight
     wake()
   })
   ro.observe(box.value!)
-  io = new IntersectionObserver(([e]) => ((seen = e.isIntersecting) && wake()))
+  io = new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting && !!box.value
+    syncClock()
+  })
   io.observe(box.value!)
-  document.addEventListener('visibilitychange', wake)
+  document.addEventListener('visibilitychange', syncClock)
+  motion.addEventListener('change', syncClock)
   colors()
   home()
   if (props.at) face(props.marks.filter((m) => m.land === props.at))
@@ -306,11 +368,12 @@ onMounted(() => {
 onBeforeUnmount(() => {
   ro?.disconnect()
   io?.disconnect()
-  cancelAnimationFrame(frame)
-  frame = -1
-  document.removeEventListener('visibilitychange', wake)
+  document.removeEventListener('visibilitychange', syncClock)
+  motion.removeEventListener('change', syncClock)
+  seen = false
+  syncClock()
 })
-watch(() => look.theme, () => requestAnimationFrame(colors))
+watch(() => look.theme, colors)
 watch(() => props.marks, wake)
 watch(() => props.at, (at) => {
   tip.value = null

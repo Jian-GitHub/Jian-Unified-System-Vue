@@ -64,7 +64,11 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
             <i :style="{ '--w': r.n / ranked[0].n }" />
           </button>
         </div>
-        <p class="key"><span><i class="from" />{{ t('traffic.globe.key_from') }}</span><span v-if="data.homes.length"><i class="home" />{{ t('traffic.globe.key_home') }}</span></p>
+        <p class="key">
+          <span><i class="from" />{{ t('traffic.globe.key_from') }}</span>
+          <span v-if="data.homes.length"><i class="home" />{{ t('traffic.globe.key_home') }}</span>
+          <span><i class="daylight" />{{ t('traffic.globe.key_daylight') }}</span>
+        </p>
       </aside>
     </div>
   </section>
@@ -108,6 +112,8 @@ const says = computed(() => t('traffic.globe.says', { n: total.value.toLocaleStr
 .key span { display: inline-flex; align-items: center; gap: .375rem; }
 .key i { width: 8px; height: 8px; border-radius: 50%; background: var(--jus-color-global-icon-blue); }
 .key .home { border-radius: 1px; transform: rotate(45deg); background: #f47230; }
+.key .daylight { width: 11px; height: 11px; background: linear-gradient(115deg, #f4f8ff 30%, #8caace 70%); box-shadow: inset 0 0 0 .5px var(--jus-color-global-neutrals-text-dividers); }
+[data-theme="dark"] .key .daylight { background: linear-gradient(115deg, #436088 30%, #0e1729 70%); }
 .row-title, .row-sub { white-space: normal; overflow-wrap: anywhere; }
 /* 没有国旗的那几行，名字也要对齐 */
 .row > .dot { margin-inline: .3125rem; }

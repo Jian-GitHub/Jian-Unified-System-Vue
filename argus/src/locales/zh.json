@@ -6,13 +6,13 @@
     "save": "保存",
     "saving": "正在保存…",
     "done": "完成",
-    "failed": "没有成功，请再试一次。",
-    "invalid": "有一项内容没有被接受，检查一下再保存。",
-    "offline_title": "暂时连不上 Argus",
+    "failed": "操作失败，请重试。",
+    "invalid": "输入内容无效，请检查后重新保存。",
+    "offline_title": "暂时无法连接 Argus",
     "offline_body": "网络或服务暂时不可用，稍后重试。",
-    "stale": "与 Argus 的连接断了，下面是断开前的画面。正在重新连接…",
-    "not_found": "这一项已经不存在了，可能在别处被删除。",
-    "rate_limited": "刚才的请求太多了，稍等一下再试。",
+    "stale": "连接中断，当前显示上次更新的数据。正在重新连接…",
+    "not_found": "该记录不存在或已删除。",
+    "rate_limited": "请求过于频繁，请稍后重试。",
     "back": "返回"
   },
   "auth": {
@@ -34,7 +34,7 @@
     "back": "返回",
     "incidents": "事件",
     "settings": "设置",
-    "open": "{n} 件正在发生"
+    "open": "{n} 个进行中的事件"
   },
   "chart": {
     "enlarge": "放大“{name}”",
@@ -46,21 +46,21 @@
     "by_server": "各台服务器"
   },
   "incident": {
-    "ongoing": "正在发生",
-    "over_now": "已经结束",
+    "ongoing": "进行中",
+    "over_now": "已结束",
     "fact": {
       "subject": "对象",
       "opened": "开始",
       "closed": "结束",
       "lasted": "持续",
-      "detail": "当时"
+      "detail": "触发详情"
     },
-    "around": "事发前后这段时间。线断开的地方没有数据。",
-    "around_mark": "事发前后这段时间，虚线是告警的阈值。",
+    "around": "图表显示事件前后的指标变化，曲线中断表示数据缺失。",
+    "around_mark": "图表显示事件前后的指标变化，虚线表示告警阈值。",
     "open_server": "查看这台服务器",
     "open_service": "查看这项服务",
-    "open": "正在发生",
-    "past": "已经结束",
+    "open": "进行中",
+    "past": "已结束",
     "service": "服务中断",
     "cert": "证书即将到期",
     "rule": {
@@ -76,8 +76,8 @@
     },
     "over": "{v}，高于 {a}",
     "lasted": "持续 {span}",
-    "none_title": "一切安静",
-    "none_body": "服务器离线、读数越线或服务中断时，会记在这里。"
+    "none_title": "暂无事件",
+    "none_body": "服务器离线、指标超过阈值或服务中断时，系统将在此记录事件。"
   },
   "traffic": {
     "span": {
@@ -92,54 +92,54 @@
       "min": "{n} 次/分",
       "h": "{n} 次/时"
     },
-    "err": "{v} 出错",
+    "err": "失败率 {v}",
     "sends": "发出 {v}",
     "line": "{a} 到 {b}，{v}",
     "to": "到",
     "unknown": "未知来源",
-    "visitors": "来客",
+    "visitors": "访客",
     "passthrough": "集群外部",
-    "blackhole": "被拦下的去处",
-    "label": "线上显示",
+    "blackhole": "已拦截的目标",
+    "label": "连线指标",
     "show": {
       "rate": "请求数",
       "latency": "p95 延迟",
-      "errors": "出错率",
+      "errors": "失败率",
       "bytes": "数据量"
     },
     "tone": {
       "up": "正常",
-      "partial": "出错超过 1%",
-      "down": "出错超过 10%"
+      "partial": "1% ≤ 失败率 < 10%",
+      "down": "失败率 ≥ 10%"
     },
-    "none": "这段时间没有流量。",
+    "none": "所选时段暂无流量。",
     "lines": "连线",
     "sum": "{n} 条，共 {v}",
-    "quiet": "没有流量的工作负载",
+    "quiet": "无流量的工作负载",
     "ready": "{a}/{b} 就绪",
-    "no_k8s": "读不到 k8s 的 Pod 列表，所以没有副本数与重启次数。",
-    "off_title": "还没有流量",
-    "off_body": "在有 nginx 的服务器上装探针时勾选统计 nginx，它的站点就会画在这里。",
+    "no_k8s": "无法读取 Kubernetes Pod 列表，暂不显示副本数和重启次数。",
+    "off_title": "暂无流量数据",
+    "off_body": "安装探针时启用 NGINX 流量统计，即可查看站点流量。",
     "zoom_in": "放大",
     "zoom_out": "缩小",
-    "zoom_fit": "看全图",
-    "no_answer": "没有答话",
+    "zoom_fit": "显示全图",
+    "no_answer": "无响应",
     "yes": "是",
     "mtls": "双向 TLS",
     "plain": "未加密",
     "no": "否",
     "kind": {
       "workload": "工作负载",
-      "service": "服务，背后没有边车",
-      "outside": "集群外部，经边车直接放行",
-      "unknown": "没有边车的来客",
-      "site": "nginx 站点，数据来自它的访问日志",
-      "port": "nginx 转去的本机端口",
-      "visitors": "nginx 前面的访客"
+      "service": "服务（无边车代理）",
+      "outside": "集群外部目标（边车代理直通）",
+      "unknown": "未使用边车代理的客户端",
+      "site": "NGINX 站点（访问日志）",
+      "port": "NGINX 转发的本地端口",
+      "visitors": "NGINX 访客"
     },
     "health": {
       "up": "正常",
-      "partial": "有异样",
+      "partial": "降级",
       "down": "异常"
     },
     "fact": {
@@ -148,7 +148,7 @@
       "kind": "类型",
       "replicas": "副本",
       "rate": "请求数",
-      "errors": "出错率",
+      "errors": "失败率",
       "latency": "延迟 p50 / p95 / p99",
       "bytes": "数据量",
       "protocol": "协议",
@@ -159,18 +159,18 @@
     },
     "code": {
       "ok": "成功",
-      "failed": "出错"
+      "failed": "失败"
     },
     "chart": {
-      "rate": "收到的请求",
-      "sent": "发出的请求",
+      "rate": "入站请求",
+      "sent": "出站请求",
       "latency": "延迟",
       "bytes": "数据量"
     },
     "cores": "核，1000m = 1 核",
     "codes": "响应码",
-    "inbound": "谁在找它",
-    "outbound": "它在找谁",
+    "inbound": "调用方",
+    "outbound": "被调用方",
     "age": "已运行 {span}",
     "restarts": "重启 {n} 次",
     "pod": {
@@ -183,10 +183,10 @@
       "globe": "地球"
     },
     "find": "搜索",
-    "no_match": "没有符合的。",
+    "no_match": "无匹配结果。",
     "clear": "清除筛选",
-    "none_match": "没有符合筛选的流量。",
-    "only": "只看它的流量",
+    "none_match": "没有符合筛选条件的流量。",
+    "only": "仅查看该节点流量",
     "pick": {
       "server": "服务器",
       "ns": "命名空间",
@@ -197,10 +197,10 @@
     },
     "source": {
       "mesh": "集群内（Istio）",
-      "nginx": "nginx"
+      "nginx": "NGINX"
     },
     "state": {
-      "failing": "有出错",
+      "failing": "异常",
       "fine": "正常"
     },
     "fold": {
@@ -212,37 +212,38 @@
       "close": "收起 {name}"
     },
     "orbit": {
-      "hint": "每颗星是一个服务，连得越多越大。点一颗，看谁连着它。",
+      "hint": "节点代表服务，连接数越多，节点越大。选择节点可查看关联服务。",
       "most": "连接最多",
-      "depth": "看几层",
+      "depth": "连接层级",
       "depth_1": "直接相连",
       "depth_2": "两层以内",
-      "nobody": "没有。",
+      "nobody": "暂无关联服务。",
       "detail": "查看详情",
       "clear": "取消选中",
       "rest": "其他",
-      "open": "在星系图里看"
+      "open": "在星系图中查看"
     },
     "globe": {
       "times": "{n} 次",
-      "sum": "次请求，来自 {m} 个国家和地区",
-      "says": "{n} 次请求，来自 {m} 个国家和地区，最多的是 {top}",
-      "places": "来自哪里",
-      "all": "看全部",
-      "key_from": "来处",
-      "key_home": "你的服务器",
-      "bad": "没答好 {v}",
-      "none": "这段时间没有能说出来处的请求。",
-      "off": "面板还没有装地理库，说不出请求来自哪里。",
-      "partial": "入口网关的日志这会儿读不到，这里只有 nginx 的那部分。",
-      "no_city": "只查得到国家或地区",
+      "sum": "次请求 · 已识别 {m} 个国家和地区",
+      "says": "共 {n} 次请求，已识别 {m} 个国家和地区，主要来源为 {top}",
+      "places": "请求来源",
+      "all": "查看全部",
+      "key_from": "来源地",
+      "key_home": "服务器",
+      "key_daylight": "实时昼夜",
+      "bad": "错误率 {v}",
+      "none": "所选时段暂无请求来源数据。",
+      "off": "未配置 IP 地理位置数据库，无法定位请求来源。",
+      "partial": "暂时无法读取入口网关日志，仅显示 NGINX 数据。",
+      "no_city": "城市未知",
       "inside": "内网",
-      "inside_why": "来自你自己的网络，不在地图上",
-      "relayed": "经 Cloudflare",
-      "relayed_why": "站点的日志只记下了 Cloudflare 的机房，看不到访客",
-      "nowhere": "查不出",
-      "nowhere_why": "地理库里没有这些地址",
-      "about": "城市按地址估算，可能只准到运营商的机房。Argus 不保存访客的地址。地理数据来自 MaxMind GeoLite2。"
+      "inside_why": "内网请求不在地球上显示",
+      "relayed": "Cloudflare 转发",
+      "relayed_why": "日志仅记录了 Cloudflare 节点地址，无法定位访客",
+      "nowhere": "未知位置",
+      "nowhere_why": "地理位置数据库中无匹配记录",
+      "about": "错误率是该来源中 HTTP 4xx 和 5xx 响应的占比。城市位置根据 IP 地址估算，可能仅反映运营商机房的位置。Argus 不保存访客 IP 地址。地理数据来自 MaxMind GeoLite2。"
     }
   },
   "overview": {
@@ -416,7 +417,7 @@
     "waiting_body": "正在等待第一次探测的结果。",
     "latency": "延迟",
     "no_latency": "这段时间没有数据。",
-    "loss": "失败 {v}",
+    "loss": "失败率 {v}",
     "edit": "编辑服务",
     "confirm_remove": "它的可用率与延迟历史会一起删除，无法恢复。",
     "f": {
@@ -430,7 +431,7 @@
       "expect": "期望内容（可选）",
       "every": "间隔（秒）",
       "timeout": "超时（秒）",
-      "tolerance": "连败几次告警",
+      "tolerance": "连续失败阈值（次）",
       "notify": "中断时通知",
       "paused": "暂停探测"
     },
@@ -464,7 +465,7 @@
     "f": {
       "metric": "指标",
       "above": "高于（{u}）",
-      "for": "持续多久",
+      "for": "持续时间",
       "scope": "范围"
     },
     "no_unit": "数值",
