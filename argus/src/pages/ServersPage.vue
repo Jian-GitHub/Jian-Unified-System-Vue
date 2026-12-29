@@ -182,13 +182,14 @@ function moveByKey(e: KeyboardEvent) {
 .table { --cols: 3.75rem 4.5rem repeat(3, 3.25rem) 4.75rem 4.75rem 5rem 5rem; --w: 44.5rem; }
 .thead { display: grid; grid-template-columns: minmax(0, 1fr) var(--cols); gap: .875rem; padding: 0 calc(1.25rem - 1px); color: var(--jus-color-global-neutrals-text-secondary); }
 .thead button {
-  position: relative; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left;
+  position: relative; display: flex; align-items: center; gap: .1875rem; min-width: max-content;
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left;
   font: inherit; font-size: max(11px, .75rem); font-weight: 600; min-height: max(36px, 2.5rem); white-space: nowrap;
 }
 .thead button:hover, .thead button[aria-pressed="true"] { color: var(--jus-color-global-text-blue); }
 .thead button:focus-visible { outline: 2px solid var(--jus-color-global-icon-blue); outline-offset: -2px; border-radius: .375rem; }
-.thead button svg { position: absolute; top: 50%; left: -.8rem; width: .625rem; height: .625rem; transform: translateY(-50%); }
-.thead button svg.desc { transform: translateY(-50%) rotate(180deg); }
+.thead button svg { flex: none; width: .625rem; height: .625rem; }
+.thead button svg.desc { transform: rotate(180deg); }
 .board [data-server-id] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; scroll-margin-top: 7rem; }
 .board .moving { opacity: .35; outline: 1px dashed var(--jus-color-global-icon-blue); outline-offset: -2px; }
 .drag-copy {
